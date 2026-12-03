@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit", "Write", "Read",
+      "Bash(npm:*)", "Bash(npx:*)", "Bash(node:*)", "Bash(tsx:*)",
+      "Bash(python3:*)", "Bash(pip:*)", "Bash(psql:*)",
+      "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)",
+      "Bash(ls:*)", "Bash(cat:*)", "Bash(mkdir:*)", "Bash(grep:*)", "Bash(curl:*)", "Bash(echo:*)", "Bash(yes:*)"
+    ],
+    "deny": ["Bash(git push:*)", "Bash(rm -rf /*)", "Bash(sudo:*)"]
+  }
+}
