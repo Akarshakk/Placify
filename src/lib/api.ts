@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError, type z } from "zod";
-import { createUserClient } from "@/lib/supabase/server";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { createUserClient, getBearerToken } from "@/lib/supabase/server";
 import { isRole, type Role } from "@/types/roles";
 
 export class AppError extends Error {
@@ -51,27 +52,68 @@ export async function parseBody<S extends z.ZodType>(req: Request, schema: S): P
   return schema.parse(json); // ZodError → 400 via withHandler
 }
 
+export type Profile = {
+  id: string;
+  role: Role;
+  college_id: string | null;
+  university_id: string | null;
+  dept: string | null;
+  full_name: string | null;
+  email: string | null;
+};
+
 export type AuthContext = {
   userId: string;
   role: Role;
   collegeId: string | null;
   universityId: string | null;
+  profile: Profile;
+  user: User;
+  /** RLS-bound client for this user: use it for reads so the DB enforces tenant isolation. */
+  db: SupabaseClient;
+  /** The user's access token (for Auth endpoints that act as the user, e.g. unlinking an identity). */
+  accessToken: string;
 };
 
+/**
+ * Identity from app_metadata (server-set, in the JWT) cross-checked against the profiles row.
+ * 401 if not signed in; 403 if there is no role/profile or the two disagree.
+ */
 export async function getAuthContext(): Promise<AuthContext> {
-  const supabase = await createUserClient();
-  const { data, error } = await supabase.auth.getUser(); // validates the JWT with Supabase
+  const db = await createUserClient();
+  const bearer = await getBearerToken();
+  const { data, error } = await db.auth.getUser(bearer); // validates the JWT with Supabase Auth
   if (error || !data.user) throw new AppError(401, "Not authenticated");
+  const user = data.user;
 
-  const meta = data.user.app_metadata ?? {};
+  const meta = user.app_metadata ?? {};
   if (!isRole(meta.role)) throw new AppError(403, "No role assigned to this account");
+  const collegeId = typeof meta.college_id === "string" ? meta.college_id : null;
+  const universityId = typeof meta.university_id === "string" ? meta.university_id : null;
 
-  return {
-    userId: data.user.id,
-    role: meta.role,
-    collegeId: typeof meta.college_id === "string" ? meta.college_id : null,
-    universityId: typeof meta.university_id === "string" ? meta.university_id : null,
-  };
+  const { data: profile, error: profileErr } = await db
+    .from("profiles")
+    .select("id, role, college_id, university_id, dept, full_name, email")
+    .eq("id", user.id)
+    .maybeSingle<Profile>();
+  if (profileErr) throw new AppError(500, "Could not load profile", profileErr.message);
+  if (!profile) throw new AppError(403, "No profile for this account");
+  if (profile.role !== meta.role || profile.college_id !== collegeId || profile.university_id !== universityId) {
+    throw new AppError(403, "Account role/college in token and profile disagree; contact your administrator");
+  }
+
+  const accessToken = bearer ?? (await db.auth.getSession()).data.session?.access_token;
+  if (!accessToken) throw new AppError(401, "Not authenticated");
+
+  return { userId: user.id, role: meta.role, collegeId, universityId, profile, user, db, accessToken };
+}
+
+/** Same as getAuthContext but also requires a college (every non-university, non-recruiter role). */
+export async function getCollegeContext(...roles: Role[]): Promise<AuthContext & { collegeId: string }> {
+  const ctx = await getAuthContext();
+  if (roles.length) requireRole(ctx, ...roles);
+  if (!ctx.collegeId) throw new AppError(403, "This action needs a college-scoped account");
+  return ctx as AuthContext & { collegeId: string };
 }
 
 export function requireRole(ctx: AuthContext, ...roles: Role[]): void {

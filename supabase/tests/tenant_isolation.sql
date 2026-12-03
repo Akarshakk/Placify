@@ -88,6 +88,16 @@ insert into public.applications (college_id, student_id, drive_id) values
   ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2', 'f0000000-0000-0000-0000-00000000000a'),
   ('c0000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b2', 'f0000000-0000-0000-0000-00000000000b');
 
+-- question bank: one global question and one college-B question, each with a secret
+insert into public.questions (id, college_id, type, topic, content) values
+  ('90000000-0000-0000-0000-000000000001', null, 'aptitude', 'quant', '{"question":"1+1?","options":["1","2","3","4"]}'),
+  ('90000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000b', 'aptitude', 'quant', '{"question":"2+2?","options":["3","4","5","6"]}');
+insert into public.question_secrets (question_id, college_id, answer) values
+  ('90000000-0000-0000-0000-000000000001', null, '{"answerIndex":1,"explanation":"1+1=2"}'),
+  ('90000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000b', '{"answerIndex":1,"explanation":"2+2=4"}');
+select pg_temp.check_raises('questions.content rejects answer keys (CHECK constraint)',
+  $q$insert into public.questions (type, content) values ('aptitude', '{"question":"x","answerIndex":0}')$q$);
+
 -- ── tenant isolation: officer A ───────────────────────────────────────
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1', 'officer', 'c0000000-0000-0000-0000-00000000000a');
 select pg_temp.check('officer A sees own college students (control)',
@@ -104,6 +114,10 @@ select pg_temp.check('officer A sees 0 college B audit_log',
   (select count(*) from public.audit_log where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
 select pg_temp.check('officer A sees 0 rows of university rollup',
   (select count(*) from public.v_university_rollup) = 0);
+select pg_temp.check('officer A sees global question_secrets',
+  exists (select 1 from public.question_secrets where question_id = '90000000-0000-0000-0000-000000000001'));
+select pg_temp.check('officer A sees 0 college B question_secrets',
+  (select count(*) from public.question_secrets where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
 reset role;
 
 -- ── student A ─────────────────────────────────────────────────────────
@@ -118,6 +132,15 @@ select pg_temp.check_raises('student cannot call log_audit',
   $q$select public.log_audit(null, null, 'user', 'x', 'x', null, null)$q$);
 select pg_temp.check('student cannot insert audit_log rows (0 visible)',
   (select count(*) from public.audit_log) = 0);
+select pg_temp.check('student sees global questions',
+  exists (select 1 from public.questions where id = '90000000-0000-0000-0000-000000000001'));
+select pg_temp.check('student sees 0 question_secrets', (select count(*) from public.question_secrets) = 0);
+select pg_temp.check('no answer keys anywhere in questions.content visible to student',
+  not exists (select 1 from public.questions where
+    jsonb_path_exists(content, '$.**.answerIndex') or jsonb_path_exists(content, '$.**.hiddenTests')
+    or jsonb_path_exists(content, '$.**.referenceSolution') or jsonb_path_exists(content, '$.**.rubric')));
+select pg_temp.check_raises('student cannot write question_secrets',
+  $q$insert into public.question_secrets (question_id, answer) values ('90000000-0000-0000-0000-00000000000b', '{}')$q$);
 reset role;
 
 -- ── recruiter: needs access AND consent ───────────────────────────────
@@ -137,6 +160,7 @@ insert into public.share_consents (college_id, student_id, company_id, granted) 
 select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'recruiter');
 select pg_temp.check('recruiter with access + consent sees exactly 1 student', (select count(*) from public.students) = 1);
 select pg_temp.check('recruiter sees that student''s skills only', (select count(*) from public.student_skills) = 1);
+select pg_temp.check('recruiter sees 0 question_secrets', (select count(*) from public.question_secrets) = 0);
 reset role;
 
 -- ── university admin ──────────────────────────────────────────────────

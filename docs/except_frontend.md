@@ -268,7 +268,7 @@ Read /docs/plan.md section 7 (seed data) and 10 (demo script). Phases 0–2 are 
 
 TASK: Build scripts/seed.ts (npm "seed") and scripts/reset-demo.ts (npm "reset:demo"). Use the Supabase admin client (service role). Use @faker-js/faker with locale en_IN and a FIXED seed (faker.seed(2026)) so runs are reproducible. Batch inserts (500 rows per call). Log progress per step. All names of institutions/companies are fictional demo data.
 
-1. Clean step: delete all seeded rows (in FK-safe order) except skills/questions/market_trends global data. Note: audit_log cannot be deleted by design — instead, seed into fresh colleges each run is NOT acceptable; so: implement reset by truncating audit_log as superuser via a SQL function admin_reset_demo() (SECURITY DEFINER, owner postgres) that temporarily disables the audit triggers, truncates tenant tables + audit_log, re-enables triggers. Create it as migration 0005_reset.sql. It must be callable only by service role.
+1. Clean step: delete all seeded rows (in FK-safe order) except skills/questions/market_trends global data. Note: audit_log cannot be deleted by design — instead, seed into fresh colleges each run is NOT acceptable; so: implement reset by truncating audit_log as superuser via a SQL function admin_reset_demo() (SECURITY DEFINER, owner postgres) that temporarily disables the audit triggers, truncates tenant tables + audit_log, re-enables triggers. Create it as migration 0006_reset.sql (0005 is question_secrets). It must be callable only by service role.
 
 2. Tenancy
 - University: "Mumbai Technical University (Demo)".
@@ -321,7 +321,7 @@ Output: files, exact commands, and the printed summary.
 ### Manual steps
 1. Decide the **hero GitHub account** (yours or a fresh one) with 2–3 real repos in Python/Java + one with a Dockerfile; set `HERO_GITHUB_USERNAME`, `HERO_LEETCODE_USERNAME`, `HERO_CODEFORCES_HANDLE` in `.env.local`. **Don't put any SQL project in it yet** — you'll push one live during the demo to flip SQL to Verified.
 2. Add `DEMO_PASSWORD` to `.env.local`.
-3. `npm run db:push` (for 0005_reset.sql) then `npm run seed`.
+3. `npm run db:push` (for 0006_reset.sql) then `npm run seed`.
 4. Spot-check in Supabase Table Editor: students (~340), student_skills, drives, approvals; log in test via Supabase Auth → Users shows demo emails.
 5. Confirm `ml/training_data.csv` exists (~900 rows).
 

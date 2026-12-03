@@ -1,0 +1,850 @@
+// Deterministic demo seed (faker seed 2026, locale en_IN). All institutions/companies are fictional.
+// No LLM calls: every text comes from templates + faker.
+//   npm run seed            wipe demo data (admin_reset_demo) and reseed
+//   npm run seed -- --dry   generate only; print stats, touch nothing
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { config } from "dotenv";
+import { fakerEN_IN as faker } from "@faker-js/faker";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getStaticData } from "@/lib/static-data";
+
+config({ path: ".env.local", quiet: true });
+
+type Row = Record<string, unknown>;
+type AuthUser = { id: string; email: string; password: boolean; app_metadata: Row };
+type Student = {
+  id: string; college: College; branch: string; batch: number; ability: number; cgpa: number; backlogs: number;
+  gender: string | null; category: string | null; role: string; name: string; email: string; row: Row;
+  verified: Set<string>; sources: Map<string, Row>;
+};
+type College = { id: string; code: string; domain: string; name: string };
+
+// ── deterministic helpers ─────────────────────────────────────────────
+const DAY = 86_400_000;
+const today = new Date();
+const NOW = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+const at = (days: number, hour = 10) => new Date(NOW + days * DAY + hour * 3_600_000).toISOString();
+const dateOnly = (days: number) => at(days).slice(0, 10);
+// Storyline clock: the platform was adopted ~14 months ago; records imported then carry ONBOARD.
+const ONBOARD = at(-420);
+const later = (a: string, b: string) => (a > b ? a : b);
+const uuid = () => faker.string.uuid();
+const rand = () => faker.number.float();
+const chance = (p: number) => rand() < p;
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+const round = (x: number, d = 2) => Number(x.toFixed(d));
+const int = (min: number, max: number) => faker.number.int({ min, max });
+const pick = <T>(a: readonly T[]) => faker.helpers.arrayElement(a);
+const pickW = <T>(items: readonly (readonly [T, number])[]) =>
+  faker.helpers.weightedArrayElement(items.map(([value, weight]) => ({ value, weight })));
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// ── static reference data ─────────────────────────────────────────────
+const { skills, roles, resources, coding } = getStaticData();
+const skillName = new Map(skills.map((s) => [s.slug, s.name]));
+const skillCat = new Map(skills.map((s) => [s.slug, s.category]));
+const roleBySlug = new Map(roles.map((r) => [r.slug, r]));
+const resourceFor = (slug: string) => resources.find((r) => r.skillSlug === slug);
+
+const BRANCHES = [["CSE", 90], ["IT", 70], ["DS", 60], ["EXTC", 50], ["MECH", 30]] as const;
+const ROLE_BY_BRANCH: Record<string, [string, number][]> = {
+  CSE: [["sde", 35], ["backend", 20], ["fullstack", 15], ["frontend", 10], ["data-scientist-ml", 10], ["devops-cloud", 5], ["qa-automation", 5]],
+  IT: [["sde", 25], ["backend", 20], ["fullstack", 20], ["frontend", 15], ["devops-cloud", 10], ["qa-automation", 10]],
+  DS: [["data-scientist-ml", 40], ["data-analyst", 35], ["sde", 15], ["backend", 10]],
+  EXTC: [["sde", 25], ["data-analyst", 25], ["qa-automation", 25], ["devops-cloud", 25]],
+  MECH: [["data-analyst", 40], ["qa-automation", 30], ["devops-cloud", 15], ["sde", 15]],
+};
+const BRANCH_EXTRA: Record<string, string[]> = {
+  CSE: ["data-structures", "algorithms", "arrays", "strings", "trees", "graphs", "dynamic-programming", "operating-systems", "computer-networks", "java", "cpp"],
+  IT: ["data-structures", "algorithms", "arrays", "strings", "html", "css", "javascript", "computer-networks", "java"],
+  DS: ["python", "pandas", "numpy", "statistics", "machine-learning", "data-visualization", "excel", "probability"],
+  EXTC: ["c", "cpp", "python", "linux", "computer-networks", "computer-architecture", "excel"],
+  MECH: ["excel", "python", "statistics", "c", "power-bi", "data-analysis"],
+};
+const GENERIC = ["git", "communication", "aptitude-quant", "aptitude-logical", "aptitude-verbal", "problem-solving", "oop", "dbms", "python", "java", "html", "teamwork"];
+const SOURCE_P = { github: 0.8, leetcode: 0.6, codeforces: 0.25, credly: 0.3, coursera: 0.4, linkedin: 0.5 } as const;
+const CATEGORIES = [["GEN", 45], ["OBC", 27], ["SC", 12], ["ST", 6], ["EWS", 10]] as const;
+
+// ── generated tables ──────────────────────────────────────────────────
+const T: Record<string, Row[]> = {};
+const add = (table: string, row: Row) => ((T[table] ??= []).push(row), row);
+const authUsers: AuthUser[] = [];
+const logins: { email: string; role: string; who: string }[] = [];
+const csv: string[] = ["student_id,batch,branch,cgpa,active_backlogs,verified_coverage,mock_avg,mock_trend,path_completion,days_since_evidence,shortlist_rate,placed"];
+
+function user(id: string, email: string, role: string, meta: Row, profile: Row, login?: string) {
+  authUsers.push({ id, email, password: !!login, app_metadata: { role, ...meta } });
+  add("profiles", { id, role, email, created_at: role === "recruiter" ? at(-30) : ONBOARD, ...profile });
+  if (login) logins.push({ email, role, who: login });
+}
+
+function newStudent(c: College, universityId: string, branch: string, batch: number, seq: number, email?: string): Student {
+  const ability = gauss();
+  const sex = chance(0.62) ? "male" : "female";
+  const consent = chance(0.85);
+  const category = pickW(CATEGORIES);
+  const name = `${faker.person.firstName(sex)} ${faker.person.lastName()}`;
+  const cgpa = round(clamp(7.3 + 0.85 * ability + 0.35 * gauss(), 5.5, 9.8));
+  const backlogs = chance(sigmoid(-2.4 - 1.6 * ability)) ? int(1, 3) : 0;
+  const pastBacklogs = backlogs + (chance(sigmoid(-1.8 - 1.2 * ability)) ? int(1, 2) : 0);
+  const role = pickW(ROLE_BY_BRANCH[branch]);
+  const roll = `${c.code}${String(batch).slice(2)}${branch}${String(seq).padStart(3, "0")}`;
+  const id = uuid();
+  const dob = faker.date.between({ from: `${batch - 23}-07-01`, to: `${batch - 22}-06-30` }).toISOString().slice(0, 10);
+  email ??= `${roll.toLowerCase()}@${c.domain}`;
+  user(id, email, "student", { college_id: c.id, university_id: universityId }, { college_id: c.id, university_id: universityId, dept: branch, full_name: name });
+  const row = add("students", {
+    id, college_id: c.id, roll_no: roll, full_name: name, dob, branch, batch, cgpa, active_backlogs: backlogs, past_backlogs: pastBacklogs,
+    pct_10: round(clamp(82 + 7 * ability + 5 * gauss(), 55, 99), 1), pct_12: round(clamp(78 + 8 * ability + 6 * gauss(), 50, 98), 1),
+    gender: consent ? (sex === "male" ? "M" : "F") : null, category: consent ? category : null, fairness_consent: consent,
+    target_role: role, outcome: null, ctc_lpa: null, created_at: ONBOARD,
+  });
+  return { id, college: c, branch, batch, ability, cgpa, backlogs, gender: row.gender as string | null, category: row.category as string | null,
+    role, name, email, row, verified: new Set(), sources: new Map() };
+}
+
+// ── skills, sources, evidence ─────────────────────────────────────────
+function addSources(s: Student) {
+  const base = slugify(s.name).replace(/-/g, "") + int(1, 99);
+  for (const [type, p] of Object.entries(SOURCE_P)) {
+    if (!chance(p)) continue;
+    const handle = type === "linkedin" ? `in/${slugify(s.name)}-${int(100, 999)}` : type === "github" ? base : `${base}_${type.slice(0, 2)}`;
+    const verified = chance(0.8);
+    s.sources.set(type, add("sources", {
+      id: uuid(), college_id: s.college.id, student_id: s.id, type, handle, consent_on: true, owner_verified: verified,
+      ownership_code: `QSR-${faker.string.alphanumeric({ length: 6, casing: "upper" })}`,
+      consent_granted_at: at(-int(60, 400)), last_synced: at(-int(0, 20)),
+    }));
+    s.sources.get(type)!.created_at = s.sources.get(type)!.consent_granted_at;
+  }
+}
+
+function makeEvidence(s: Student, slug: string, daysAgo: number) {
+  const name = skillName.get(slug)!;
+  const cat = skillCat.get(slug)!;
+  const src = (t: string) => (s.sources.get(t)?.owner_verified ? s.sources.get(t) : undefined);
+  const base = { id: uuid(), college_id: s.college.id, student_id: s.id, observed_at: at(-daysAgo) };
+  let ev: Row;
+  let conf: number;
+  if (cat === "dsa" && src("leetcode")) {
+    const solved = int(30, 180);
+    ev = { ...base, source_id: src("leetcode")!.id, type: "leetcode", title: `LeetCode: ${solved} ${name} problems solved`,
+      url: `https://leetcode.com/u/${src("leetcode")!.handle}/`, meta: { skill: slug, solved } };
+    conf = 0.7 + Math.min(solved, 150) / 750;
+  } else if (cat === "dsa" && src("codeforces")) {
+    const rating = int(1200, 1900);
+    ev = { ...base, source_id: src("codeforces")!.id, type: "codeforces", title: `Codeforces rating ${rating}`,
+      url: `https://codeforces.com/profile/${src("codeforces")!.handle}`, meta: { skill: slug, rating } };
+    conf = 0.8;
+  } else if (cat === "soft") {
+    const score = int(70, 96);
+    ev = slug.startsWith("aptitude")
+      ? { ...base, source_id: null, type: "quiz", title: `Quasar quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } }
+      : { ...base, source_id: null, type: "mentor", title: `Mentor sign-off: ${name}`, url: null, meta: { skill: slug, mentor: `Prof. ${faker.person.lastName()}` } };
+    conf = ev.type === "quiz" ? 0.6 : 0.7;
+  } else if (src("github") && cat !== "core_cs") {
+    const repo = `${slug}-${pick(["portfolio", "api", "dashboard", "tracker", "clone", "toolkit", "service", "lab"])}`;
+    const commits = int(5, 120);
+    ev = { ...base, source_id: src("github")!.id, type: "repo", title: `${repo}: ${name} project (${commits} commits)`,
+      url: `https://github.com/${src("github")!.handle}/${repo}`, meta: { skill: slug, repo, commits, stars: int(0, 40), fork: false } };
+    conf = 0.6 + Math.min(commits, 100) / 400;
+  } else if (src("coursera") || src("credly")) {
+    ev = src("coursera") && (!src("credly") || chance(0.5))
+      ? { ...base, source_id: src("coursera")!.id, type: "cert", title: `Coursera certificate: ${name}`,
+          url: `https://www.coursera.org/account/accomplishments/verify/${faker.string.alphanumeric({ length: 12, casing: "upper" })}`, meta: { skill: slug } }
+      : { ...base, source_id: src("credly")!.id, type: "badge", title: `Credly badge: ${name} Fundamentals`,
+          url: `https://www.credly.com/badges/${uuid()}`, meta: { skill: slug } };
+    conf = 0.7;
+  } else {
+    const score = int(70, 95);
+    ev = { ...base, source_id: null, type: "quiz", title: `Quasar quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } };
+    conf = 0.6;
+  }
+  ev.created_at = later(ev.observed_at as string, ONBOARD); // ingested at onboarding at the earliest
+  add("evidence", ev);
+  const origin = ev.source_id ? (ev.type === "repo" ? "github" : ev.type === "leetcode" ? "leetcode" : ev.type === "codeforces" ? "codeforces"
+    : ev.type === "cert" ? "coursera" : "credly") : String(ev.type);
+  return { ev, origin, conf: round(clamp(conf + 0.05 * gauss(), 0.6, 0.95)) };
+}
+
+function addSkill(s: Student, slug: string, state: "claimed" | "verified" | "expired", skillId: Map<string, string>) {
+  const row: Row = { id: uuid(), college_id: s.college.id, student_id: s.id, skill_id: skillId.get(slug), state };
+  if (state === "claimed") {
+    Object.assign(row, { confidence: 0.2, evidence_ids: [], origin: s.sources.has("linkedin") && chance(0.4) ? "linkedin" : "resume",
+      created_at: ONBOARD, updated_at: ONBOARD });
+  } else {
+    const daysAgo = Math.round(state === "verified" ? rand() * 350 : 380 + rand() * 165);
+    const { ev, origin, conf } = makeEvidence(s, slug, daysAgo);
+    const expires = new Date(Date.parse(ev.observed_at as string) + 365 * DAY).toISOString();
+    // created/verified when the evidence was ingested; an expired skill was last updated when it expired.
+    Object.assign(row, { confidence: conf, evidence_ids: [ev.id], origin, verified_at: ev.observed_at, expires_at: expires,
+      created_at: ev.created_at, updated_at: state === "expired" ? expires : ev.created_at });
+    add("skill_state_history", { id: uuid(), college_id: s.college.id, student_id: s.id, skill_id: row.skill_id, from_state: "claimed", to_state: "verified",
+      reason: `evidence: ${ev.type}`, evidence_id: ev.id, created_at: ev.created_at });
+    if (state === "expired") {
+      add("skill_state_history", { id: uuid(), college_id: s.college.id, student_id: s.id, skill_id: row.skill_id, from_state: "verified", to_state: "expired",
+        reason: "newest evidence older than 12 months", evidence_id: null, created_at: expires });
+    } else s.verified.add(slug);
+  }
+  add("student_skills", row);
+}
+
+function addSkills(s: Student, skillId: Map<string, string>) {
+  const pool = new Map<string, number>();
+  const bump = (slug: string, w: number) => pool.set(slug, (pool.get(slug) ?? 0) + w);
+  roleBySlug.get(s.role)!.skills.forEach((x) => bump(x.slug, x.weight * 3));
+  BRANCH_EXTRA[s.branch].forEach((x) => bump(x, 1));
+  GENERIC.forEach((x) => bump(x, 0.6));
+  pool.delete("sql");
+  pool.delete("docker");
+
+  const chosen: string[] = [];
+  const n = clamp(Math.round(11 + 3 * s.ability + 1.5 * gauss()), 6, 18);
+  while (chosen.length < n - 2 && pool.size) {
+    const slug = pickW([...pool.entries()]);
+    pool.delete(slug);
+    chosen.push(slug);
+  }
+  const pVer = sigmoid(0.2 + 1.1 * s.ability);
+  for (const slug of chosen) addSkill(s, slug, chance(pVer) ? (chance(0.12) ? "expired" : "verified") : "claimed", skillId);
+  // Storyline: SQL weak across CSE/IT (~60% not verified), Docker rarely verified (~10%).
+  if (s.branch === "CSE" || s.branch === "IT") addSkill(s, "sql", chance(0.4) ? "verified" : "claimed", skillId);
+  else if (chance(0.5)) addSkill(s, "sql", chance(pVer) ? "verified" : "claimed", skillId);
+  if (chance(0.1)) addSkill(s, "docker", "verified", skillId);
+  else if (chance(0.3)) addSkill(s, "docker", "claimed", skillId);
+}
+
+// ── mock drive + learning path ────────────────────────────────────────
+function addMock(s: Student, idx: number, daysAgo: number, f: number, fixed?: { apt: number; cod: number; int: number; weak: string[] }) {
+  const role = roleBySlug.get(s.role)!;
+  const problems = coding.filter((p) => p.roles.includes(s.role)).slice(0, 2);
+  const passed = problems.map(() => clamp(Math.round(10 * (f - 0.05 + 0.1 * gauss())), 0, 10));
+  const apt = fixed?.apt ?? clamp(Math.round(30 * (f + 0.05 * gauss())), 0, 30);
+  const cod = fixed?.cod ?? passed.reduce((a, b) => a + b, 0);
+  const itv = fixed?.int ?? clamp(Math.round(20 * (f + 0.06 * gauss())), 0, 20);
+  const aptTopics = Object.fromEntries(["quant", "logical", "verbal"].map((t) => [t, Math.round(100 * clamp(apt / 30 + 0.12 * gauss(), 0, 1))]));
+  const itvTopicSlugs = [...role.interviewTopics.filter((t) => t !== "communication").slice(0, 3),
+    ...(["CSE", "IT"].includes(s.branch) && !role.interviewTopics.includes("sql") ? ["sql"] : [])];
+  const itvTopics = Object.fromEntries(itvTopicSlugs.map((t) =>
+    [t, Math.round(100 * clamp(itv / 20 + 0.12 * gauss() - (t === "sql" ? 0.15 : 0), 0, 1))]));
+  const weak = fixed?.weak ?? [
+    ...Object.entries(aptTopics).filter(([, v]) => v < 60).map(([k]) => `aptitude-${k}`),
+    ...(cod / 20 < 0.6 ? ["problem-solving"] : []),
+    ...Object.entries(itvTopics).filter(([, v]) => v < 60).map(([k]) => k),
+  ];
+  const started = at(-daysAgo, 9 + idx);
+  const completed = new Date(Date.parse(started) + 95 * 60_000).toISOString();
+  add("mock_attempts", {
+    id: uuid(), college_id: s.college.id, student_id: s.id, role: s.role,
+    aptitude_score: apt, aptitude_max: 30, coding_score: cod, coding_max: 20, interview_score: itv, interview_max: 20,
+    weak_topics: weak, status: "completed", started_at: started, completed_at: completed, created_at: started,
+    report: {
+      rounds: {
+        aptitude: { score: apt, max: 30, byTopic: aptTopics },
+        coding: { score: cod, max: 20, problems: problems.map((p, i) => ({ id: p.id, title: p.title, passed: fixed ? Math.round(cod / 2) : passed[i], total: 10 })) },
+        interview: { score: itv, max: 20, byTopic: itvTopics },
+      },
+      weakTopics: weak,
+      summary: weak.length
+        ? `Marks were lost mainly in ${weak.map((w) => skillName.get(w) ?? w).join(", ")}. Focus there before the next attempt.`
+        : "Strong all-round performance; keep practising to stay sharp.",
+      source: "seed",
+    },
+  });
+  return { weak, completed };
+}
+
+function addPath(s: Student, mock: { weak: string[]; completed: string }, completion: number, skillId: Map<string, string>) {
+  const { weak } = mock;
+  const created = new Date(Date.parse(mock.completed) + 10 * 60_000).toISOString();
+  const role = roleBySlug.get(s.role)!;
+  const gaps = role.skills.filter((x) => x.required && !s.verified.has(x.slug)).map((x) => x.slug);
+  const nodes = [...new Set([...weak, ...gaps])].filter((x) => skillName.has(x)).slice(0, 6);
+  if (!nodes.length) return;
+  const pathId = uuid();
+  const tasks: Row[] = [];
+  nodes.forEach((slug) => {
+    const name = skillName.get(slug)!;
+    const r = resourceFor(slug);
+    tasks.push({ skill_id: skillId.get(slug), kind: "study", title: `Study ${name}: ${r?.title ?? "curated notes"}`, resource_url: r?.url ?? null });
+    const kind = pick(["practice", "project", "quiz"] as const);
+    tasks.push({ skill_id: skillId.get(slug), kind, resource_url: null, title:
+      kind === "project" ? `Build and push a ${name} mini-project to GitHub` : kind === "quiz" ? `Pass the ${name} quiz (≥ 70%)` : `Practise 20 ${name} problems` });
+  });
+  tasks.push({ skill_id: null, kind: "retest", title: "Retake the Mock Drive", resource_url: null });
+  const done = Math.round(completion * tasks.length);
+  tasks.forEach((t, i) => add("path_tasks", { id: uuid(), college_id: s.college.id, path_id: pathId, ...t, status: i < done ? "done" : "todo", order_index: i, created_at: created }));
+  add("learning_paths", {
+    id: pathId, college_id: s.college.id, student_id: s.id, role: s.role, status: done === tasks.length ? "completed" : "active", created_at: created,
+    graph: { nodes: nodes.map((n, i) => ({ id: n, label: skillName.get(n), reason: weak.includes(n) ? "weak" : "gap", order: i })),
+      edges: nodes.slice(1).map((n, i) => [nodes[i], n]) },
+  });
+}
+
+// ── drives & eligibility ──────────────────────────────────────────────
+type Clause = { field: string; op: string; value: unknown } | { skill: string; state: "verified" };
+const FIELD_LABEL: Record<string, string> = { cgpa: "CGPA", active_backlogs: "Active backlogs", branch: "Branch", batch: "Batch" };
+function evaluate(s: Student, rule: { all: Clause[] }, version: number) {
+  const inputs = { cgpa: s.cgpa, active_backlogs: s.backlogs, branch: s.branch, batch: s.batch, verified_skills: [...s.verified].sort() };
+  type Failed = { clause: Clause; actual?: unknown; message: string };
+  const failed = rule.all.flatMap((c): Failed[] => {
+    if ("skill" in c) return s.verified.has(c.skill) ? [] : [{ clause: c, message: `${skillName.get(c.skill)} not verified (rule v${version})` }];
+    const v = inputs[c.field as keyof typeof inputs] as number | string;
+    const ok = c.op === ">=" ? (v as number) >= (c.value as number) : c.op === "<=" ? (v as number) <= (c.value as number)
+      : c.op === "==" ? v === c.value : (c.value as unknown[]).includes(v);
+    if (ok) return [];
+    const want = c.op === "in" ? `not in ${(c.value as string[]).join("/")}` : `${c.op === ">=" ? "<" : c.op === "<=" ? ">" : "≠"} ${c.value}`;
+    return [{ clause: c, actual: v, message: `${FIELD_LABEL[c.field]} ${v} ${want} (rule v${version})` }];
+  });
+  return { inputs, eligible: failed.length === 0, failed };
+}
+const R = {
+  cgpa: (v: number): Clause => ({ field: "cgpa", op: ">=", value: v }),
+  noBacklogs: { field: "active_backlogs", op: "==", value: 0 } as Clause,
+  maxBacklogs: (v: number): Clause => ({ field: "active_backlogs", op: "<=", value: v }),
+  branch: (...v: string[]): Clause => ({ field: "branch", op: "in", value: v }),
+  batch: (v: number): Clause => ({ field: "batch", op: "==", value: v }),
+  skill: (slug: string): Clause => ({ skill: slug, state: "verified" }),
+};
+
+function jdText(company: string, role: string, slug: string, ctc: number, city: string) {
+  const r = roleBySlug.get(slug)!;
+  const req = r.skills.filter((x) => x.required).map((x) => skillName.get(x.slug));
+  const nice = r.skills.filter((x) => !x.required).slice(0, 4).map((x) => skillName.get(x.slug));
+  return [
+    `${company} is hiring a ${role} (${r.name} track) for its ${city} office. Fresh graduates of the 2027 batch are welcome to apply.`,
+    "", "Responsibilities:",
+    `- ${r.description}`, "- Write clean, tested code and take part in code reviews.", "- Collaborate with product, design and QA to ship features end to end.",
+    "", `Required skills: ${req.join(", ")}.`, `Good to have: ${nice.join(", ")}.`,
+    "", `CTC: ₹${ctc} LPA. Bond: none. Location: ${city}.`,
+  ].join("\n");
+}
+
+function addDrive(c: College, company: Row, officerId: string, d: { role: string; slug: string; ctc: number; day: number; status: string; rules: Clause[][] }) {
+  const city = pick(["Mumbai", "Pune", "Bengaluru", "Hyderabad", "Navi Mumbai"]);
+  const r = roleBySlug.get(d.slug)!;
+  const created = at(Math.min(d.day, 0) - 21);
+  const jd = add("jds", { id: uuid(), college_id: c.id, company_id: company.id, role: d.role, ctc_lpa: d.ctc, created_at: created,
+    text: jdText(company.name as string, d.role, d.slug, d.ctc, city),
+    extracted: { role: d.role, roleSlug: d.slug, ctc_lpa: d.ctc, skills: r.skills.map((x) => ({ slug: x.slug, weight: x.weight, required: x.required })), source: "seed" } });
+  const drive = add("drives", { id: uuid(), college_id: c.id, company_id: company.id, jd_id: jd.id, title: `${company.name} – ${d.role}`,
+    drive_date: at(d.day, 9), status: d.status, active_rule_id: null, created_at: created,
+    rounds: [{ name: "Online assessment", type: "test" }, { name: "Technical interview", type: "interview" }, { name: "HR interview", type: "interview" }] });
+  const rules = d.rules.map((all, i) => add("eligibility_rules", { id: uuid(), college_id: c.id, drive_id: drive.id, version: i + 1, rule: { all }, created_by: officerId,
+    created_at: at(Math.min(d.day, 0) - 20 + i * 3) }));
+  drive.active_rule_id = rules[rules.length - 1].id;
+  return { drive, rule: rules[rules.length - 1], version: rules.length, all: d.rules[d.rules.length - 1] };
+}
+
+// ── generation ────────────────────────────────────────────────────────
+function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "leetcode" | "codeforces", string | undefined> }) {
+  faker.seed(2026);
+  const universityId = uuid();
+  add("universities", { id: universityId, name: "Mumbai Technical University (Demo)", created_at: ONBOARD });
+  const A: College = { id: uuid(), code: "SIE", domain: "sie.demo", name: "Sanghvi Institute of Engineering (Demo)" };
+  const B: College = { id: uuid(), code: "WIT", domain: "wit.demo", name: "Western Institute of Technology (Demo)" };
+  add("colleges", { id: A.id, university_id: universityId, name: A.name, code: A.code, tier: 1, created_at: ONBOARD });
+  add("colleges", { id: B.id, university_id: universityId, name: B.name, code: B.code, tier: 2, created_at: ONBOARD });
+
+  const staff = (email: string, role: string, c: College | null, dept: string | null, who: string) => {
+    const id = uuid();
+    const meta = { college_id: c?.id ?? null, university_id: universityId };
+    user(id, email, role, meta, { ...meta, dept, full_name: `${faker.person.firstName()} ${faker.person.lastName()}` }, who);
+    return id;
+  };
+  const officerA = staff("officer@sie.demo", "officer", A, null, "T&P officer, College A (SIE)");
+  staff("coord.cse@sie.demo", "dept_coord", A, "CSE", "CSE department coordinator, College A");
+  staff("admin@sie.demo", "college_admin", A, null, "College admin, College A");
+  const officerB = staff("officer@wit.demo", "officer", B, null, "T&P officer, College B (WIT) — isolation demo");
+  staff("univ@mtu.demo", "univ_admin", null, null, "University admin (roll-up only)");
+
+  // Companies (College A)
+  const COMPANIES: [string, string][] = [
+    ["Nimbus Systems", "product"], ["Kavach Fintech", "fintech"], ["Orbitly Labs", "product"], ["Tensorleaf Analytics", "analytics"],
+    ["Pixelcraft Studios", "product"], ["Cloudnine Infra", "IT services"], ["Ferrovia Engineering", "core engineering"], ["Quantiv Labs", "IT services"],
+    ["Bluepeak Technologies", "IT services"], ["Sahyadri Softworks", "IT services"], ["Indus Dataworks", "analytics"], ["Vayu Mobility", "core engineering"],
+    ["Lumen Health Tech", "product"], ["Arcadia Consulting", "IT services"], ["Konkan Logistics Tech", "product"], ["Zenith Payments", "fintech"],
+    ["Trident Motors", "core engineering"], ["Mitra Retail Tech", "product"], ["Granite Infosystems", "IT services"], ["Saffron Cloud", "IT services"],
+    ["Ganga Power Systems", "core engineering"], ["Helix BioAnalytics", "analytics"], ["Pragati IT Services", "IT services"], ["Northstar Insurance Tech", "fintech"],
+    ["Deccan Robotics", "core engineering"], ["Monsoon Media Labs", "product"], ["Shikshaloop EduTech", "product"], ["Coral Analytics", "analytics"],
+    ["Kotwal Security Labs", "product"], ["Garuda Aero Systems", "core engineering"],
+  ];
+  const company = new Map<string, Row>();
+  for (const [name, sector] of COMPANIES) {
+    const hist = Object.fromEntries([2024, 2025, 2026].map((y) => [y, { hires: int(2, 25), avg_ctc_lpa: round(4 + rand() * 9, 1) }]));
+    company.set(name, add("companies", { id: uuid(), college_id: A.id, name, sector, contact_name: `${faker.person.firstName()} ${faker.person.lastName()}`,
+      contact_email: `campus@${slugify(name).replace(/-/g, "")}.demo`, history: hist, created_at: ONBOARD }));
+  }
+  const recruiterId = uuid();
+  user(recruiterId, "recruiter@nimbus.demo", "recruiter", { college_id: null, university_id: null },
+    { college_id: null, university_id: null, dept: null, full_name: `${faker.person.firstName()} ${faker.person.lastName()}` }, "Recruiter, Nimbus Systems");
+  add("recruiters", { id: recruiterId, company_id: company.get("Nimbus Systems")!.id, created_at: at(-30) });
+
+  // Current students (College A): 300 = 180 × 2027 + 120 × 2028
+  const current: Student[] = [];
+  for (const [branch, total] of BRANCHES) {
+    const n27 = Math.round(total * 0.6);
+    for (let i = 1; i <= total; i++) {
+      const batch = i <= n27 ? 2027 : 2028;
+      const seq = batch === 2027 ? i : i - n27;
+      current.push(newStudent(A, universityId, branch, batch, seq, branch === "CSE" && i === 1 ? "rahul@sie.demo" : undefined));
+    }
+  }
+  // Hero: Rahul Sharma — overrides on the generated CSE-2027 #1 row.
+  const hero = current[0];
+  Object.assign(hero, { name: "Rahul Sharma", cgpa: 7.4, backlogs: 0, role: "backend", gender: "M", category: "GEN", ability: 0.2 });
+  Object.assign(hero.row, { full_name: "Rahul Sharma", cgpa: 7.4, active_backlogs: 0, past_backlogs: 0, target_role: "backend", gender: "M", category: "GEN", fairness_consent: true });
+  (T.profiles.find((p) => p.id === hero.id)!).full_name = "Rahul Sharma";
+  logins.push({ email: "rahul@sie.demo", role: "student", who: "HERO student Rahul Sharma (CSE 2027, CGPA 7.4)" });
+  authUsers.find((u) => u.id === hero.id)!.password = true;
+  // student1..5: first five non-hero CSE/IT 2027 students
+  current.filter((s) => s !== hero && s.batch === 2027 && ["CSE", "IT"].includes(s.branch)).slice(0, 5).forEach((s, i) => {
+    const email = `student${i + 1}@sie.demo`;
+    s.email = email;
+    (T.profiles.find((p) => p.id === s.id)!).email = email;
+    Object.assign(authUsers.find((u) => u.id === s.id)!, { email, password: true });
+    logins.push({ email, role: "student", who: `${s.name} (${s.branch} ${s.batch}, CGPA ${s.cgpa})` });
+  });
+
+  for (const s of current) {
+    if (s === hero) continue;
+    addSources(s);
+    addSkills(s, skillId);
+  }
+  // Hero: real handles for live ingestion; claimed skills only; one mock; path with SQL node.
+  for (const type of ["github", "leetcode", "codeforces"] as const) {
+    // Draw id/code even when the handle is unset so the rest of the dataset doesn't depend on .env.
+    const id = uuid();
+    const code = `QSR-${faker.string.alphanumeric({ length: 6, casing: "upper" })}`;
+    const handle = env.hero[type];
+    if (!handle) continue;
+    hero.sources.set(type, add("sources", { id, college_id: A.id, student_id: hero.id, type, handle, consent_on: true, owner_verified: true,
+      ownership_code: code, consent_granted_at: at(-3), last_synced: null, created_at: at(-3) }));
+  }
+  for (const slug of ["python", "java", "sql", "docker", "rest-apis", "react"]) {
+    add("student_skills", { id: uuid(), college_id: A.id, student_id: hero.id, skill_id: skillId.get(slug), state: "claimed", confidence: 0.2, evidence_ids: [], origin: "resume",
+      created_at: at(-20), updated_at: at(-20) });
+  }
+  addPath(hero, addMock(hero, 0, 14, 0.6, { apt: 21, cod: 12, int: 11, weak: ["sql", "problem-solving"] }), 0.15, skillId);
+
+  // Mock attempts + paths: 70% of batch 2027
+  for (const s of current) {
+    if (s === hero || s.batch !== 2027 || !chance(0.7)) continue;
+    const k = int(1, 3);
+    let last = { weak: [] as string[], completed: "" };
+    for (let i = 0; i < k; i++) last = addMock(s, i, 100 - i * 30 - int(0, 10), clamp(0.58 + 0.14 * s.ability + 0.06 * i + 0.06 * gauss(), 0.15, 0.97));
+    addPath(s, last, clamp(sigmoid(0.4 + 1.3 * s.ability + 0.6 * gauss()), 0, 1), skillId);
+  }
+
+  // Past students (College A): 900 with outcomes + ml/training_data.csv
+  const TARGET: Record<number, number> = { 2024: 0.65, 2025: 0.70, 2026: 0.74 };
+  for (const batch of [2024, 2025, 2026]) {
+    const cohort = BRANCHES.flatMap(([branch, total]) => Array.from({ length: total }, (_, i) => newStudent(A, universityId, branch, batch, i + 1)));
+    const feats = cohort.map((s) => {
+      const f = {
+        cov: round(clamp(sigmoid(0.2 + 1.1 * s.ability + 0.4 * gauss()), 0, 1)),
+        mock: round(clamp(55 + 12 * s.ability + 8 * gauss(), 10, 98), 1),
+        trend: round(3 + 3 * s.ability + 4 * gauss(), 1),
+        path: round(clamp(sigmoid(0.3 + 1.2 * s.ability + 0.5 * gauss()), 0, 1)),
+        days: Math.round(clamp(60 - 35 * s.ability + 30 * gauss(), 0, 365)),
+        shortlist: round(clamp(0.3 + 0.12 * s.ability + 0.1 * gauss(), 0, 1)),
+        r: rand(),
+      };
+      const z = 1.2 * (s.cgpa - 7.2) - 0.9 * s.backlogs + 2 * (f.cov - 0.5) + 0.03 * (f.mock - 55) + 1 * (f.path - 0.5) + 2 * (f.shortlist - 0.3) + 0.5 * gauss();
+      const other = f.r < 0.10 ? "higher_studies" : f.r < 0.13 ? "competitive_exam" : f.r < 0.15 ? "entrepreneur" : null;
+      return { s, f, z, other };
+    });
+    // Calibrate the intercept so expected placements hit the batch target.
+    const seekers = feats.filter((x) => !x.other);
+    const want = (TARGET[batch] * cohort.length) / seekers.length;
+    let lo = -10, hi = 10;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (seekers.reduce((a, x) => a + sigmoid(mid + x.z), 0) / seekers.length < want) lo = mid; else hi = mid;
+    }
+    for (const { s, f, z, other } of feats) {
+      const placed = !other && chance(sigmoid(lo + z));
+      s.row.outcome = other ?? (placed ? "placed" : "unplaced");
+      if (placed) s.row.ctc_lpa = round(clamp(Math.exp(Math.log(6.5) + 0.45 * gauss() + 0.25 * s.ability), 3.5, 28), 1);
+      csv.push([s.id, batch, s.branch, s.cgpa, s.backlogs, f.cov, f.mock, f.trend, f.path, f.days, f.shortlist, placed ? 1 : 0].join(","));
+    }
+  }
+
+  // Upcoming drives: 4 open (eligibility computed), 4 scheduled (computed live in the demo)
+  const b27 = R.batch(2027);
+  const UPCOMING = [
+    { co: "Nimbus Systems", role: "Backend Developer", slug: "backend", ctc: 9.5, day: 21, status: "open", rules: [[R.cgpa(7), R.noBacklogs, R.branch("CSE", "IT", "DS"), b27]] },
+    { co: "Orbitly Labs", role: "Software Development Engineer", slug: "sde", ctc: 14, day: 28, status: "open",
+      rules: [[R.cgpa(8), R.noBacklogs, R.branch("CSE", "IT"), b27], [R.cgpa(7.5), R.noBacklogs, R.branch("CSE", "IT"), b27]] },
+    { co: "Kavach Fintech", role: "Software Engineer", slug: "fullstack", ctc: 8, day: 14, status: "open", rules: [[R.cgpa(6.5), R.maxBacklogs(1), R.branch("CSE", "IT", "DS", "EXTC"), b27]] },
+    { co: "Pixelcraft Studios", role: "Frontend Developer", slug: "frontend", ctc: 7, day: 35, status: "open", rules: [[R.cgpa(6.5), R.noBacklogs, R.branch("CSE", "IT"), b27]] },
+    { co: "Tensorleaf Analytics", role: "Data Analyst", slug: "data-analyst", ctc: 6.5, day: 42, status: "scheduled", rules: [[R.cgpa(6.5), b27, R.skill("sql"), R.skill("python")]] },
+    { co: "Cloudnine Infra", role: "DevOps Engineer", slug: "devops-cloud", ctc: 8.5, day: 49, status: "scheduled", rules: [[R.cgpa(7), R.noBacklogs, b27, R.skill("docker"), R.skill("linux")]] },
+    { co: "Ferrovia Engineering", role: "Graduate Engineer Trainee", slug: "data-analyst", ctc: 5.5, day: 56, status: "scheduled", rules: [[R.cgpa(6), R.branch("MECH", "EXTC"), b27, R.skill("excel")]] },
+    { co: "Quantiv Labs", role: "QA Automation Engineer", slug: "qa-automation", ctc: 6, day: 70, status: "scheduled", rules: [[R.cgpa(6), R.maxBacklogs(1), b27, R.skill("sql")]] },
+  ];
+  const final = current.filter((s) => s.batch === 2027);
+  const upcoming = UPCOMING.map((d) => ({ ...addDrive(A, company.get(d.co)!, officerA, d), status: d.status }));
+  const decisions = new Map<string, Row>();
+  for (const d of upcoming.filter((x) => x.status === "open")) {
+    for (const s of final) {
+      const e = evaluate(s, { all: d.all }, d.version);
+      decisions.set(`${s.id}:${d.drive.id}`, add("eligibility_decisions", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id,
+        rule_id: d.rule.id, rule_version: d.version, inputs: e.inputs, eligible: e.eligible, failed_clauses: e.failed, created_at: at(-2) }));
+    }
+  }
+
+  // Past drives (last 6 months), chronological; one accepted offer takes a student out of later drives.
+  const PAST = [
+    { co: "Granite Infosystems", role: "Systems Engineer", slug: "sde", ctc: 4.2, day: -170 },
+    { co: "Bluepeak Technologies", role: "Graduate Engineer – IT Services", slug: "sde", ctc: 4.5, day: -140 },
+    { co: "Sahyadri Softworks", role: "Associate Software Engineer", slug: "fullstack", ctc: 5.5, day: -110 },
+    { co: "Kavach Fintech", role: "Analyst", slug: "data-analyst", ctc: 7, day: -80, fairness: true },
+    { co: "Indus Dataworks", role: "Data Engineer", slug: "data-scientist-ml", ctc: 9, day: -50 },
+    { co: "Zenith Payments", role: "Backend Engineer", slug: "backend", ctc: 12, day: -25 },
+  ];
+  const placedNow = new Set<string>();
+  let fairness = { drive: "", rates: {} as Record<string, [number, number]> };
+  for (const p of PAST) {
+    const minCgpa = p.ctc >= 9 ? 7.5 : 6.5;
+    const { drive } = addDrive(A, company.get(p.co)!, officerA,
+      { ...p, status: "completed", rules: [[R.cgpa(minCgpa), R.maxBacklogs(p.ctc >= 9 ? 0 : 1), b27]] });
+    const pool = final.filter((s) => s !== hero && !placedNow.has(s.id) && s.cgpa >= minCgpa && s.backlogs <= (p.ctc >= 9 ? 0 : 1));
+    const applicants = p.fairness ? pool.filter((s) => s.gender).slice(0, 90) : pool.filter(() => chance(0.45));
+    // Fairness demo: every category is shortlisted at the same rate (~44%); inside each category women are
+    // shortlisted at ~0.55× the men's rate → gender impact ratio ≈ 0.67 (< 0.8, flagged); category min/max ≈ 0.86 (fine).
+    const shortlisted = new Set<string>();
+    if (p.fairness) {
+      for (const cat of ["GEN", "OBC", "SC", "ST", "EWS"]) {
+        const group = applicants.filter((s) => s.category === cat).sort((a, b) => b.ability - a.ability);
+        const men = group.filter((s) => s.gender === "M");
+        const women = group.filter((s) => s.gender === "F");
+        const total = Math.round(0.44 * group.length);
+        const nWomen = Math.round((0.55 * total * women.length) / (men.length + 0.55 * women.length || 1));
+        [...women.slice(0, nWomen), ...men.slice(0, total - nWomen)].forEach((s) => shortlisted.add(s.id));
+      }
+      // [shortlisted, applicants] per gender and per category, for the log.
+      const tally = (key: (s: Student) => string | null) => applicants.reduce((acc, s) => {
+        const k = key(s)!;
+        acc[k] = [(acc[k]?.[0] ?? 0) + (shortlisted.has(s.id) ? 1 : 0), (acc[k]?.[1] ?? 0) + 1];
+        return acc;
+      }, {} as Record<string, [number, number]>);
+      fairness = { drive: drive.title as string, rates: { ...tally((s) => s.gender), ...tally((s) => s.category) } };
+    } else applicants.forEach((s) => chance(sigmoid(-0.3 + 1.2 * s.ability)) && shortlisted.add(s.id));
+
+    for (const s of applicants) {
+      // stage = furthest stage reached; "rejected" = not shortlisted at screening.
+      let stage = "rejected";
+      if (chance(0.03)) stage = "withdrawn";
+      else if (shortlisted.has(s.id)) {
+        stage = "shortlisted";
+        if (chance(sigmoid(0.3 + 1.0 * s.ability))) {
+          stage = "test";
+          if (chance(sigmoid(0.2 + 1.0 * s.ability))) {
+            stage = "interview";
+            if (chance(0.55)) stage = "offer";
+          }
+        }
+      }
+      const app = add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: drive.id, stage,
+        resume_url: null, created_at: at(p.day - 14), updated_at: at(p.day + 3) });
+      if (stage === "offer") {
+        const accepted = chance(0.85);
+        add("offers", { id: uuid(), college_id: A.id, application_id: app.id, ctc_lpa: p.ctc, accepted, created_at: at(p.day + 5) });
+        if (accepted) {
+          placedNow.add(s.id);
+          Object.assign(s.row, { outcome: "placed", ctc_lpa: p.ctc });
+        }
+      }
+    }
+  }
+
+  // Open drives: some eligible students already applied (not the hero).
+  for (const d of upcoming.filter((x) => x.status === "open")) {
+    for (const s of final) {
+      if (s === hero || placedNow.has(s.id) || !decisions.get(`${s.id}:${d.drive.id}`)!.eligible || !chance(0.3)) continue;
+      add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id, stage: "applied", resume_url: null, created_at: at(-int(1, 6)), updated_at: at(-1) });
+    }
+  }
+
+  // Recruiter (Nimbus): approved access to the Nimbus drive; 70% of its eligible students consent to share.
+  const nimbus = upcoming[0];
+  add("recruiter_access", { id: uuid(), college_id: A.id, recruiter_id: recruiterId, drive_id: nimbus.drive.id, approved_by: officerA, approved_at: at(-1), created_at: at(-2) });
+  for (const s of final) {
+    if (s !== hero && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible && chance(0.7)) {
+      add("share_consents", { id: uuid(), college_id: A.id, student_id: s.id, company_id: nimbus.drive.company_id, granted: true, created_at: at(-2), updated_at: at(-2) });
+    }
+  }
+
+  // Invites: 20 companies, mixed statuses.
+  const statuses = ["sent", "clicked", "accepted", "declined"] as const;
+  const invites = [...company.values()].slice(10, 30).map((co, i) => {
+    const status = statuses[i % 4];
+    const slots = [int(20, 30), int(31, 45), int(46, 60)].map((d) => at(d, 10));
+    const invite = add("invites", { id: uuid(), college_id: A.id, company_id: co.id, token: faker.string.alphanumeric(24), status, proposed_slots: slots,
+      picked_slot: status === "accepted" ? slots[1] : null, sent_at: at(-int(10, 25)),
+      clicked_at: status === "sent" ? null : at(-int(5, 9)), responded_at: ["accepted", "declined"].includes(status) ? at(-int(1, 4)) : null });
+    invite.created_at = invite.sent_at;
+    return invite;
+  });
+
+  add("workshops", { id: uuid(), college_id: A.id, skill_id: skillId.get("sql"), title: "SQL Bootcamp — CSE batch 2027", date: dateOnly(-42), before_pct: 60, after_pct: 25, created_at: at(-50) });
+
+  // Approvals (pending) + appeals (pending)
+  const nimbusApplicants = final.filter((s) => s !== hero && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible)
+    .sort((a, b) => b.ability - a.ability).slice(0, 15);
+  add("approvals", { id: uuid(), college_id: A.id, type: "shortlist", proposed_by: "shortlist-agent", status: "pending", created_at: at(-1),
+    payload: { drive_id: nimbus.drive.id, rule_id: nimbus.rule.id, candidates: nimbusApplicants.map((s, i) => ({
+      student_id: s.id, score: round(0.92 - i * 0.02), reasons: [`Eligible under rule v${nimbus.version}`, `${s.verified.size} verified skills`, `CGPA ${s.cgpa}`] })) } });
+  const orbitly = upcoming[1];
+  const nearMiss = final.filter((s) => s !== hero && s.backlogs === 0 && ["CSE", "IT"].includes(s.branch) && s.cgpa >= 7.2 && s.cgpa < 7.5);
+  add("approvals", { id: uuid(), college_id: A.id, type: "eligibility_override", proposed_by: "eligibility-agent", status: "pending", created_at: at(-1),
+    payload: { student_id: nearMiss[0].id, drive_id: orbitly.drive.id, rule_version: orbitly.version,
+      reason: `CGPA ${nearMiss[0].cgpa} is just below 7.5, but the student has ${nearMiss[0].verified.size} verified skills; coordinator requests an exception.` } });
+  const accepted = invites.find((v) => v.status === "accepted")!;
+  add("approvals", { id: uuid(), college_id: A.id, type: "slot_allocation", proposed_by: "scheduler-agent", status: "pending", created_at: at(0),
+    payload: { invite_id: accepted.id, company_id: accepted.company_id, slot: accepted.picked_slot, venue: "Seminar Hall 2", note: "No clash with other drives that week." } });
+  for (const s of nearMiss.slice(1, 3)) {
+    add("appeals", { id: uuid(), college_id: A.id, created_at: at(-1), decision_id: decisions.get(`${s.id}:${orbitly.drive.id}`)!.id, student_id: s.id, status: "pending",
+      reason: `My CGPA is ${s.cgpa}, only slightly below the 7.5 cut-off. I have verified projects in ${[...s.verified].slice(0, 2).map((x) => skillName.get(x)).join(" and ") || "my core subjects"}; please consider my application.` });
+  }
+
+  // Market trends (global): 12 months for 40 skills.
+  const TREND: Record<string, [number, number]> = { docker: [24, 40], kubernetes: [12, 22], "generative-ai": [8, 30], langchain: [2, 12],
+    "prompt-engineering": [3, 10], typescript: [18, 28], jquery: [10, 4], php: [12, 7] };
+  const TOP = ["python", "java", "javascript", "sql", "react", "nodejs", "aws", "git", "linux", "spring-boot", "rest-apis", "machine-learning",
+    "data-structures", "excel", "power-bi", "pandas", "html", "css", "mongodb", "postgresql", "azure", "ci-cd", "c", "cpp", "django", "angular",
+    "tableau", "communication", "system-design", "microservices", "redis", "fastapi", ...Object.keys(TREND)];
+  for (const slug of TOP) {
+    const [start, end] = TREND[slug] ?? [int(6, 35), 0];
+    for (let m = 11; m >= 0; m--) {
+      const month = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - m, 1)).toISOString().slice(0, 10);
+      const v = TREND[slug] ? start + ((end - start) * (11 - m)) / 11 + gauss() : start + 1.2 * gauss();
+      add("market_trends", { id: uuid(), skill_id: skillId.get(slug), month, demand_pct: round(Math.max(0.5, v), 1), source: "seed", created_at: `${month}T00:00:00.000Z` });
+    }
+  }
+
+  // College B: 40 students, 3 companies, 2 drives — isolation demo only.
+  for (let i = 1; i <= 40; i++) newStudent(B, universityId, i <= 25 ? "CSE" : "IT", 2027, i <= 25 ? i : i - 25);
+  const bCompanies = ["Westcoast Softlabs", "Arabian Sea Analytics", "Sahyog Systems"].map((name) =>
+    add("companies", { id: uuid(), college_id: B.id, name, sector: "IT services", contact_name: `${faker.person.firstName()} ${faker.person.lastName()}`,
+      contact_email: `campus@${slugify(name).replace(/-/g, "")}.demo`, history: {}, created_at: ONBOARD }));
+  addDrive(B, bCompanies[0], officerB, { role: "Software Engineer", slug: "sde", ctc: 6, day: 20, status: "open", rules: [[R.cgpa(6.5), b27]] });
+  addDrive(B, bCompanies[1], officerB, { role: "Data Analyst", slug: "data-analyst", ctc: 5.5, day: 30, status: "open", rules: [[R.cgpa(6), b27]] });
+
+  return { A, B, hero, upcoming, decisions, fairness, current, final, placedNow };
+}
+
+// ── DB I/O ────────────────────────────────────────────────────────────
+const INSERT_ORDER = ["universities", "colleges", "profiles", "companies", "recruiters", "students", "sources", "evidence", "student_skills",
+  "skill_state_history", "mock_attempts", "learning_paths", "path_tasks", "jds", "drives", "eligibility_rules", "eligibility_decisions",
+  "appeals", "applications", "offers", "approvals", "invites", "workshops", "recruiter_access", "share_consents", "market_trends"];
+const TENANT_TABLES = INSERT_ORDER.filter((t) => !["universities", "colleges", "market_trends", "recruiters"].includes(t)).concat("audit_log");
+
+async function insertAll(db: SupabaseClient, log: (m: string) => void) {
+  for (const table of INSERT_ORDER) {
+    let rows = T[table] ?? [];
+    if (table === "drives") rows = rows.map((r) => ({ ...r, active_rule_id: null })); // rules reference drives; set after
+    for (let i = 0; i < rows.length; i += 500) {
+      // market_trends is global and survives resets: upsert by its deterministic id instead of duplicating.
+      const chunk = rows.slice(i, i + 500);
+      // defaultToNull: false → a key missing from some rows gets the column DEFAULT, not NULL.
+      const opts = { defaultToNull: false };
+      const { error } = await (table === "market_trends" ? db.from(table).upsert(chunk, opts) : db.from(table).insert(chunk, opts));
+      if (error) throw new Error(`${table}: ${error.message}`);
+    }
+    if (table === "eligibility_rules") {
+      const { error } = await db.from("drives").upsert(T.drives, { defaultToNull: false });
+      if (error) throw new Error(`drives.active_rule_id: ${error.message}`);
+    }
+    log(`${table}: ${rows.length}`);
+  }
+}
+
+const AUTH_CONCURRENCY = 10;
+
+/** Columns per table from the generated Insert types: required = NOT NULL without default; nullable = accepts null. */
+function insertColumns(source: string, table: string) {
+  const block = new RegExp(`\\n {6}${table}: \\{\\n {8}Row: \\{[\\s\\S]*?\\n {8}Insert: \\{\\n([\\s\\S]*?)\\n {8}\\}`).exec(source);
+  if (!block) throw new Error(`preflight: table "${table}" not found in src/types/database.ts (run npm run db:types)`);
+  const cols = [...block[1].matchAll(/^ {10}(\w+)(\??): (.*)$/gm)].map(([, name, opt, type]) => ({ name, optional: opt === "?", nullable: type.includes("null") }));
+  return new Map(cols.map((c) => [c.name, c]));
+}
+
+/** Fail fast, before any write: missing required columns, NULLs into NOT NULL columns, unknown columns. */
+function preflight(log: (m: string) => void) {
+  const source = readFileSync("src/types/database.ts", "utf8");
+  const problems: string[] = [];
+  for (const table of INSERT_ORDER) {
+    const rows = T[table] ?? [];
+    if (!rows.length) continue;
+    const cols = insertColumns(source, table);
+    const keys = new Set(rows.flatMap((r) => Object.keys(r)));
+    [...keys].filter((k) => !cols.has(k)).forEach((k) => problems.push(`${table}.${k}: not a column`));
+    for (const c of cols.values()) {
+      const missing = c.optional ? 0 : rows.filter((r) => r[c.name] === undefined).length;
+      const nulls = c.nullable ? 0 : rows.filter((r) => r[c.name] === null).length;
+      if (missing) problems.push(`${table}.${c.name}: missing in ${missing}/${rows.length} rows (NOT NULL, no default)`);
+      if (nulls) problems.push(`${table}.${c.name}: null in ${nulls}/${rows.length} rows (NOT NULL)`);
+    }
+  }
+  if (problems.length) throw new Error(`preflight failed — nothing was written:\n- ${problems.join("\n- ")}`);
+  log(`preflight ok: ${INSERT_ORDER.filter((t) => T[t]?.length).length} tables match src/types/database.ts`);
+}
+
+/** Run fn over items with AUTH_CONCURRENCY workers, logging progress every 250. */
+async function pool<T>(items: T[], label: string, log: (m: string) => void, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  let done = 0;
+  await Promise.all(Array.from({ length: AUTH_CONCURRENCY }, async () => {
+    while (next < items.length) {
+      await fn(items[next++]);
+      if (++done % 250 === 0) log(`${label}: ${done}/${items.length}`);
+    }
+  }));
+}
+
+/** Wipe tenant data + audit log (SQL; demo auth users are synced separately). */
+async function cleanDemo(db: SupabaseClient, log: (m: string) => void) {
+  const { error } = await db.rpc("admin_reset_demo");
+  if (error) throw new Error(`admin_reset_demo: ${error.message} (are migrations 0006/0007 applied?)`);
+  log("cleaned demo data");
+}
+
+/**
+ * Make *.demo auth users match the generated set. User ids are deterministic (faker seed), so a re-seed
+ * keeps every matching user instead of deleting and recreating ~1,250 of them (~110s of auth API calls).
+ * Stale demo users (unknown id, or email moved to another id) are deleted first, so duplicates can't happen.
+ */
+async function syncAuthUsers(db: SupabaseClient, password: string, log: (m: string) => void) {
+  const existing = new Map<string, { email?: string; app_metadata: Row }>();
+  for (let page = 1; ; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`listUsers: ${error.message}`);
+    data.users.filter((u) => u.email?.endsWith(".demo")).forEach((u) => existing.set(u.id, u));
+    if (data.users.length < 1000) break;
+  }
+  const wanted = new Map(authUsers.map((u) => [u.id, u]));
+  const stale = [...existing.keys()].filter((id) => wanted.get(id)?.email !== existing.get(id)!.email);
+  const keep = new Set([...existing.keys()].filter((id) => !stale.includes(id)));
+  const missing = authUsers.filter((u) => !keep.has(u.id));
+  const sameMeta = (a: Row, b: Row) => ["role", "college_id", "university_id"].every((k) => (a[k] ?? null) === (b[k] ?? null));
+  // Login users always get the current DEMO_PASSWORD; others only if their app_metadata drifted.
+  const refresh = authUsers.filter((u) => keep.has(u.id) && (u.password || !sameMeta(existing.get(u.id)!.app_metadata, u.app_metadata)));
+
+  await pool(stale, "deleted stale auth users", log, async (id) => {
+    const { error } = await db.auth.admin.deleteUser(id);
+    if (error) throw new Error(`deleteUser ${id}: ${error.message}`);
+  });
+  await pool(missing, "created auth users", log, async (u) => {
+    const { error } = await db.auth.admin.createUser({ id: u.id, email: u.email, email_confirm: true, app_metadata: u.app_metadata,
+      ...(u.password ? { password } : {}) });
+    if (error) throw new Error(`createUser ${u.email}: ${error.message}`);
+  });
+  await pool(refresh, "refreshed auth users", log, async (u) => {
+    const { error } = await db.auth.admin.updateUserById(u.id, { app_metadata: u.app_metadata, ...(u.password ? { password } : {}) });
+    if (error) throw new Error(`updateUser ${u.email}: ${error.message}`);
+  });
+  return { kept: keep.size, deleted: stale.length, created: missing.length, refreshed: refresh.length };
+}
+
+export async function runSeed() {
+  const t0 = Date.now();
+  const log = (m: string) => console.log(`[seed +${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`);
+  const dry = process.argv.includes("--dry");
+  const { env } = await import("@/lib/env");
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const db = createAdminClient();
+
+  let skillId: Map<string, string>;
+  if (dry) skillId = new Map(skills.map((s) => [s.slug, s.slug]));
+  else {
+    const { data, error } = await db.from("skills").select("id, slug");
+    if (error || !data?.length) throw new Error(`skills not loaded (run npm run load:static): ${error?.message ?? "0 rows"}`);
+    skillId = new Map(data.map((r) => [r.slug as string, r.id as string]));
+  }
+  const g = generate(skillId, { hero: { github: env.HERO_GITHUB_USERNAME, leetcode: env.HERO_LEETCODE_USERNAME, codeforces: env.HERO_CODEFORCES_HANDLE } });
+  log(`generated ${authUsers.length} users, ${Object.values(T).reduce((a, r) => a + r.length, 0)} rows`);
+
+  const f = g.fairness.rates;
+  const r = (k: string) => f[k][0] / f[k][1];
+  const cats = ["GEN", "OBC", "SC", "ST", "EWS"].filter((k) => f[k]);
+  log(`fairness drive "${g.fairness.drive}": shortlisted M ${f.M.join("/")}, F ${f.F.join("/")} → gender impact ratio ${(r("F") / r("M")).toFixed(2)}; ` +
+    `category rates ${cats.map((k) => `${k} ${f[k].join("/")}`).join(", ")} → min/max ${(Math.min(...cats.map(r)) / Math.max(...cats.map(r))).toFixed(2)}`);
+  const heroDecisions = g.upcoming.filter((d) => d.status === "open").map((d) => {
+    const e = g.decisions.get(`${g.hero.id}:${d.drive.id}`)!;
+    return `${d.drive.title}: ${e.eligible ? "eligible" : `INELIGIBLE (${(e.failed_clauses as { message: string }[]).map((x) => x.message).join("; ")})`}`;
+  });
+  log(`hero eligibility:\n  ${heroDecisions.join("\n  ")}`);
+  const placed27 = g.final.filter((s) => s.row.outcome === "placed").length;
+  const cseIt = g.current.filter((s) => s !== g.hero && ["CSE", "IT"].includes(s.branch));
+  const others = g.current.filter((s) => s !== g.hero);
+  log(`storyline: SQL not verified for ${Math.round((100 * cseIt.filter((s) => !s.verified.has("sql")).length) / cseIt.length)}% of current CSE/IT; ` +
+    `Docker verified for ${Math.round((100 * others.filter((s) => s.verified.has("docker")).length) / others.length)}% of current students`);
+  log(`batch 2027 already placed via past drives: ${placed27}/${g.final.length}`);
+
+  preflight(log);
+  mkdirSync("ml", { recursive: true });
+  writeFileSync("ml/training_data.csv", csv.join("\n") + "\n");
+  log(`ml/training_data.csv: ${csv.length - 1} rows`);
+  if (dry) {
+    console.table(Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.length])));
+    return;
+  }
+
+  await cleanDemo(db, log);
+  const { error: offErr } = await db.rpc("admin_set_audit_triggers", { p_enabled: false });
+  if (offErr) throw new Error(`admin_set_audit_triggers: ${offErr.message}`);
+  try {
+    const tAuth = Date.now();
+    const a = await syncAuthUsers(db, env.DEMO_PASSWORD, log);
+    log(`auth users synced in ${((Date.now() - tAuth) / 1000).toFixed(1)}s (concurrency ${AUTH_CONCURRENCY}): ` +
+      `${a.kept} kept, ${a.deleted} stale deleted, ${a.created} created, ${a.refreshed} refreshed`);
+    await insertAll(db, log);
+  } finally {
+    // ponytail: a crash between disable and here would leave row auditing off; this finally (and admin_reset_demo) re-enables it.
+    const { error } = await db.rpc("admin_set_audit_triggers", { p_enabled: true });
+    if (error) console.error(`!! failed to re-enable audit triggers: ${error.message}`);
+  }
+
+  for (const c of [g.A, g.B]) {
+    const payload = Object.fromEntries(TENANT_TABLES.filter((t) => t !== "audit_log").map((t) => [t, (T[t] ?? []).filter((r) => r.college_id === c.id).length]));
+    const { error } = await db.rpc("log_audit", { p_college: c.id, p_actor: null, p_actor_type: "system", p_action: "SEED", p_entity: "demo",
+      p_entity_id: c.code, p_payload: { message: "demo data seeded", faker_seed: 2026, counts: payload } });
+    if (error) throw new Error(`log_audit: ${error.message}`);
+  }
+
+  // Summary: counts per table per college, read back from the DB.
+  const count = async (table: string, college: string) =>
+    (await db.from(table).select("*", { count: "exact", head: true }).eq("college_id", college)).count ?? 0;
+  const summary: Record<string, { [k: string]: number }> = {};
+  await Promise.all(TENANT_TABLES.map(async (t) => {
+    summary[t] = { [g.A.code]: await count(t, g.A.id), [g.B.code]: await count(t, g.B.id) };
+  }));
+  const globals = await Promise.all(["universities", "recruiters", "market_trends"].map(async (t) =>
+    [t, (await db.from(t).select("*", { count: "exact", head: true })).count ?? 0] as const));
+  console.log("\nRows per college:");
+  console.table(Object.fromEntries(TENANT_TABLES.map((t) => [t, summary[t]])));
+  console.log("Global:", Object.fromEntries(globals), "| auth users:", authUsers.length);
+
+  const lines = [
+    "# Demo logins", "",
+    `Generated by \`npm run seed\` (faker seed 2026). Password for every login below: the \`DEMO_PASSWORD\` value in \`.env.local\` (default \`Quasar@2026\`).`,
+    "Other students (`<rollno>@sie.demo`, `<rollno>@wit.demo`) exist for data only and have no password.", "",
+    "| Email | Role | Who |", "|---|---|---|", ...logins.map((l) => `| ${l.email} | ${l.role} | ${l.who} |`), "",
+    "## Hero eligibility (open drives)", "", ...heroDecisions.map((d) => `- ${d}`), "",
+  ];
+  writeFileSync("docs/demo-logins.md", lines.join("\n"));
+  console.log("\nDemo logins (password = DEMO_PASSWORD):");
+  console.table(logins);
+  log("done → docs/demo-logins.md");
+}
+
+if (require.main === module) {
+  runSeed().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

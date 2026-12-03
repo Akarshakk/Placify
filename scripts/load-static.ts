@@ -1,4 +1,5 @@
 // Upserts skills (by slug) and the global question bank (college_id = null, approved = true).
+// Student-safe fields → questions.content; answers/tests/rubrics → question_secrets.
 // Idempotent: question ids are deterministic UUIDs derived from the JSON ids. Run: npm run load:static
 import { createHash } from "node:crypto";
 import { config } from "dotenv";
@@ -15,6 +16,7 @@ function uuidFrom(id: string) {
 async function main() {
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const { getStaticData } = await import("@/lib/static-data");
+  const { splitQuestion } = await import("@/lib/engines/questions");
   const db = createAdminClient();
   const { skills, aptitude, coding, interview } = getStaticData();
 
@@ -23,18 +25,34 @@ async function main() {
     .upsert(skills.map(({ slug, name, category, aliases }) => ({ slug, name, category, aliases })), { onConflict: "slug" });
   if (skillErr) throw new Error(`skills: ${skillErr.message}`);
 
-  const base = { college_id: null, approved: true };
-  const questions = [
-    ...aptitude.map((q) => ({ ...base, id: uuidFrom(q.id), type: "aptitude", role: null, topic: q.topic, difficulty: q.difficulty, content: q })),
-    ...coding.map((q) => ({ ...base, id: uuidFrom(q.id), type: "coding", role: null, topic: q.tags[0], difficulty: q.difficulty, content: q })),
-    ...interview.map((q) => ({ ...base, id: uuidFrom(q.id), type: "interview", role: q.role, topic: q.topic, difficulty: null, content: q })),
+  const all = [
+    ...aptitude.map((q) => ({ type: "aptitude" as const, q, role: null, topic: q.topic, difficulty: q.difficulty })),
+    ...coding.map((q) => ({ type: "coding" as const, q, role: null, topic: q.tags[0], difficulty: q.difficulty })),
+    ...interview.map((q) => ({ type: "interview" as const, q, role: q.role, topic: q.topic, difficulty: null })),
   ];
-  for (let i = 0; i < questions.length; i += 200) {
-    const { error } = await db.from("questions").upsert(questions.slice(i, i + 200), { onConflict: "id" });
-    if (error) throw new Error(`questions: ${error.message}`);
+  const questions = [];
+  const secrets = [];
+  for (const { type, q, role, topic, difficulty } of all) {
+    const id = uuidFrom(q.id);
+    const { content, secret } = splitQuestion(type, q);
+    questions.push({ id, college_id: null, approved: true, type, role, topic, difficulty, content });
+    secrets.push({ question_id: id, college_id: null, answer: secret });
   }
+  const upsert = async (table: string, rows: object[], key: string) => {
+    for (let i = 0; i < rows.length; i += 200) {
+      const { error } = await db.from(table).upsert(rows.slice(i, i + 200), { onConflict: key });
+      if (error) throw new Error(`${table}: ${error.message}`);
+    }
+  };
+  // Fail before touching questions if the secrets table is missing (migration 0005 not applied),
+  // otherwise questions would be rewritten without their answers being stored anywhere.
+  const { error: probeErr } = await db.from("question_secrets").select("question_id").limit(1);
+  if (probeErr) throw new Error(`question_secrets unavailable (run npm run db:push first): ${probeErr.message}`);
+  // Questions first: question_secrets.question_id references them.
+  await upsert("questions", questions, "id");
+  await upsert("question_secrets", secrets, "question_id");
 
-  console.log(`✓ upserted ${skills.length} skills, ${aptitude.length} aptitude, ${coding.length} coding, ${interview.length} interview questions`);
+  console.log(`✓ upserted ${skills.length} skills, ${secrets.length} question_secrets, ${aptitude.length} aptitude, ${coding.length} coding, ${interview.length} interview questions`);
 }
 
 main().catch((e) => {
