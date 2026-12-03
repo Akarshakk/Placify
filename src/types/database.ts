@@ -557,12 +557,15 @@ export type Database = {
       }
       evidence: {
         Row: {
+          attested_at: string | null
+          attested_by: string | null
           college_id: string
           created_at: string
           id: string
           meta: Json | null
           observed_at: string | null
           source_id: string | null
+          status: string
           student_id: string
           title: string | null
           type: Database["public"]["Enums"]["evidence_type"]
@@ -570,30 +573,43 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attested_at?: string | null
+          attested_by?: string | null
           college_id: string
           created_at?: string
           id?: string
           meta?: Json | null
           observed_at?: string | null
           source_id?: string | null
+          status?: string
           student_id: string
           title?: string | null
           type: Database["public"]["Enums"]["evidence_type"]
           url?: string | null
         }
         Update: {
+          attested_at?: string | null
+          attested_by?: string | null
           college_id?: string
           created_at?: string
           id?: string
           meta?: Json | null
           observed_at?: string | null
           source_id?: string | null
+          status?: string
           student_id?: string
           title?: string | null
           type?: Database["public"]["Enums"]["evidence_type"]
           url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "evidence_attested_by_fkey"
+            columns: ["attested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "evidence_college_id_fkey"
             columns: ["college_id"]
@@ -623,6 +639,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      http_cache: {
+        Row: {
+          body: Json | null
+          fetched_at: string
+          key: string
+          status: number
+        }
+        ComputedFields: never
+        Insert: {
+          body?: Json | null
+          fetched_at?: string
+          key: string
+          status: number
+        }
+        Update: {
+          body?: Json | null
+          fetched_at?: string
+          key?: string
+          status?: number
+        }
+        Relationships: []
       }
       invites: {
         Row: {
@@ -1733,6 +1771,9 @@ export type Database = {
           created_at: string
           evidence_ids: string[]
           expires_at: string | null
+          expiring_soon: boolean
+          expiry_notified_for: string | null
+          explanation: Json | null
           id: string
           origin: string | null
           skill_id: string
@@ -1748,6 +1789,9 @@ export type Database = {
           created_at?: string
           evidence_ids?: string[]
           expires_at?: string | null
+          expiring_soon?: boolean
+          expiry_notified_for?: string | null
+          explanation?: Json | null
           id?: string
           origin?: string | null
           skill_id: string
@@ -1762,6 +1806,9 @@ export type Database = {
           created_at?: string
           evidence_ids?: string[]
           expires_at?: string | null
+          expiring_soon?: boolean
+          expiry_notified_for?: string | null
+          explanation?: Json | null
           id?: string
           origin?: string | null
           skill_id?: string
@@ -1991,6 +2038,11 @@ export type Database = {
       }
     }
     Functions: {
+      admin_reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
+      admin_set_audit_triggers: {
+        Args: { p_enabled: boolean }
+        Returns: undefined
+      }
       audit_hash: {
         Args: {
           p_prev: string
@@ -2007,6 +2059,8 @@ export type Database = {
         Returns: Database["public"]["Enums"]["user_role"]
       }
       auth_university: { Args: Record<PropertyKey, never>; Returns: string }
+      can_read_evidence_file: { Args: { p_name: string }; Returns: boolean }
+      expire_skills: { Args: Record<PropertyKey, never>; Returns: Json }
       is_minor: {
         Args: {
           s: Omit<

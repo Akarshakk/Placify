@@ -142,6 +142,8 @@ async function main() {
     cleanup.push(async () => {
       await admin.from("evidence").insert(evSnap, { defaultToNull: false });
       await admin.from("student_skills").upsert(skillSnap, { onConflict: "id", defaultToNull: false });
+      const extra = ((await admin.from("student_skills").select("id").eq("student_id", stu.id)).data ?? []).filter((k) => !skillSnap.some((x) => x.id === k.id));
+      if (extra.length) await admin.from("student_skills").delete().in("id", extra.map((k) => k.id));
       const hist = (await admin.from("skill_state_history").select("id").eq("student_id", stu.id)).data ?? [];
       const added = hist.map((h) => h.id).filter((id) => !histBefore.has(id));
       if (added.length) await admin.from("skill_state_history").delete().in("id", added);
@@ -179,6 +181,14 @@ async function main() {
     // ── Phase 5: connectors, ownership, uploads, attestation
     const rahulId = me.body.data.profile.id as string;
     const rahulSources = (await admin.from("sources").select("*").eq("student_id", rahulId)).data ?? [];
+    const rahulSkillSnap = (await admin.from("student_skills").select("*").eq("student_id", rahulId)).data ?? [];
+    const rahulHistBefore = new Set(((await admin.from("skill_state_history").select("id").eq("student_id", rahulId)).data ?? []).map((h) => h.id));
+    cleanup.push(async () => {
+      await admin.from("student_skills").delete().eq("student_id", rahulId);
+      if (rahulSkillSnap.length) await admin.from("student_skills").insert(rahulSkillSnap, { defaultToNull: false });
+      const h = ((await admin.from("skill_state_history").select("id").eq("student_id", rahulId)).data ?? []).filter((x) => !rahulHistBefore.has(x.id));
+      if (h.length) await admin.from("skill_state_history").delete().in("id", h.map((x) => x.id));
+    });
     const rahulEvBefore = new Set(((await admin.from("evidence").select("id").eq("student_id", rahulId)).data ?? []).map((e) => e.id));
     cleanup.push(async () => {
       const ev = (await admin.from("evidence").select("id, meta").eq("student_id", rahulId)).data ?? [];
@@ -243,6 +253,40 @@ async function main() {
     const mentor = (await admin.from("evidence").select("type, meta").eq("id", accept.body.data?.mentorEvidenceId ?? "00000000-0000-0000-0000-000000000000").maybeSingle()).data;
     check("mentor evidence row links the upload", mentor?.type === "mentor" && mentor.meta.attests === evId && mentor.meta.skills.includes("sql"), mentor);
     check("second decision → 409", (await api("officer@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "reject" })).status === 409);
+    const sqlAfter = await api("rahul@sie.demo", "GET", "/api/students/me/skills/sql");
+    check("attested SQL is verified via mentor evidence", sqlAfter.status === 200 && sqlAfter.body.data.state === "verified"
+      && /mentor/.test(sqlAfter.body.data.explanation.summary), sqlAfter.body);
+
+    // ── Phase 6: verification engine end-to-end on Rahul (GitHub ownership simulated as linked)
+    const ghSrc = rahulSources.find((x) => x.type === "github");
+    if (ghSrc) {
+      await admin.from("sources").update({ owner_verified: true }).eq("id", ghSrc.id);
+      const gh = await api("rahul@sie.demo", "POST", "/api/students/me/sources/github/sync");
+      check("github sync → repo evidence + recompute", gh.status === 200 && gh.body.data.evidence > 0 && gh.body.data.skillsChanged > 0, gh.body);
+      const mine = await api("rahul@sie.demo", "GET", "/api/students/me/skills");
+      const all = (mine.body.data?.groups ?? []).flatMap((g: { skills: unknown[] }) => g.skills) as { slug: string; state: string; explanation: { summary: string } }[];
+      const py = all.find((k) => k.slug === "python");
+      check("Rahul: Python verified with a plain-English summary", py?.state === "verified" && py.explanation.summary.length > 10, py ?? mine.body);
+      check("skills grouped by category with counts", mine.body.data?.counts?.verified > 0 && mine.body.data.groups.every((g: { category: string }) => !!g.category));
+      const pyOne = await api("rahul@sie.demo", "GET", "/api/students/me/skills/python");
+      check("skill detail has history + evidence links", pyOne.status === 200 && pyOne.body.data.history.length > 0
+        && pyOne.body.data.explanation.evidence.some((e: { url: string }) => e.url?.startsWith("https://github.com/")), pyOne.body);
+    } else console.log("SKIP github verification checks: HERO_GITHUB_USERNAME not set");
+    const claimSk = await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
+    check("self-claim a skill", claimSk.status === 200 && claimSk.body.data.added.includes("figma"), claimSk.body);
+    check("claim unknown slug → 400", (await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["basket-weaving"] })).status === 400);
+    check("delete self-claimed skill", (await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/figma")).status === 200);
+    check("delete a resume-claimed / verified skill → 409", (await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/python")).status === 409);
+    const offSkills = await api("officer@sie.demo", "GET", `/api/officer/students/${rahulId}/skills`);
+    check("officer sees Rahul's skills with explanations", offSkills.status === 200 && offSkills.body.data.student.id === rahulId
+      && offSkills.body.data.groups.length > 0, offSkills.body);
+    check("officer@wit cannot see Rahul's skills → 404", (await api("officer@wit.demo", "GET", `/api/officer/students/${rahulId}/skills`)).status === 404);
+    check("cron expire without secret → 401", (await api(null, "POST", "/api/cron/expire")).status === 401);
+    if (env.CRON_SECRET) {
+      const exp = await fetch(`${base}/api/cron/expire`, { method: "POST", headers: { "x-cron-secret": env.CRON_SECRET } });
+      const expBody = await exp.json();
+      check("cron expire runs (set-based)", exp.status === 200 && typeof expBody.data.expired === "number", expBody);
+    }
   } finally {
     for (const fn of cleanup.reverse()) await Promise.resolve(fn()).catch((e) => console.error("cleanup failed", e));
   }

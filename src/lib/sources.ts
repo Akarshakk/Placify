@@ -8,6 +8,7 @@ import { audit, auditUser } from "@/lib/audit";
 import { fetchCodeforces } from "@/lib/connectors/codeforces";
 import { fetchLeetcode } from "@/lib/connectors/leetcode";
 import { env } from "@/lib/env";
+import { recomputeStudentSkills } from "@/lib/skills";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const SOURCE_TYPES = ["github", "leetcode", "codeforces", "credly", "coursera", "linkedin", "resume", "manual"] as const;
@@ -28,8 +29,8 @@ export async function getOwnSource(ctx: StudentCtx, type: SourceType): Promise<S
 }
 
 /**
- * Consent OFF: stop using the source, delete the evidence it produced, and send any skill left with no
- * evidence back to 'claimed' (confidence 0.2) with a skill_state_history row. Audited.
+ * Consent OFF: stop using the source, delete the evidence it produced, and recompute the student's skills
+ * (a skill left without proof goes back to 'claimed'; history rows carry reason 'consent revoked'). Audited.
  */
 export async function revokeSource(ctx: StudentCtx, source: Source) {
   const db = createAdminClient();
@@ -39,43 +40,15 @@ export async function revokeSource(ctx: StudentCtx, source: Source) {
     .eq("id", source.id).eq("student_id", ctx.userId).eq("college_id", ctx.collegeId);
   if (offErr) throw new Error(`revoke source: ${offErr.message}`);
 
-  const { data: ev, error: evErr } = await db.from("evidence").select("id")
-    .eq("source_id", source.id).eq("student_id", ctx.userId).eq("college_id", ctx.collegeId);
+  const { data: ev, error: evErr } = await db.from("evidence").delete()
+    .eq("source_id", source.id).eq("student_id", ctx.userId).eq("college_id", ctx.collegeId).select("id, meta");
   if (evErr) throw new Error(`revoke evidence: ${evErr.message}`);
-  const removed = new Set((ev ?? []).map((e) => e.id as string));
-  const downgraded: string[] = [];
-  let trimmed = 0;
+  const paths = (ev ?? []).map((e) => (e.meta as { storagePath?: string } | null)?.storagePath).filter((p): p is string => !!p);
+  if (paths.length) await db.storage.from("evidence").remove(paths); // uploaded files of a revoked 'manual' source
 
-  if (removed.size) {
-    const { data: skills, error: skErr } = await db.from("student_skills").select("id, skill_id, state, evidence_ids")
-      .eq("student_id", ctx.userId).eq("college_id", ctx.collegeId).overlaps("evidence_ids", [...removed]);
-    if (skErr) throw new Error(`revoke skills: ${skErr.message}`);
-    for (const s of skills ?? []) {
-      const remaining = (s.evidence_ids as string[]).filter((id) => !removed.has(id));
-      if (remaining.length) {
-        // ponytail: confidence is left as-is for partially-evidenced skills; the Phase 6 engine recomputes it.
-        const { error } = await db.from("student_skills").update({ evidence_ids: remaining, updated_at: now }).eq("id", s.id);
-        if (error) throw new Error(`revoke skills: ${error.message}`);
-        trimmed++;
-        continue;
-      }
-      const { error } = await db.from("student_skills").update({ state: "claimed", confidence: 0.2, evidence_ids: [], verified_at: null,
-        expires_at: null, origin: "consent_revoked", updated_at: now }).eq("id", s.id);
-      if (error) throw new Error(`revoke skills: ${error.message}`);
-      if (s.state !== "claimed") {
-        const { error: hErr } = await db.from("skill_state_history").insert({ college_id: ctx.collegeId, student_id: ctx.userId, skill_id: s.skill_id,
-          from_state: s.state, to_state: "claimed", reason: "consent revoked", evidence_id: null });
-        if (hErr) throw new Error(`revoke history: ${hErr.message}`);
-      }
-      downgraded.push(s.skill_id as string);
-    }
-    const { error: delErr } = await db.from("evidence").delete().in("id", [...removed])
-      .eq("student_id", ctx.userId).eq("college_id", ctx.collegeId);
-    if (delErr) throw new Error(`revoke evidence: ${delErr.message}`);
-  }
-
-  const result = { source: source.type, evidenceDeleted: removed.size, skillsDowngraded: downgraded.length, skillsTrimmed: trimmed };
-  await auditUser(ctx, "consent_revoked", "sources", source.id, { ...result, downgradedSkillIds: downgraded });
+  const recomputed = await recomputeStudentSkills(ctx.userId, { reason: "consent revoked", actorId: ctx.userId });
+  const result = { source: source.type, evidenceDeleted: ev?.length ?? 0, skillsChanged: recomputed.changed, skills: recomputed };
+  await auditUser(ctx, "consent_revoked", "sources", source.id, result);
   return result;
 }
 
@@ -214,5 +187,6 @@ export async function verifyHandle(ctx: StudentCtx, type: BioCodeType) {
     await createAdminClient().from("evidence").update({ meta: { ...(e.meta ?? {}), owner_verified: true } }).eq("id", e.id);
   }
   await auditUser(ctx, "ownership_verified", "sources", source.id, { type, handle: source.handle });
-  return { verified: true as const, handle: source.handle };
+  const skills = ev?.length ? await recomputeStudentSkills(ctx.userId, { actorId: ctx.userId }) : null;
+  return { verified: true as const, handle: source.handle, skills };
 }

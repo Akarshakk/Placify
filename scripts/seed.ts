@@ -45,6 +45,16 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 const { skills, roles, resources, coding } = getStaticData();
 const skillName = new Map(skills.map((s) => [s.slug, s.name]));
 const skillCat = new Map(skills.map((s) => [s.slug, s.category]));
+const skillDetect = new Map(skills.map((s) => [s.slug, s.detect]));
+const UMBRELLA = new Set(["data-structures", "algorithms"]);
+/** Repo meta the verification engine detects for this skill (languages / deps / files), or null if it has no detect rule. */
+function repoSignal(slug: string): Record<string, unknown> | null {
+  const d = skillDetect.get(slug)!;
+  if (d.languages?.length) return { languages: { [d.languages[0]]: 48_000 }, deps: [], files: [] };
+  if (d.packages?.length) return { languages: {}, deps: [d.packages[0]], files: [] };
+  if (d.files?.length) return { languages: {}, deps: [], files: [d.files[0].endsWith("/") ? `${d.files[0]}app.yaml` : d.files[0]] };
+  return null;
+}
 const roleBySlug = new Map(roles.map((r) => [r.slug, r]));
 const resourceFor = (slug: string) => resources.find((r) => r.skillSlug === slug);
 
@@ -131,31 +141,36 @@ function makeEvidence(s: Student, slug: string, daysAgo: number) {
   if (cat === "dsa" && src("leetcode")) {
     const solved = int(30, 180);
     ev = { ...base, source_id: src("leetcode")!.id, type: "leetcode", title: `LeetCode: ${solved} ${name} problems solved`,
-      url: `https://leetcode.com/u/${src("leetcode")!.handle}/#${slug}`, meta: { skill: slug, solved } };
+      url: `https://leetcode.com/u/${src("leetcode")!.handle}/#${slug}`,
+      meta: { skill: slug, solved, owner_verified: true, totalSolved: UMBRELLA.has(slug) ? solved + 100 : solved, byTag: { [slug]: solved } } };
     conf = 0.7 + Math.min(solved, 150) / 750;
   } else if (cat === "dsa" && src("codeforces")) {
     const rating = int(1200, 1900);
     ev = { ...base, source_id: src("codeforces")!.id, type: "codeforces", title: `Codeforces rating ${rating}`,
-      url: `https://codeforces.com/profile/${src("codeforces")!.handle}#${slug}`, meta: { skill: slug, rating } };
+      url: `https://codeforces.com/profile/${src("codeforces")!.handle}#${slug}`,
+      meta: { skill: slug, rating, owner_verified: true, acceptedByTag: { [slug]: 10 + (rating % 30) } } };
     conf = 0.8;
   } else if (cat === "soft") {
     const score = int(70, 96);
     ev = slug.startsWith("aptitude")
       ? { ...base, source_id: null, type: "quiz", title: `Quasar quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } }
-      : { ...base, source_id: null, type: "mentor", title: `Mentor sign-off: ${name}`, url: null, meta: { skill: slug, mentor: `Prof. ${faker.person.lastName()}` } };
+      : { ...base, source_id: null, type: "mentor", title: `Mentor sign-off: ${name}`, url: null, meta: { skill: slug, skills: [slug], mentor: `Prof. ${faker.person.lastName()}` } };
     conf = ev.type === "quiz" ? 0.6 : 0.7;
-  } else if (src("github") && cat !== "core_cs") {
+  } else if (src("github") && cat !== "core_cs" && repoSignal(slug)) {
     const repo = `${slug}-${pick(["portfolio", "api", "dashboard", "tracker", "clone", "toolkit", "service", "lab"])}`;
     const commits = int(5, 120);
     ev = { ...base, source_id: src("github")!.id, type: "repo", title: `${repo}: ${name} project (${commits} commits)`,
-      url: `https://github.com/${src("github")!.handle}/${repo}`, meta: { skill: slug, repo, commits, stars: int(0, 40), fork: false } };
+      url: `https://github.com/${src("github")!.handle}/${repo}`, meta: { skill: slug, repo, commits, stars: int(0, 40), fork: false, owner_verified: true,
+        ...repoSignal(slug), coherence: { commitCount: commits, distinctDays: Math.max(2, Math.round(commits / 3)), spanDays: commits, singleDumpRisk: false,
+          coherenceScore: Math.round((0.5 * Math.min(1, commits / 20) + 0.5 * Math.min(1, commits / 30)) * 100) / 100 } } };
     conf = 0.6 + Math.min(commits, 100) / 400;
   } else if (src("coursera") || src("credly")) {
     ev = src("coursera") && (!src("credly") || chance(0.5))
       ? { ...base, source_id: src("coursera")!.id, type: "cert", title: `Coursera certificate: ${name}`,
-          url: `https://www.coursera.org/account/accomplishments/verify/${faker.string.alphanumeric({ length: 12, casing: "upper" })}`, meta: { skill: slug } }
+          url: `https://www.coursera.org/account/accomplishments/verify/${faker.string.alphanumeric({ length: 12, casing: "upper" })}`,
+          meta: { skill: slug, name_match: 1, owner_verified: true, valid: true } }
       : { ...base, source_id: src("credly")!.id, type: "badge", title: `Credly badge: ${name} Fundamentals`,
-          url: `https://www.credly.com/badges/${uuid()}`, meta: { skill: slug } };
+          url: `https://www.credly.com/badges/${uuid()}`, meta: { skill: slug, name_match: 1, owner_verified: true } };
     conf = 0.7;
   } else {
     const score = int(70, 95);
@@ -769,6 +784,34 @@ export async function runSeed() {
   }
   const g = generate(skillId, { hero: { github: env.HERO_GITHUB_USERNAME, leetcode: env.HERO_LEETCODE_USERNAME, codeforces: env.HERO_CODEFORCES_HANDLE } });
   log(`generated ${authUsers.length} users, ${Object.values(T).reduce((a, r) => a + r.length, 0)} rows`);
+
+  // Explanations from the real verification engine, so seeded skills read like recomputed ones.
+  const { computeSkills } = await import("@/lib/engines/verification");
+  const slugOf = new Map([...skillId].map(([slug, id]) => [id, slug]));
+  const group = (rows: Row[]) => rows.reduce((m, r) => m.set(r.student_id as string, [...(m.get(r.student_id as string) ?? []), r]), new Map<string, Row[]>());
+  const evBy = group(T.evidence);
+  let mismatched = 0;
+  for (const [studentId, rows] of group(T.student_skills)) {
+    const computed = computeSkills({
+      evidence: (evBy.get(studentId) ?? []).map((e) => ({ ...e, created_at: (e.created_at ?? e.observed_at) as string }) as never),
+      existing: rows.map((r) => ({ slug: slugOf.get(r.skill_id as string)!, state: r.state, confidence: r.confidence, evidence_ids: r.evidence_ids,
+        origin: r.origin, verified_at: r.verified_at ?? null }) as never),
+      skills, now: new Date(NOW),
+    });
+    const bySlug = new Map(computed.map((c) => [c.slug, c]));
+    for (const r of rows) {
+      const c = bySlug.get(slugOf.get(r.skill_id as string)!);
+      if (!c) continue;
+      // e.g. a Codeforces rating ≥ 1200 logged for one DSA topic also proves the DSA umbrella skills: trust the engine.
+      if (c.state !== r.state) {
+        mismatched++;
+        Object.assign(r, { state: c.state, confidence: c.confidence, evidence_ids: c.evidence_ids, expires_at: c.expires_at,
+          verified_at: c.verified_at ?? r.verified_at ?? null });
+      }
+      Object.assign(r, { explanation: c.explanation, expiring_soon: c.expiring_soon, confidence: c.confidence });
+    }
+  }
+  log(`skill explanations attached (${mismatched} seeded states corrected to the engine's)`);
 
   const f = g.fairness.rates;
   const r = (k: string) => f[k][0] / f[k][1];

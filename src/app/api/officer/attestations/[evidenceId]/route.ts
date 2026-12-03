@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
-import { onEvidenceChanged } from "@/lib/engines/verification";
+import { onEvidenceChanged } from "@/lib/skills";
 import { notify } from "@/lib/notify";
 import { getStaticData } from "@/lib/static-data";
 import { createAdminClient } from "@/lib/supabase/admin";

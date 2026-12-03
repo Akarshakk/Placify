@@ -3,7 +3,7 @@
 import { AppError } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { nameMatch, normalizeSkills } from "@/lib/engines/taxonomy";
-import { onEvidenceChanged } from "@/lib/engines/verification";
+import { onEvidenceChanged } from "@/lib/skills";
 import type { Source, SourceType } from "@/lib/sources";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchCodeforces } from "./codeforces";

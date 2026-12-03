@@ -21,7 +21,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "smoke:llm": "tsx scripts/smoke-llm.ts",
     "record:fixtures": "tsx scripts/record-fixtures.ts",
-    "test:connectors": "tsx scripts/test-connectors.ts"
+    "test:connectors": "tsx scripts/test-connectors.ts",
+    "test:unit": "vitest run",
+    "recompute": "tsx scripts/recompute.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -50,6 +52,7 @@
     "eslint-config-next": "16.5.0",
     "supabase": "^3.5.0",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

@@ -35,3 +35,29 @@
 1. Fix `HERO_LEETCODE_USERNAME` in `.env.local` (LeetCode says `aktheboss` doesn't exist) and make the profile public; then `npm run record:fixtures`.
 2. Set `CRON_SECRET` in Vercel env too (local one was generated).
 3. On /dev as rahul@sie.demo: Claim LeetCode → paste the QSR code in LeetCode About me → Verify; Claim Codeforces → put the code in Organization (Settings → Social) → Verify; Link GitHub (OAuth) to flip GitHub owner_verified; Sync all.
+
+## Phase 6 — Verification engine (Claimed / Verified / Expired)
+**Status:** done
+
+**Built**
+- Migration `0009_verification.sql`: `student_skills.explanation jsonb`, `expiring_soon bool`, `expiry_notified_for timestamptz` (once-per-skill warning marker); `expire_skills()` SQL function (service-role only) for the set-based expiry pass.
+- `src/lib/engines/verification.ts` — pure `computeSkills({evidence, existing, skills, now})` implementing every rule in the spec: repo detection (languages ≥5%/≥3 KB, packages, files) gated on owner_verified + coherence (≥3 commits on ≥2 days), single-dump → claimed 0.4 + integrity note, LeetCode tag thresholds (15 → 0.7, 40 → 0.85) and DSA umbrella at 100 solved, Codeforces rating ≥1200 + tag counts ≥10 (CF tags mapped to LeetCode slugs), badge/cert name_match ≥0.8 and not expired, mentor 0.7, mock 0.8 / quiz 0.6 at ≥70%, resume/LinkedIn/self never verify. Confidence = max + repo bonuses (cap 0.9) + 0.05 per extra source type (cap 0.98); expires 12 months after newest qualifying proof; explanation {state, confidence, summary, reasons, evidence[], verified_at, expires_at, integrityNotes}.
+- `src/lib/skills.ts` — `recomputeStudentSkills` / `onEvidenceChanged`: loads evidence + rows, writes only changed rows (key-order-insensitive compare; idempotent), skill_state_history per state change, one `skills_recomputed` audit row.
+- Hooks: sync (Phase 5), attestation accept, ownership verify, self-claim, and consent revoke (Phase 4 downgrade logic replaced by delete-evidence + recompute with reason "consent revoked"; uploaded files of a revoked manual source are removed from Storage).
+- Routes: `GET /api/students/me/skills` (grouped by category + counts), `GET /api/students/me/skills/:slug` (+ history), `POST /api/students/me/skills/claim`, `DELETE /api/students/me/skills/:slug` (self-claimed + still claimed only), `GET /api/officer/students/:id/skills` (RLS-scoped, audited view), `POST /api/cron/expire`.
+- `npm run recompute -- --student <email|id> | --all-with-evidence`; `npm run test:unit` (vitest, `tests/unit/verification.test.ts`, `vitest.config.mts`).
+- Seed: evidence meta now uses the connector shapes (owner_verified, byTag/acceptedByTag, languages/deps/files + coherence, name_match), and every seeded skill gets its explanation/confidence from the real engine (15 seeded states the engine disagreed with — mostly DSA umbrella skills proven by a CF rating — now follow the engine).
+
+**Decisions / deviations**
+- Pure engine stays in `src/lib/engines/verification.ts` (no DB, per CLAUDE.md); the DB wrapper `onEvidenceChanged` moved to `src/lib/skills.ts` (spec said export from the engine file).
+- Repo evidence from an unverified GitHub owner gives a claimed-only signal (0.2, "link your GitHub account"); repos with too few commits but not a dump give claimed 0.4 without an integrity note.
+- `verified_at` = first time the skill became verified (kept across recomputes).
+- LeetCode/Codeforces tag matching also accepts the skill's own slug as a tag (harmless; LeetCode slugs mostly equal skill slugs).
+- After linking GitHub via OAuth, existing repo evidence keeps meta.owner_verified=false until the next sync (the sync re-stamps it); ownership verify for LeetCode/Codeforces re-stamps immediately.
+
+**Tests**
+- typecheck ✅, lint ✅, test:unit ✅ 14/14, test:rls ✅ ALL PASS, test:api ✅ 72/72 (13 new: attested SQL verified via mentor; Rahul GitHub sync → Python verified with summary; detail with history and GitHub evidence links; claim/delete rules; officer view + cross-college 404; cron expire auth + run), test:connectors ✅ 35/35.
+- Recompute is idempotent (second run: changed 0).
+
+**MANUAL**
+- None new. (Rahul's skills verify on stage after Link GitHub → Sync all.)
