@@ -175,6 +175,74 @@ async function main() {
     // ── identity sync (no OAuth identities on email users → nothing linked)
     const sync = await api("rahul@sie.demo", "POST", "/api/students/me/identities/sync");
     check("identity sync runs (email-only user → nothing linked)", sync.status === 200 && Array.isArray(sync.body.data.linked), sync.body);
+
+    // ── Phase 5: connectors, ownership, uploads, attestation
+    const rahulId = me.body.data.profile.id as string;
+    const rahulSources = (await admin.from("sources").select("*").eq("student_id", rahulId)).data ?? [];
+    const rahulEvBefore = new Set(((await admin.from("evidence").select("id").eq("student_id", rahulId)).data ?? []).map((e) => e.id));
+    cleanup.push(async () => {
+      const ev = (await admin.from("evidence").select("id, meta").eq("student_id", rahulId)).data ?? [];
+      const added = ev.filter((e) => !rahulEvBefore.has(e.id));
+      const paths = added.map((e) => e.meta?.storagePath).filter(Boolean);
+      if (paths.length) await admin.storage.from("evidence").remove(paths);
+      if (added.length) await admin.from("evidence").delete().in("id", added.map((e) => e.id));
+      await admin.from("sources").delete().eq("student_id", rahulId).not("id", "in", `(${rahulSources.map((s) => s.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
+      if (rahulSources.length) await admin.from("sources").upsert(rahulSources, { onConflict: "id", defaultToNull: false });
+      await admin.from("notifications").delete().eq("title", "Attestation requested").like("body", "%api-test upload%");
+      await admin.from("notifications").delete().eq("user_id", rahulId).like("body", "%api-test upload%");
+    });
+    const cfSrc = rahulSources.find((x) => x.type === "codeforces");
+    if (cfSrc) {
+      await admin.from("sources").update({ consent_on: false }).eq("id", cfSrc.id);
+      const refused = await api("rahul@sie.demo", "POST", "/api/students/me/sources/codeforces/sync");
+      check("consent off → sync refused (409)", refused.status === 409, refused.body);
+      await admin.from("sources").update({ consent_on: true }).eq("id", cfSrc.id);
+      const cf = await api("rahul@sie.demo", "POST", "/api/students/me/sources/codeforces/sync");
+      check("codeforces sync → 1 evidence row", cf.status === 200 && cf.body.data.evidence === 1, cf.body);
+      const evList = await api("rahul@sie.demo", "GET", "/api/students/me/evidence");
+      check("GET my evidence lists codeforces with rating", evList.status === 200
+        && evList.body.data.some((e: { type: string; meta: { rating?: number } }) => e.type === "codeforces" && typeof e.meta.rating === "number"), evList.body);
+    } else console.log("SKIP codeforces sync checks: HERO_CODEFORCES_HANDLE not set");
+    const claim = await api("rahul@sie.demo", "POST", "/api/students/me/sources/leetcode/claim", { handle: "quasar_test_handle" });
+    check("claim returns a QSR code", claim.status === 200 && /^QSR-[A-Z0-9]{4}$/.test(claim.body.data.code ?? ""), claim.body);
+    check("claim with a bad handle → 400",
+      (await api("rahul@sie.demo", "POST", "/api/students/me/sources/leetcode/claim", { handle: "bad handle!" })).status === 400);
+    check("cron sync without secret → 401", (await api(null, "POST", "/api/cron/sync")).status === 401);
+
+    const pdf = new Blob([Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")], { type: "application/pdf" });
+    const upForm = new FormData();
+    upForm.set("file", pdf, "lab.pdf");
+    upForm.set("title", "api-test upload: DBMS lab record");
+    upForm.set("kind", "lab");
+    upForm.set("claimed_skills", "sql,python");
+    const upRes = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login("rahul@sie.demo")}` }, body: upForm });
+    const up = { status: upRes.status, body: await upRes.json() };
+    check("upload → pending_attestation", up.status === 201 && up.body.data.status === "pending_attestation", up.body);
+    const evId = up.body.data?.evidenceId as string;
+    const badForm = new FormData();
+    badForm.set("file", new Blob(["not a pdf"], { type: "application/pdf" }), "x.pdf");
+    badForm.set("title", "x"); badForm.set("kind", "lab");
+    const bad = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login("rahul@sie.demo")}` }, body: badForm });
+    check("upload with fake PDF bytes → 415", bad.status === 415);
+
+    const coordList = await api("coord.cse@sie.demo", "GET", "/api/officer/attestations?status=pending");
+    const item = coordList.body.data?.find((e: { id: string }) => e.id === evId);
+    check("CSE coord sees the attestation with a signed URL", coordList.status === 200 && !!item?.fileUrl, coordList.body);
+    const coordRow = (await admin.from("profiles").select("id, dept").eq("email", "coord.cse@sie.demo").single()).data!;
+    await admin.from("profiles").update({ dept: "MECH" }).eq("id", coordRow.id);
+    const otherList = await api("coord.cse@sie.demo", "GET", "/api/officer/attestations?status=pending");
+    const otherDecide = await api("coord.cse@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "accept" });
+    await admin.from("profiles").update({ dept: coordRow.dept }).eq("id", coordRow.id);
+    check("dept_coord of another branch cannot see it", otherList.status === 200 && !otherList.body.data.some((e: { id: string }) => e.id === evId), otherList.body);
+    check("dept_coord of another branch cannot decide it → 404", otherDecide.status === 404, otherDecide.body);
+    check("officer@wit cannot see SIE attestations",
+      !((await api("officer@wit.demo", "GET", "/api/officer/attestations")).body.data ?? []).some((e: { id: string }) => e.id === evId));
+    check("student cannot list attestations → 403", (await api("rahul@sie.demo", "GET", "/api/officer/attestations")).status === 403);
+    const accept = await api("officer@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "accept", skills: ["sql"], note: "Lab record checked" });
+    check("officer accepts → mentor evidence created", accept.status === 200 && !!accept.body.data.mentorEvidenceId, accept.body);
+    const mentor = (await admin.from("evidence").select("type, meta").eq("id", accept.body.data?.mentorEvidenceId ?? "00000000-0000-0000-0000-000000000000").maybeSingle()).data;
+    check("mentor evidence row links the upload", mentor?.type === "mentor" && mentor.meta.attests === evId && mentor.meta.skills.includes("sql"), mentor);
+    check("second decision → 409", (await api("officer@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "reject" })).status === 409);
   } finally {
     for (const fn of cleanup.reverse()) await Promise.resolve(fn()).catch((e) => console.error("cleanup failed", e));
   }
@@ -183,7 +251,8 @@ async function main() {
   const auditList = await api("officer@sie.demo", "GET", "/api/audit?limit=20");
   check("audit list is SIE-only", auditList.status === 200 && auditList.body.data.length > 0
     && auditList.body.data.every((r: { college_id?: string }) => r.college_id === undefined || r.college_id === sieId), auditList.body);
-  check("audit has consent_revoked entry", auditList.body.data?.some((r: { action: string }) => r.action === "consent_revoked"));
+  const sourceAudit = await api("officer@sie.demo", "GET", "/api/audit?entity=sources&limit=50");
+  check("audit has consent_revoked entry", sourceAudit.body.data?.some((r: { action: string }) => r.action === "consent_revoked"), sourceAudit.body);
   const verify = await api("officer@sie.demo", "GET", "/api/audit/verify");
   check("/api/audit/verify ok for SIE", verify.status === 200 && verify.body.data.ok === true, verify.body);
   check("student /api/audit/verify → 403", (await api("rahul@sie.demo", "GET", "/api/audit/verify")).status === 403);

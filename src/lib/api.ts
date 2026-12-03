@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError, type z } from "zod";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { ConnectorError } from "@/lib/connectors/http";
 import { createUserClient, getBearerToken } from "@/lib/supabase/server";
 import { isRole, type Role } from "@/types/roles";
 
@@ -36,6 +37,8 @@ export function withHandler<A extends unknown[]>(
     } catch (err) {
       if (err instanceof ZodError) return fail("Invalid request", 400, err.issues);
       if (err instanceof AppError) return fail(err.message, err.status, err.details);
+      // Upstream (GitHub/LeetCode/…) failures: pass 400/404/422 through, everything else is a bad gateway.
+      if (err instanceof ConnectorError) return fail(err.message, [400, 404, 422].includes(err.status) ? err.status : 502);
       console.error("[api] unhandled error", err);
       return fail("Internal server error", 500);
     }
@@ -118,4 +121,32 @@ export async function getCollegeContext(...roles: Role[]): Promise<AuthContext &
 
 export function requireRole(ctx: AuthContext, ...roles: Role[]): void {
   if (!roles.includes(ctx.role)) throw new AppError(403, "Forbidden for role " + ctx.role);
+}
+
+const MAGIC: Record<string, { mime: string; ext: string; bytes: number[] }> = {
+  pdf: { mime: "application/pdf", ext: "pdf", bytes: [0x25, 0x50, 0x44, 0x46] },
+  zip: { mime: "application/zip", ext: "zip", bytes: [0x50, 0x4b, 0x03, 0x04] },
+  png: { mime: "image/png", ext: "png", bytes: [0x89, 0x50, 0x4e, 0x47] },
+  jpg: { mime: "image/jpeg", ext: "jpg", bytes: [0xff, 0xd8, 0xff] },
+};
+export type FileKind = keyof typeof MAGIC;
+
+/**
+ * Multipart upload: the form plus one file, checked by size and by its magic bytes (not the client's
+ * claimed type). 400 if missing, 413 if too big, 415 if not one of `kinds`.
+ */
+export async function parseUpload(req: Request, kinds: FileKind[], maxBytes = 10 * 1024 * 1024, field = "file") {
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    throw new AppError(400, "Expected multipart/form-data");
+  }
+  const file = form.get(field);
+  if (!(file instanceof File)) throw new AppError(400, `Missing file field '${field}'`);
+  if (file.size > maxBytes) throw new AppError(413, `File too large (max ${Math.round(maxBytes / 1024 / 1024)} MB)`);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = kinds.find((k) => MAGIC[k].bytes.every((b, i) => bytes[i] === b));
+  if (!kind) throw new AppError(415, `Unsupported file: expected ${kinds.join("/")}`);
+  return { form, bytes, name: file.name || `upload.${MAGIC[kind].ext}`, kind, mime: MAGIC[kind].mime, ext: MAGIC[kind].ext };
 }

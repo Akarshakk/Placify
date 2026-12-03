@@ -131,12 +131,12 @@ function makeEvidence(s: Student, slug: string, daysAgo: number) {
   if (cat === "dsa" && src("leetcode")) {
     const solved = int(30, 180);
     ev = { ...base, source_id: src("leetcode")!.id, type: "leetcode", title: `LeetCode: ${solved} ${name} problems solved`,
-      url: `https://leetcode.com/u/${src("leetcode")!.handle}/`, meta: { skill: slug, solved } };
+      url: `https://leetcode.com/u/${src("leetcode")!.handle}/#${slug}`, meta: { skill: slug, solved } };
     conf = 0.7 + Math.min(solved, 150) / 750;
   } else if (cat === "dsa" && src("codeforces")) {
     const rating = int(1200, 1900);
     ev = { ...base, source_id: src("codeforces")!.id, type: "codeforces", title: `Codeforces rating ${rating}`,
-      url: `https://codeforces.com/profile/${src("codeforces")!.handle}`, meta: { skill: slug, rating } };
+      url: `https://codeforces.com/profile/${src("codeforces")!.handle}#${slug}`, meta: { skill: slug, rating } };
     conf = 0.8;
   } else if (cat === "soft") {
     const score = int(70, 96);
@@ -420,8 +420,10 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     const code = `QSR-${faker.string.alphanumeric({ length: 6, casing: "upper" })}`;
     const handle = env.hero[type];
     if (!handle) continue;
-    hero.sources.set(type, add("sources", { id, college_id: A.id, student_id: hero.id, type, handle, consent_on: true, owner_verified: true,
-      ownership_code: code, consent_granted_at: at(-3), last_synced: null, created_at: at(-3) }));
+    void code;
+    // Unverified on purpose: linking GitHub / bio-code verification flips these live in the demo (Phase 5).
+    hero.sources.set(type, add("sources", { id, college_id: A.id, student_id: hero.id, type, handle, consent_on: true, owner_verified: false,
+      ownership_code: null, consent_granted_at: at(-3), last_synced: null, created_at: at(-3) }));
   }
   for (const slug of ["python", "java", "sql", "docker", "rest-apis", "react"]) {
     add("student_skills", { id: uuid(), college_id: A.id, student_id: hero.id, skill_id: skillId.get(slug), state: "claimed", confidence: 0.2, evidence_ids: [], origin: "resume",

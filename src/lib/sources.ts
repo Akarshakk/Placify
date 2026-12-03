@@ -1,9 +1,12 @@
 // Student data sources: consent on/off, deletion, and linking OAuth identities (GitHub, LinkedIn) as sources.
 // Writes use the service role (students can't touch owner_verified/evidence under RLS) and are always
 // scoped to the student's own id + college.
+import { randomBytes } from "node:crypto";
 import type { User, UserIdentity } from "@supabase/supabase-js";
 import type { AuthContext } from "@/lib/api";
 import { audit, auditUser } from "@/lib/audit";
+import { fetchCodeforces } from "@/lib/connectors/codeforces";
+import { fetchLeetcode } from "@/lib/connectors/leetcode";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -157,4 +160,59 @@ export async function syncIdentities(user: User) {
     linked.push({ type, handle, action });
   }
   return { linked };
+}
+
+// ── Ownership (bio-code) for LeetCode / Codeforces ─────────────────────
+export const BIO_CODE_TYPES = ["leetcode", "codeforces"] as const;
+export type BioCodeType = (typeof BIO_CODE_TYPES)[number];
+
+const newCode = () => "QSR-" + Array.from(randomBytes(4), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+
+const INSTRUCTIONS: Record<BioCodeType, (code: string) => string> = {
+  leetcode: (c) => `Add ${c} to your LeetCode profile 'Summary/About me' (leetcode.com/profile → Edit Profile), save, then press Verify.`,
+  codeforces: (c) => `Add ${c} to your Codeforces 'Organization' or first name field (Settings → Social), save, then press Verify.`,
+};
+
+/** Start (or restart) an ownership claim: a fresh code, owner_verified false until verified. */
+export async function claimHandle(ctx: StudentCtx, type: BioCodeType, handle: string) {
+  const current = await getOwnSource(ctx, type);
+  if (current?.owner_verified && current.consent_on && current.handle?.toLowerCase() === handle.toLowerCase()) {
+    return { type, handle, code: null, alreadyVerified: true, instructions: `${handle} is already verified as yours.` };
+  }
+  const code = newCode();
+  const { data, error } = await createAdminClient().from("sources").upsert({ college_id: ctx.collegeId, student_id: ctx.userId, type, handle,
+    owner_verified: false, ownership_code: code, consent_on: true, consent_granted_at: new Date().toISOString(), revoked_at: null },
+  { onConflict: "student_id,type" }).select("id").single();
+  if (error) throw new Error(`claim: ${error.message}`);
+  await auditUser(ctx, "ownership_claimed", "sources", data.id, { type, handle });
+  return { type, handle, code, instructions: INSTRUCTIONS[type](code) };
+}
+
+/** Fetch the live profile (no cache) and look for the code. Returns found=false with what was seen. */
+export async function verifyHandle(ctx: StudentCtx, type: BioCodeType) {
+  const source = await getOwnSource(ctx, type);
+  if (!source?.handle) return { verified: false as const, reason: `No ${type} handle claimed yet` };
+  const { data: row } = await createAdminClient().from("sources").select("ownership_code").eq("id", source.id).single();
+  const code = row?.ownership_code as string | null;
+  if (source.owner_verified) return { verified: true as const, already: true, handle: source.handle };
+  if (!code) return { verified: false as const, reason: "No ownership code issued; claim the handle first" };
+
+  let fields: Record<string, string>;
+  if (type === "leetcode") {
+    fields = { aboutMe: (await fetchLeetcode(source.handle, { fresh: true })).aboutMe };
+  } else {
+    fields = (await fetchCodeforces(source.handle, { fresh: true })).profileFields;
+  }
+  const found = Object.values(fields).some((v) => v.toUpperCase().includes(code));
+  if (!found) return { verified: false as const, reason: `Code ${code} not found on ${type} profile ${source.handle}`, found: fields };
+
+  const { error } = await createAdminClient().from("sources").update({ owner_verified: true }).eq("id", source.id);
+  if (error) throw new Error(`verify: ${error.message}`);
+  // Evidence already ingested from this source now counts as owner-verified.
+  const { data: ev } = await createAdminClient().from("evidence").select("id, meta").eq("source_id", source.id);
+  for (const e of ev ?? []) {
+    await createAdminClient().from("evidence").update({ meta: { ...(e.meta ?? {}), owner_verified: true } }).eq("id", e.id);
+  }
+  await auditUser(ctx, "ownership_verified", "sources", source.id, { type, handle: source.handle });
+  return { verified: true as const, handle: source.handle };
 }

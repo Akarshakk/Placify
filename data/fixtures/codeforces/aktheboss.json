@@ -1,0 +1,36 @@
+{
+  "handle": "aktheboss",
+  "profileUrl": "https://codeforces.com/profile/aktheboss",
+  "rating": 864,
+  "maxRating": 890,
+  "rank": "newbie",
+  "contests": 6,
+  "acceptedCount": 89,
+  "acceptedByTag": {
+    "greedy": 21,
+    "math": 24,
+    "number theory": 3,
+    "brute force": 10,
+    "two pointers": 1,
+    "implementation": 54,
+    "expression parsing": 1,
+    "sortings": 8,
+    "dp": 5,
+    "strings": 16,
+    "constructive algorithms": 8,
+    "dfs and similar": 1,
+    "games": 1,
+    "bitmasks": 1,
+    "data structures": 1,
+    "graph matchings": 1,
+    "shortest paths": 1,
+    "*special": 1
+  },
+  "lastAcceptedAt": "2026-09-21T15:48:40.000Z",
+  "profileFields": {
+    "firstName": "Akarshak",
+    "lastName": "Singh",
+    "organization": "Dwarkadas J. Sanghvi College of Engineering",
+    "city": "Mumbai"
+  }
+}

@@ -24,6 +24,7 @@ const schema = z.object({
   HERO_LEETCODE_USERNAME: optional,
   HERO_CODEFORCES_HANDLE: optional,
   SUPABASE_DB_URL: optional,
+  CRON_SECRET: optional,
   DEMO_PASSWORD: z.string().min(1).default("Quasar@2026"),
 });
 

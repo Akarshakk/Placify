@@ -1,0 +1,605 @@
+{
+  "handle": "Akarshakk",
+  "profileUrl": "https://github.com/Akarshakk",
+  "repos": [
+    {
+      "name": "Decoy",
+      "url": "https://github.com/Akarshakk/Decoy",
+      "description": null,
+      "pushedAt": "2026-10-25T13:49:53Z",
+      "createdAt": "2026-10-17T14:11:34Z",
+      "sizeKb": 535,
+      "stars": 0,
+      "languages": {
+        "TypeScript": 445370,
+        "CSS": 56648,
+        "SIP": 17013,
+        "JavaScript": 15873,
+        "HTML": 780
+      },
+      "files": [
+        "apps/console/package.json",
+        "package.json",
+        "packages/engine/package.json",
+        "packages/eval/package.json",
+        "packages/scenarios/package.json",
+        "packages/world/package.json"
+      ],
+      "deps": [
+        "@types/node",
+        "tsx",
+        "vitest"
+      ],
+      "commits": {
+        "count": 4,
+        "first": "2026-10-17T14:13:47Z",
+        "last": "2026-10-25T13:49:49Z",
+        "distinctDays": 3,
+        "spanDays": 8
+      },
+      "coherence": {
+        "commitCount": 4,
+        "distinctDays": 3,
+        "spanDays": 8,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.25
+      }
+    },
+    {
+      "name": "RGIT_Hack_Round0",
+      "url": "https://github.com/Akarshakk/RGIT_Hack_Round0",
+      "description": null,
+      "pushedAt": "2026-10-09T03:04:56Z",
+      "createdAt": "2026-10-07T14:59:25Z",
+      "sizeKb": 2926,
+      "stars": 0,
+      "languages": {
+        "Python": 108617,
+        "CSS": 46147,
+        "JavaScript": 46020,
+        "HTML": 15039
+      },
+      "files": [
+        "requirements.txt"
+      ],
+      "deps": [
+        "fastapi",
+        "uvicorn",
+        "pandas",
+        "openpyxl",
+        "pdfplumber",
+        "groq",
+        "python-multipart",
+        "python-dotenv",
+        "reportlab"
+      ],
+      "commits": {
+        "count": 8,
+        "first": "2026-10-07T15:27:25Z",
+        "last": "2026-10-07T17:45:57Z",
+        "distinctDays": 1,
+        "spanDays": 0
+      },
+      "coherence": {
+        "commitCount": 8,
+        "distinctDays": 1,
+        "spanDays": 0,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.25
+      }
+    },
+    {
+      "name": "Akarshakk",
+      "url": "https://github.com/Akarshakk/Akarshakk",
+      "description": null,
+      "pushedAt": "2026-09-06T06:34:27Z",
+      "createdAt": "2026-01-12T17:39:28Z",
+      "sizeKb": 2522,
+      "stars": 0,
+      "languages": {
+        "Python": 18245
+      },
+      "files": [
+        ".github/workflows"
+      ],
+      "deps": [],
+      "commits": {
+        "count": 48,
+        "first": "2026-01-12T17:40:25Z",
+        "last": "2026-09-06T06:34:26Z",
+        "distinctDays": 11,
+        "spanDays": 237
+      },
+      "coherence": {
+        "commitCount": 48,
+        "distinctDays": 11,
+        "spanDays": 237,
+        "singleDumpRisk": false,
+        "coherenceScore": 1
+      }
+    },
+    {
+      "name": "Finzo",
+      "url": "https://github.com/Akarshakk/Finzo",
+      "description": null,
+      "pushedAt": "2026-08-18T18:06:28Z",
+      "createdAt": "2026-02-02T12:41:06Z",
+      "sizeKb": 10029,
+      "stars": 0,
+      "languages": {
+        "Dart": 1465740,
+        "JavaScript": 308700,
+        "Python": 51980,
+        "HTML": 39945,
+        "Kotlin": 4649,
+        "Swift": 3014,
+        "Objective-C": 38
+      },
+      "files": [
+        "backend/package.json",
+        "backend/rag_service/requirements.txt",
+        "mobile/android/app/src/debug/AndroidManifest.xml",
+        "mobile/android/app/src/main/AndroidManifest.xml",
+        "mobile/android/app/src/profile/AndroidManifest.xml",
+        "mobile/pubspec.yaml"
+      ],
+      "deps": [
+        "@google/generative-ai",
+        "bcryptjs",
+        "cors",
+        "dotenv",
+        "express",
+        "express-validator",
+        "firebase-admin",
+        "jsonwebtoken",
+        "morgan",
+        "multer",
+        "nodemailer",
+        "otp-generator",
+        "pdf-parse",
+        "pdfjs-dist",
+        "tesseract.js",
+        "yahoo-finance2",
+        "nodemon",
+        "flask",
+        "flask-cors",
+        "python-dotenv",
+        "pinecone",
+        "langchain",
+        "langchain-community",
+        "docx2txt",
+        "pypdf",
+        "sentence-transformers",
+        "torch",
+        "torchvision",
+        "google-generativeai",
+        "unstructured",
+        "tqdm"
+      ],
+      "commits": {
+        "count": 11,
+        "first": "2026-01-05T04:02:55Z",
+        "last": "2026-03-08T14:05:53Z",
+        "distinctDays": 5,
+        "spanDays": 62
+      },
+      "coherence": {
+        "commitCount": 11,
+        "distinctDays": 5,
+        "spanDays": 62,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.53
+      }
+    },
+    {
+      "name": "FUTURE_ML_03",
+      "url": "https://github.com/Akarshakk/FUTURE_ML_03",
+      "description": null,
+      "pushedAt": "2026-05-01T05:42:36Z",
+      "createdAt": "2026-04-30T18:34:46Z",
+      "sizeKb": 582,
+      "stars": 0,
+      "languages": {
+        "Python": 13990
+      },
+      "files": [
+        "requirements.txt"
+      ],
+      "deps": [
+        "streamlit",
+        "pandas",
+        "scikit-learn",
+        "spacy",
+        "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+        "nltk",
+        "pypdf2"
+      ],
+      "commits": {
+        "count": 1,
+        "first": "2026-05-01T05:42:36Z",
+        "last": "2026-05-01T05:42:36Z",
+        "distinctDays": 1,
+        "spanDays": 0
+      },
+      "coherence": {
+        "commitCount": 1,
+        "distinctDays": 1,
+        "spanDays": 0,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.08
+      }
+    },
+    {
+      "name": "FUTURE_ML_01",
+      "url": "https://github.com/Akarshakk/FUTURE_ML_01",
+      "description": null,
+      "pushedAt": "2026-04-23T06:22:16Z",
+      "createdAt": "2026-04-23T06:05:43Z",
+      "sizeKb": 20946,
+      "stars": 0,
+      "languages": {
+        "Python": 8525
+      },
+      "files": [
+        "requirements.txt"
+      ],
+      "deps": [
+        "streamlit",
+        "pandas",
+        "numpy",
+        "scikit-learn",
+        "matplotlib",
+        "seaborn"
+      ],
+      "commits": {
+        "count": 1,
+        "first": "2026-04-23T06:22:16Z",
+        "last": "2026-04-23T06:22:16Z",
+        "distinctDays": 1,
+        "spanDays": 0
+      },
+      "coherence": {
+        "commitCount": 1,
+        "distinctDays": 1,
+        "spanDays": 0,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.08
+      }
+    },
+    {
+      "name": "FUTURE_ML_02",
+      "url": "https://github.com/Akarshakk/FUTURE_ML_02",
+      "description": null,
+      "pushedAt": "2026-04-22T04:49:01Z",
+      "createdAt": "2026-04-20T15:32:11Z",
+      "sizeKb": 11650,
+      "stars": 0,
+      "languages": {
+        "Python": 18411,
+        "Jupyter Notebook": 6664
+      },
+      "files": [
+        "notebooks/Ticket_Classification_Prioritization.ipynb",
+        "requirements.txt"
+      ],
+      "deps": [
+        "pandas",
+        "scikit-learn",
+        "nltk",
+        "matplotlib",
+        "seaborn",
+        "joblib",
+        "jupyter",
+        "streamlit"
+      ],
+      "commits": {
+        "count": 1,
+        "first": "2026-04-22T04:49:01Z",
+        "last": "2026-04-22T04:49:01Z",
+        "distinctDays": 1,
+        "spanDays": 0
+      },
+      "coherence": {
+        "commitCount": 1,
+        "distinctDays": 1,
+        "spanDays": 0,
+        "singleDumpRisk": true,
+        "coherenceScore": 0.08
+      }
+    },
+    {
+      "name": "ProjectManagement",
+      "url": "https://github.com/Akarshakk/ProjectManagement",
+      "description": null,
+      "pushedAt": "2026-03-12T17:54:42Z",
+      "createdAt": "2026-03-09T10:23:29Z",
+      "sizeKb": 7133,
+      "stars": 0,
+      "languages": {},
+      "files": [],
+      "deps": [],
+      "commits": {
+        "count": 21,
+        "first": "2026-03-10T13:59:48Z",
+        "last": "2026-03-12T17:54:42Z",
+        "distinctDays": 3,
+        "spanDays": 2
+      },
+      "coherence": {
+        "commitCount": 21,
+        "distinctDays": 3,
+        "spanDays": 2,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.65
+      }
+    },
+    {
+      "name": "Credenc",
+      "url": "https://github.com/Akarshakk/Credenc",
+      "description": null,
+      "pushedAt": "2026-03-09T09:45:49Z",
+      "createdAt": "2026-01-01T07:22:31Z",
+      "sizeKb": 8230,
+      "stars": 1,
+      "languages": {
+        "Dart": 948657,
+        "JavaScript": 192541,
+        "Python": 44301,
+        "PowerShell": 5525,
+        "Kotlin": 4643,
+        "Batchfile": 4220,
+        "Swift": 2572,
+        "HTML": 1212,
+        "Objective-C": 38
+      },
+      "files": [
+        "backend/package.json",
+        "backend/rag_service/requirements.txt",
+        "mobile/android/app/src/debug/AndroidManifest.xml",
+        "mobile/android/app/src/main/AndroidManifest.xml",
+        "mobile/android/app/src/profile/AndroidManifest.xml",
+        "mobile/pubspec.yaml"
+      ],
+      "deps": [
+        "@google/generative-ai",
+        "bcryptjs",
+        "canvas",
+        "cors",
+        "dotenv",
+        "express",
+        "express-validator",
+        "face-api.js",
+        "firebase-admin",
+        "jsonwebtoken",
+        "morgan",
+        "multer",
+        "nodemailer",
+        "otp-generator",
+        "pdf-parse",
+        "pdfjs-dist",
+        "tesseract.js",
+        "nodemon",
+        "flask",
+        "flask-cors",
+        "python-dotenv",
+        "pinecone-client",
+        "langchain",
+        "langchain-community",
+        "docx2txt",
+        "pypdf",
+        "sentence-transformers",
+        "torch",
+        "torchvision",
+        "google-generativeai",
+        "unstructured",
+        "tqdm"
+      ],
+      "commits": {
+        "count": 18,
+        "first": "2026-01-05T04:02:55Z",
+        "last": "2026-03-09T09:45:49Z",
+        "distinctDays": 5,
+        "spanDays": 63
+      },
+      "coherence": {
+        "commitCount": 18,
+        "distinctDays": 5,
+        "spanDays": 63,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.7
+      }
+    },
+    {
+      "name": "MasterDSA",
+      "url": "https://github.com/Akarshakk/MasterDSA",
+      "description": null,
+      "pushedAt": "2026-03-09T09:44:21Z",
+      "createdAt": "2026-03-01T04:50:27Z",
+      "sizeKb": 6,
+      "stars": 0,
+      "languages": {
+        "C": 5258
+      },
+      "files": [],
+      "deps": [],
+      "commits": {
+        "count": 0,
+        "first": null,
+        "last": null,
+        "distinctDays": 0,
+        "spanDays": 0
+      },
+      "coherence": {
+        "commitCount": 0,
+        "distinctDays": 0,
+        "spanDays": 0,
+        "singleDumpRisk": false,
+        "coherenceScore": 0
+      }
+    },
+    {
+      "name": "Sahay",
+      "url": "https://github.com/Akarshakk/Sahay",
+      "description": null,
+      "pushedAt": "2026-03-02T12:09:10Z",
+      "createdAt": "2026-01-14T10:49:28Z",
+      "sizeKb": 72670,
+      "stars": 0,
+      "languages": {
+        "Dart": 1039535,
+        "TypeScript": 182927,
+        "C++": 27994,
+        "CMake": 20047,
+        "JavaScript": 10720,
+        "Swift": 3342,
+        "Shell": 2191,
+        "Python": 2102,
+        "Ruby": 1732,
+        "C": 1488,
+        "HTML": 1409,
+        "Kotlin": 135,
+        "Objective-C": 38,
+        "Procfile": 24
+      },
+      "files": [
+        "android/app/src/debug/AndroidManifest.xml",
+        "android/app/src/main/AndroidManifest.xml",
+        "android/app/src/profile/AndroidManifest.xml",
+        "backend/package.json",
+        "backend/requirements.txt",
+        "pubspec.yaml"
+      ],
+      "deps": [
+        "@nestjs/common",
+        "@nestjs/config",
+        "@nestjs/core",
+        "@nestjs/jwt",
+        "@nestjs/passport",
+        "@nestjs/platform-express",
+        "@nestjs/platform-socket.io",
+        "@nestjs/serve-static",
+        "@nestjs/swagger",
+        "@nestjs/websockets",
+        "@types/nodemailer",
+        "bcrypt",
+        "class-transformer",
+        "class-validator",
+        "firebase-admin",
+        "nodemailer",
+        "passport",
+        "passport-jwt",
+        "reflect-metadata",
+        "rxjs",
+        "uuid",
+        "@nestjs/cli",
+        "@nestjs/schematics",
+        "@nestjs/testing",
+        "@types/bcrypt",
+        "@types/express",
+        "@types/jest",
+        "@types/multer",
+        "@types/node",
+        "@types/passport-jwt",
+        "@types/uuid",
+        "@typescript-eslint/eslint-plugin",
+        "@typescript-eslint/parser",
+        "eslint",
+        "eslint-config-prettier",
+        "eslint-plugin-prettier",
+        "jest",
+        "prettier",
+        "source-map-support",
+        "supertest",
+        "ts-jest",
+        "ts-loader",
+        "ts-node",
+        "tsconfig-paths",
+        "typescript",
+        "openai-whisper"
+      ],
+      "commits": {
+        "count": 7,
+        "first": "2026-02-05T14:29:37Z",
+        "last": "2026-03-02T12:09:09Z",
+        "distinctDays": 4,
+        "spanDays": 25
+      },
+      "coherence": {
+        "commitCount": 7,
+        "distinctDays": 4,
+        "spanDays": 25,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.38
+      }
+    },
+    {
+      "name": "MediGuard_Ai",
+      "url": "https://github.com/Akarshakk/MediGuard_Ai",
+      "description": null,
+      "pushedAt": "2026-02-21T17:35:47Z",
+      "createdAt": "2026-02-16T03:43:34Z",
+      "sizeKb": 8890,
+      "stars": 0,
+      "languages": {
+        "JavaScript": 152789,
+        "Python": 55069,
+        "CSS": 54552,
+        "PLpgSQL": 2898,
+        "Shell": 486,
+        "HTML": 346
+      },
+      "files": [
+        "backend/databases/db_schema.sql",
+        "backend/db_schema.sql",
+        "backend/requirements.txt",
+        "frontend/package.json"
+      ],
+      "deps": [
+        "@react-three/drei",
+        "@react-three/fiber",
+        "@supabase/supabase-js",
+        "chart.js",
+        "react",
+        "react-chartjs-2",
+        "react-dom",
+        "react-router-dom",
+        "three",
+        "@eslint/js",
+        "@types/react",
+        "@types/react-dom",
+        "@vitejs/plugin-react",
+        "eslint",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-react-refresh",
+        "globals",
+        "vite",
+        "fastapi",
+        "uvicorn",
+        "python-dotenv",
+        "supabase",
+        "httpx",
+        "python-multipart",
+        "scikit-learn",
+        "pandas",
+        "numpy",
+        "joblib"
+      ],
+      "commits": {
+        "count": 7,
+        "first": "2026-02-20T08:02:17Z",
+        "last": "2026-02-21T17:35:47Z",
+        "distinctDays": 2,
+        "spanDays": 1
+      },
+      "coherence": {
+        "commitCount": 7,
+        "distinctDays": 2,
+        "spanDays": 1,
+        "singleDumpRisk": false,
+        "coherenceScore": 0.28
+      }
+    }
+  ],
+  "skippedForks": 1,
+  "warnings": []
+}

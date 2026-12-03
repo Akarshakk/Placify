@@ -19,7 +19,9 @@
     "reset:demo": "tsx scripts/reset-demo.ts",
     "test:api": "tsx scripts/test-api.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "smoke:llm": "tsx scripts/smoke-llm.ts"
+    "smoke:llm": "tsx scripts/smoke-llm.ts",
+    "record:fixtures": "tsx scripts/record-fixtures.ts",
+    "test:connectors": "tsx scripts/test-connectors.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
