@@ -1,0 +1,190 @@
+-- Cross-tenant leak + audit-chain tests. Run: npm run test:rls
+-- Everything happens in one transaction that is rolled back: nothing persists.
+-- Exits non-zero (psql ON_ERROR_STOP) if any assertion fails.
+\set ON_ERROR_STOP on
+\set QUIET on
+\o /dev/null
+set client_min_messages = notice;
+
+begin;
+
+-- ── helpers (temp, rolled back) ───────────────────────────────────────
+create function pg_temp.check(name text, passed bool) returns void language plpgsql as $$
+begin
+  if passed is not true then
+    perform set_config('test.failures', (coalesce(nullif(current_setting('test.failures', true), ''), '0')::int + 1)::text, true);
+  end if;
+  raise notice '% %', case when passed then 'PASS' else 'FAIL' end, name;
+end $$;
+
+create function pg_temp.check_raises(name text, stmt text) returns void language plpgsql as $$
+begin
+  execute stmt;
+  perform pg_temp.check(name || ' (no error raised)', false);
+exception when others then
+  perform pg_temp.check(name || ' [' || sqlerrm || ']', true);
+end $$;
+
+-- Impersonate an API user: same as PostgREST does with a JWT.
+create function pg_temp.login(uid uuid, r text, college uuid default null, univ uuid default null)
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', uid, 'role', 'authenticated',
+    'app_metadata', json_build_object('role', r, 'college_id', college, 'university_id', univ))::text, true);
+  set local role authenticated;
+end $$;
+
+-- ── fixtures (as owner; RLS not applied) ──────────────────────────────
+-- ids: university a0…01 | colleges c0…0a / c0…0b | companies e0…0a/0b | drives f0…0a/0b
+-- users:officerA ..a1, studentA ..a2, studentA2 ..a3, officerB ..b1, studentB ..b2, recruiter ..c1, univ_admin ..d1
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'officer.a@test.local'),
+  ('00000000-0000-0000-0000-0000000000a2', 'student.a@test.local'),
+  ('00000000-0000-0000-0000-0000000000a3', 'student.a2@test.local'),
+  ('00000000-0000-0000-0000-0000000000b1', 'officer.b@test.local'),
+  ('00000000-0000-0000-0000-0000000000b2', 'student.b@test.local'),
+  ('00000000-0000-0000-0000-0000000000c1', 'recruiter@test.local'),
+  ('00000000-0000-0000-0000-0000000000d1', 'univ@test.local');
+
+insert into public.universities (id, name) values ('a0000000-0000-0000-0000-000000000001', 'Test University');
+insert into public.colleges (id, university_id, name, code) values
+  ('c0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'College A', 'TEST-A'),
+  ('c0000000-0000-0000-0000-00000000000b', 'a0000000-0000-0000-0000-000000000001', 'College B', 'TEST-B');
+
+insert into public.profiles (id, role, college_id, university_id, full_name) values
+  ('00000000-0000-0000-0000-0000000000a1', 'officer',    'c0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'Officer A'),
+  ('00000000-0000-0000-0000-0000000000a2', 'student',    'c0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'Student A'),
+  ('00000000-0000-0000-0000-0000000000a3', 'student',    'c0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'Student A2'),
+  ('00000000-0000-0000-0000-0000000000b1', 'officer',    'c0000000-0000-0000-0000-00000000000b', 'a0000000-0000-0000-0000-000000000001', 'Officer B'),
+  ('00000000-0000-0000-0000-0000000000b2', 'student',    'c0000000-0000-0000-0000-00000000000b', 'a0000000-0000-0000-0000-000000000001', 'Student B'),
+  ('00000000-0000-0000-0000-0000000000c1', 'recruiter',  null,                                   null,                                   'Recruiter'),
+  ('00000000-0000-0000-0000-0000000000d1', 'univ_admin', null,                                   'a0000000-0000-0000-0000-000000000001', 'Univ Admin');
+
+insert into public.students (id, college_id, full_name, branch, outcome) values
+  ('00000000-0000-0000-0000-0000000000a2', 'c0000000-0000-0000-0000-00000000000a', 'Student A',  'CSE', 'placed'),
+  ('00000000-0000-0000-0000-0000000000a3', 'c0000000-0000-0000-0000-00000000000a', 'Student A2', 'CSE', null),
+  ('00000000-0000-0000-0000-0000000000b2', 'c0000000-0000-0000-0000-00000000000b', 'Student B',  'CSE', null);
+
+insert into public.companies (id, college_id, name) values
+  ('e0000000-0000-0000-0000-00000000000a', 'c0000000-0000-0000-0000-00000000000a', 'Acme (A)'),
+  ('e0000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000b', 'Beta (B)');
+insert into public.recruiters (id, company_id) values
+  ('00000000-0000-0000-0000-0000000000c1', 'e0000000-0000-0000-0000-00000000000a');
+
+insert into public.skills (id, slug, name, category) values
+  ('50000000-0000-0000-0000-000000000001', 'test-sql', 'Test SQL', 'backend');
+insert into public.student_skills (college_id, student_id, skill_id, state) values
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2', '50000000-0000-0000-0000-000000000001', 'verified'),
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a3', '50000000-0000-0000-0000-000000000001', 'claimed'),
+  ('c0000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b2', '50000000-0000-0000-0000-000000000001', 'verified');
+
+insert into public.drives (id, college_id, company_id, title) values
+  ('f0000000-0000-0000-0000-00000000000a', 'c0000000-0000-0000-0000-00000000000a', 'e0000000-0000-0000-0000-00000000000a', 'Drive A'),
+  ('f0000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'Drive B');
+insert into public.eligibility_rules (id, college_id, drive_id, version, rule) values
+  ('70000000-0000-0000-0000-00000000000a', 'c0000000-0000-0000-0000-00000000000a', 'f0000000-0000-0000-0000-00000000000a', 1, '{"min_cgpa": 7}');
+insert into public.applications (college_id, student_id, drive_id) values
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2', 'f0000000-0000-0000-0000-00000000000a'),
+  ('c0000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b2', 'f0000000-0000-0000-0000-00000000000b');
+
+-- ── tenant isolation: officer A ───────────────────────────────────────
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1', 'officer', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check('officer A sees own college students (control)',
+  (select count(*) from public.students where college_id = 'c0000000-0000-0000-0000-00000000000a') = 2);
+select pg_temp.check('officer A sees 0 college B students',
+  (select count(*) from public.students where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
+select pg_temp.check('officer A sees 0 college B student_skills',
+  (select count(*) from public.student_skills where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
+select pg_temp.check('officer A sees 0 college B applications',
+  (select count(*) from public.applications where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
+select pg_temp.check('officer A sees own college audit_log (control)',
+  (select count(*) from public.audit_log where college_id = 'c0000000-0000-0000-0000-00000000000a') > 0);
+select pg_temp.check('officer A sees 0 college B audit_log',
+  (select count(*) from public.audit_log where college_id = 'c0000000-0000-0000-0000-00000000000b') = 0);
+select pg_temp.check('officer A sees 0 rows of university rollup',
+  (select count(*) from public.v_university_rollup) = 0);
+reset role;
+
+-- ── student A ─────────────────────────────────────────────────────────
+select pg_temp.login('00000000-0000-0000-0000-0000000000a2', 'student', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check('student A sees own skills (control)',
+  (select count(*) from public.student_skills where student_id = '00000000-0000-0000-0000-0000000000a2') = 1);
+select pg_temp.check('student A sees 0 of student A2''s skills',
+  (select count(*) from public.student_skills where student_id = '00000000-0000-0000-0000-0000000000a3') = 0);
+select pg_temp.check('student A sees only own students row',
+  (select count(*) from public.students) = 1);
+select pg_temp.check_raises('student cannot call log_audit',
+  $q$select public.log_audit(null, null, 'user', 'x', 'x', null, null)$q$);
+select pg_temp.check('student cannot insert audit_log rows (0 visible)',
+  (select count(*) from public.audit_log) = 0);
+reset role;
+
+-- ── recruiter: needs access AND consent ───────────────────────────────
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'recruiter');
+select pg_temp.check('recruiter without access sees 0 students', (select count(*) from public.students) = 0);
+reset role;
+
+insert into public.recruiter_access (college_id, recruiter_id, drive_id, approved_at) values
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'f0000000-0000-0000-0000-00000000000a', now());
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'recruiter');
+select pg_temp.check('recruiter with access but no consent sees 0 students', (select count(*) from public.students) = 0);
+select pg_temp.check('recruiter sees the drive it has access to', (select count(*) from public.drives) = 1);
+reset role;
+
+insert into public.share_consents (college_id, student_id, company_id, granted) values
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2', 'e0000000-0000-0000-0000-00000000000a', true);
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'recruiter');
+select pg_temp.check('recruiter with access + consent sees exactly 1 student', (select count(*) from public.students) = 1);
+select pg_temp.check('recruiter sees that student''s skills only', (select count(*) from public.student_skills) = 1);
+reset role;
+
+-- ── university admin ──────────────────────────────────────────────────
+select pg_temp.login('00000000-0000-0000-0000-0000000000d1', 'univ_admin', null, 'a0000000-0000-0000-0000-000000000001');
+select pg_temp.check('univ_admin sees 0 student rows', (select count(*) from public.students) = 0);
+select pg_temp.check('univ_admin sees 0 student_skills rows', (select count(*) from public.student_skills) = 0);
+select pg_temp.check('univ_admin rollup: college A = 2 students, 1 placed, 50% verified',
+  exists (select 1 from public.v_university_rollup
+          where college_id = 'c0000000-0000-0000-0000-00000000000a'
+            and students = 2 and placed = 1 and verified_coverage_pct = 50.0));
+select pg_temp.check('univ_admin rollup includes college B',
+  exists (select 1 from public.v_university_rollup where college_id = 'c0000000-0000-0000-0000-00000000000b'));
+reset role;
+
+-- ── audit chain ───────────────────────────────────────────────────────
+select public.log_audit('c0000000-0000-0000-0000-00000000000a', null, 'agent', 'TEST', 'test', '1', '{"n":1}');
+select public.log_audit('c0000000-0000-0000-0000-00000000000a', null, 'agent', 'TEST', 'test', '2', '{"n":2}');
+select public.log_audit('c0000000-0000-0000-0000-00000000000a', null, 'agent', 'TEST', 'test', '3', '{"n":3}');
+select pg_temp.check('audit chain for college A verifies',
+  (select ok and total >= 3 from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000a')));
+select pg_temp.check('audit chain for college B verifies',
+  (select ok from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000b')));
+select pg_temp.check('row changes were audited (student_skills insert logged)',
+  exists (select 1 from public.audit_log where entity = 'student_skills' and action = 'INSERT'
+            and college_id = 'c0000000-0000-0000-0000-00000000000a'));
+select pg_temp.check_raises('UPDATE on audit_log raises',
+  $q$update public.audit_log set action = 'HACKED' where college_id = 'c0000000-0000-0000-0000-00000000000a'$q$);
+select pg_temp.check_raises('DELETE on audit_log raises',
+  $q$delete from public.audit_log where college_id = 'c0000000-0000-0000-0000-00000000000a'$q$);
+select pg_temp.check_raises('UPDATE on eligibility_rules raises (immutable versions)',
+  $q$update public.eligibility_rules set rule = '{}' where id = '70000000-0000-0000-0000-00000000000a'$q$);
+
+-- Tamper demo: only the table owner can switch the guard off. verify must then catch the edit.
+alter table public.audit_log disable trigger audit_log_immutable;
+update public.audit_log set payload = '{"n":999}'
+ where college_id = 'c0000000-0000-0000-0000-00000000000a' and entity = 'test' and entity_id = '2';
+alter table public.audit_log enable trigger audit_log_immutable;
+select pg_temp.check('tampered row is detected by verify_audit_chain',
+  (select not ok and first_broken_id = (select id from public.audit_log
+     where college_id = 'c0000000-0000-0000-0000-00000000000a' and entity = 'test' and entity_id = '2')
+   from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000a')));
+
+-- ── result ────────────────────────────────────────────────────────────
+do $$
+declare f int := coalesce(nullif(current_setting('test.failures', true), ''), '0')::int;
+begin
+  if f > 0 then raise exception '% assertion(s) FAILED', f; end if;
+  raise notice 'ALL PASS';
+end $$;
+
+rollback;
