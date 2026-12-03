@@ -10,6 +10,11 @@
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types --lang typescript --remote --schema public > src/types/database.ts",
     "test:rls": "node --env-file=.env.local -e \"process.exit(require('child_process').spawnSync('psql',[process.env.SUPABASE_DB_URL,'-q','-f','supabase/tests/tenant_isolation.sql'],{stdio:'inherit'}).status)\"",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "validate:coding": "tsx scripts/validate-coding.ts",
+    "validate:aptitude": "tsx scripts/validate-aptitude.ts",
+    "check:links": "tsx scripts/check-links.ts",
+    "load:static": "tsx scripts/load-static.ts",
     "seed": "tsx scripts/seed.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "smoke:llm": "tsx scripts/smoke-llm.ts"

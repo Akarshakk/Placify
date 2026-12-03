@@ -1,0 +1,2345 @@
+[
+  {
+    "id": "int-sde-01",
+    "role": "sde",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-02",
+    "role": "sde",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-03",
+    "role": "sde",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-04",
+    "role": "sde",
+    "topic": "oop",
+    "question": "Explain the four pillars of object-oriented programming with a real example.",
+    "idealPoints": [
+      "Encapsulation: state hidden behind methods",
+      "Abstraction: exposing essential behaviour through interfaces",
+      "Inheritance: reuse and is-a relationships, plus its pitfalls",
+      "Polymorphism: overloading vs overriding / dynamic dispatch",
+      "A coherent concrete example (e.g. payment methods)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Object-Oriented Programming.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Encapsulation: state hidden behind methods\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-05",
+    "role": "sde",
+    "topic": "data-structures",
+    "question": "When would you use a hash map versus a balanced binary search tree?",
+    "idealPoints": [
+      "Hash map: average O(1) lookup/insert, O(n) worst case on collisions",
+      "Balanced BST: guaranteed O(log n) operations",
+      "BST keeps keys ordered: range queries, floor/ceiling, sorted iteration",
+      "Hash maps need a good hash function and have resize/memory overhead",
+      "Picks correctly for a concrete scenario"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Data Structures.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Hash map: average O(1) lookup/insert, O(n) worst case on collisions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-06",
+    "role": "sde",
+    "topic": "algorithms",
+    "question": "How do you analyse the time complexity of a recursive function? Use merge sort as an example.",
+    "idealPoints": [
+      "Writes the recurrence T(n) = 2T(n/2) + O(n)",
+      "Solves it with a recursion tree or the master theorem",
+      "Concludes O(n log n) time",
+      "Mentions O(n) auxiliary space for merging and O(log n) stack depth",
+      "Contrasts with quicksort's O(n²) worst case"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Algorithms.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Writes the recurrence T(n) = 2T(n/2) + O(n)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-07",
+    "role": "sde",
+    "topic": "dynamic-programming",
+    "question": "What makes a problem suitable for dynamic programming? Walk through one example.",
+    "idealPoints": [
+      "Optimal substructure",
+      "Overlapping subproblems",
+      "Clearly defines the state and the transition",
+      "Top-down memoisation vs bottom-up tabulation",
+      "States the time/space complexity of the example",
+      "Mentions space optimisation where possible"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Dynamic Programming.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Optimal substructure\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-08",
+    "role": "sde",
+    "topic": "graphs",
+    "question": "Explain BFS and DFS. When would you use each?",
+    "idealPoints": [
+      "BFS uses a queue and explores level by level",
+      "BFS gives shortest paths in unweighted graphs",
+      "DFS uses recursion/stack; suits cycle detection, topological sort, components",
+      "Both run in O(V + E)",
+      "Uses a visited set to avoid revisiting nodes",
+      "Notes recursion-depth limits for DFS"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Graphs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"BFS uses a queue and explores level by level\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-09",
+    "role": "sde",
+    "topic": "dbms",
+    "question": "What is normalization? Explain 1NF, 2NF and 3NF.",
+    "idealPoints": [
+      "Purpose: reduce redundancy and update anomalies",
+      "1NF: atomic values, no repeating groups",
+      "2NF: no partial dependency on part of a composite key",
+      "3NF: no transitive dependency on the key",
+      "Trade-off: denormalising for read performance"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to DBMS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Purpose: reduce redundancy and update anomalies\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-10",
+    "role": "sde",
+    "topic": "dbms",
+    "question": "What are the ACID properties? Give an example where each matters.",
+    "idealPoints": [
+      "Atomicity: all-or-nothing (e.g. bank transfer)",
+      "Consistency: constraints hold before and after",
+      "Isolation: concurrent transactions don't interfere; isolation levels",
+      "Durability: committed data survives crashes (write-ahead log)",
+      "Ties each property to a concrete example"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to DBMS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Atomicity: all-or-nothing (e.g. bank transfer)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-11",
+    "role": "sde",
+    "topic": "operating-systems",
+    "question": "What is the difference between a process and a thread?",
+    "idealPoints": [
+      "A process has its own address space",
+      "Threads share the memory of their process",
+      "Thread context switches are cheaper",
+      "Communication: IPC vs shared memory",
+      "Shared memory needs synchronisation (race conditions, locks)",
+      "Process failures are better isolated"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Operating Systems.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"A process has its own address space\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-12",
+    "role": "sde",
+    "topic": "operating-systems",
+    "question": "What is a deadlock and how can it be prevented?",
+    "idealPoints": [
+      "Defines deadlock as a cycle of processes waiting on each other",
+      "Lists the four Coffman conditions",
+      "Prevention by breaking a condition (e.g. global lock ordering)",
+      "Avoidance (e.g. Banker's algorithm)",
+      "Detection and recovery",
+      "Gives a concrete example"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Operating Systems.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Defines deadlock as a cycle of processes waiting on each other\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-13",
+    "role": "sde",
+    "topic": "computer-networks",
+    "question": "What happens when you type a URL into a browser and press Enter?",
+    "idealPoints": [
+      "DNS resolution of the domain",
+      "TCP handshake, plus TLS handshake for HTTPS",
+      "HTTP request and response",
+      "Server-side handling (load balancer, app, database)",
+      "Browser parses HTML, fetches CSS/JS and renders",
+      "Caching at browser, CDN or DNS level"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Computer Networks.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"DNS resolution of the domain\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-14",
+    "role": "sde",
+    "topic": "system-design",
+    "question": "How would you design a URL shortener?",
+    "idealPoints": [
+      "Clarifies requirements and estimates scale",
+      "ID generation (base62 counter or hash) and collision handling",
+      "Storage schema and database choice",
+      "Fast redirect path with caching",
+      "Analytics and link expiry",
+      "Scaling: replication, sharding, rate limiting"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to System Design.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Clarifies requirements and estimates scale\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-sde-15",
+    "role": "sde",
+    "topic": "git",
+    "question": "Explain git merge versus git rebase. When would you use each?",
+    "idealPoints": [
+      "Merge preserves history and adds a merge commit",
+      "Rebase replays commits onto a new base for linear history",
+      "Never rebase shared/public branches",
+      "Conflict resolution in both",
+      "Describes a sensible team workflow"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Git.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Merge preserves history and adds a merge commit\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-01",
+    "role": "backend",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-02",
+    "role": "backend",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-03",
+    "role": "backend",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-04",
+    "role": "backend",
+    "topic": "rest-apis",
+    "question": "What makes an API RESTful? Design the main endpoints for a library management system.",
+    "idealPoints": [
+      "Resources named as nouns (e.g. /books, /members)",
+      "Correct HTTP method semantics",
+      "Meaningful status codes",
+      "Stateless requests",
+      "Pagination and filtering",
+      "Versioning strategy"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to REST APIs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Resources named as nouns (e.g. /books, /members)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-05",
+    "role": "backend",
+    "topic": "rest-apis",
+    "question": "Explain idempotency. Which HTTP methods are idempotent and why does it matter?",
+    "idealPoints": [
+      "Defines idempotency: repeating a request has the same effect",
+      "GET, PUT and DELETE are idempotent",
+      "POST is not; use idempotency keys",
+      "Enables safe retries after timeouts",
+      "Gives an example such as payments"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to REST APIs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Defines idempotency: repeating a request has the same effect\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-06",
+    "role": "backend",
+    "topic": "sql",
+    "question": "Explain the different types of SQL joins with an example.",
+    "idealPoints": [
+      "INNER JOIN returns matching rows only",
+      "LEFT/RIGHT JOIN keep unmatched rows from one side",
+      "FULL OUTER JOIN keeps both sides",
+      "CROSS and self joins",
+      "NULLs appear for unmatched columns",
+      "Illustrates with example tables"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"INNER JOIN returns matching rows only\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-07",
+    "role": "backend",
+    "topic": "sql",
+    "question": "What is the difference between WHERE and HAVING? Write a query using both.",
+    "idealPoints": [
+      "WHERE filters rows before grouping",
+      "HAVING filters groups after aggregation",
+      "Aggregates cannot be used in WHERE",
+      "Writes a correct example query",
+      "Filter early with WHERE for performance"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"WHERE filters rows before grouping\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-08",
+    "role": "backend",
+    "topic": "dbms",
+    "question": "What is a database index? When can adding an index hurt?",
+    "idealPoints": [
+      "Index is a structure (usually a B-tree) for faster lookups",
+      "Speeds reads but slows inserts/updates",
+      "Costs extra storage",
+      "Composite index column order / leftmost prefix",
+      "Low-selectivity columns gain little",
+      "Verify with EXPLAIN"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to DBMS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Index is a structure (usually a B-tree) for faster lookups\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-09",
+    "role": "backend",
+    "topic": "dbms",
+    "question": "Explain transaction isolation levels and the anomalies they prevent.",
+    "idealPoints": [
+      "Read uncommitted allows dirty reads",
+      "Read committed prevents dirty reads but not non-repeatable reads",
+      "Repeatable read and phantom reads",
+      "Serializable prevents all anomalies",
+      "Trade-off with concurrency/throughput",
+      "Knows a real default (e.g. PostgreSQL: read committed)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to DBMS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Read uncommitted allows dirty reads\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-10",
+    "role": "backend",
+    "topic": "auth",
+    "question": "How does JWT-based authentication work, and what are its risks?",
+    "idealPoints": [
+      "Structure: header.payload.signature",
+      "Server signs; verification is stateless",
+      "Short expiry with refresh tokens",
+      "Storage trade-offs: httpOnly cookie vs localStorage (XSS)",
+      "Revocation is hard",
+      "Never put secrets in the payload"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Authentication & Authorization.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Structure: header.payload.signature\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-11",
+    "role": "backend",
+    "topic": "auth",
+    "question": "What is the difference between authentication and authorization? How would you implement role-based access control?",
+    "idealPoints": [
+      "Authentication verifies identity",
+      "Authorization decides what the identity may do",
+      "Roles mapped to permissions",
+      "Enforced server-side on every request (middleware)",
+      "Principle of least privilege",
+      "Defence in depth, e.g. database row-level security"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Authentication & Authorization.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Authentication verifies identity\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-12",
+    "role": "backend",
+    "topic": "redis",
+    "question": "Where would you use caching in a backend, and how do you handle invalidation?",
+    "idealPoints": [
+      "Cache read-heavy or expensive results",
+      "Cache-aside pattern",
+      "TTLs",
+      "Invalidate or update on writes",
+      "Cache stampede / thundering herd mitigation",
+      "Consistency trade-offs"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Redis.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Cache read-heavy or expensive results\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-13",
+    "role": "backend",
+    "topic": "microservices",
+    "question": "Monolith or microservices: how would you decide for a new product?",
+    "idealPoints": [
+      "Considers team size and domain boundaries",
+      "Monolith is simpler to start",
+      "Microservices allow independent deploy and scaling",
+      "Operational overhead: network calls, observability, distributed transactions",
+      "Each service owns its data",
+      "Incremental migration (strangler pattern)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Microservices.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Considers team size and domain boundaries\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-14",
+    "role": "backend",
+    "topic": "docker",
+    "question": "Why containerize a backend service? Walk through a Dockerfile you would write.",
+    "idealPoints": [
+      "Reproducible environments",
+      "Sensible base image choice",
+      "Layer caching: copy dependency manifests first",
+      "Run as non-root with a minimal image",
+      "Configuration and secrets via environment, not baked in",
+      "Multi-stage builds"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Docker.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Reproducible environments\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-backend-15",
+    "role": "backend",
+    "topic": "system-design",
+    "question": "How would you design a rate limiter for a public API?",
+    "idealPoints": [
+      "Algorithm choice: token bucket or sliding window",
+      "Limits keyed per user/API key",
+      "Shared store such as Redis with atomic operations",
+      "Consistency across multiple instances",
+      "Returns 429 with Retry-After",
+      "Configurable limits and monitoring"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to System Design.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Algorithm choice: token bucket or sliding window\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-01",
+    "role": "frontend",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-02",
+    "role": "frontend",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-03",
+    "role": "frontend",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-04",
+    "role": "frontend",
+    "topic": "javascript",
+    "question": "Explain closures in JavaScript with an example.",
+    "idealPoints": [
+      "A function keeps access to its outer scope after the outer function returns",
+      "Based on lexical scoping",
+      "Example: counter or private state",
+      "Pitfall: var in loops with async callbacks",
+      "Memory implications of retained references"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to JavaScript.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"A function keeps access to its outer scope after the outer function returns\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-05",
+    "role": "frontend",
+    "topic": "javascript",
+    "question": "Explain the event loop. What is the difference between microtasks and macrotasks?",
+    "idealPoints": [
+      "Single-threaded call stack",
+      "Async work handed to Web APIs",
+      "Task queue (setTimeout) vs microtask queue (promises)",
+      "All microtasks run before the next task",
+      "Correctly predicts the output order of an example"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to JavaScript.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Single-threaded call stack\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-06",
+    "role": "frontend",
+    "topic": "javascript",
+    "question": "What is the difference between == and ===, and between var, let and const?",
+    "idealPoints": [
+      "=== compares without type coercion",
+      "== coerces types and has pitfalls",
+      "var is function-scoped and hoisted",
+      "let/const are block-scoped with a temporal dead zone",
+      "const prevents reassignment, not mutation"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to JavaScript.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"=== compares without type coercion\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-07",
+    "role": "frontend",
+    "topic": "react",
+    "question": "How does React decide when to re-render a component?",
+    "idealPoints": [
+      "State change, new props, parent re-render or context change",
+      "Reconciliation and virtual DOM diffing",
+      "Stable keys in lists",
+      "memo, useMemo and useCallback",
+      "Profile before optimising"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to React.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"State change, new props, parent re-render or context change\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-08",
+    "role": "frontend",
+    "topic": "react",
+    "question": "Explain useEffect. What are common mistakes with it?",
+    "idealPoints": [
+      "Runs side effects after render",
+      "Dependency array semantics",
+      "Cleanup function",
+      "Stale closures from missing dependencies",
+      "Infinite loops from setting state",
+      "Not needed for derived state"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to React.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Runs side effects after render\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-09",
+    "role": "frontend",
+    "topic": "react",
+    "question": "How would you manage state in a large React application?",
+    "idealPoints": [
+      "Local state first; lift when shared",
+      "Context for low-frequency global values",
+      "Redux/Zustand for complex client state",
+      "Server-state libraries (e.g. React Query)",
+      "Avoid prop drilling",
+      "Keep state minimal and derive the rest"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to React.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Local state first; lift when shared\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-10",
+    "role": "frontend",
+    "topic": "css",
+    "question": "Explain the CSS box model and the difference between flexbox and grid.",
+    "idealPoints": [
+      "Content, padding, border, margin",
+      "box-sizing: border-box",
+      "Flexbox is one-dimensional",
+      "Grid is two-dimensional",
+      "Example use cases for each"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to CSS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Content, padding, border, margin\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-11",
+    "role": "frontend",
+    "topic": "css",
+    "question": "How does CSS specificity work?",
+    "idealPoints": [
+      "Inline > ID > class/attribute/pseudo-class > element",
+      "Specificity calculated as (a, b, c)",
+      "Later rules win ties",
+      "!important and why to avoid it",
+      "Inheritance and the cascade"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to CSS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Inline > ID > class/attribute/pseudo-class > element\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-12",
+    "role": "frontend",
+    "topic": "responsive-design",
+    "question": "How do you build a responsive layout?",
+    "idealPoints": [
+      "Mobile-first approach",
+      "Fluid units (%, rem, vw) and flexible images",
+      "Media queries and breakpoints",
+      "Flexbox/grid",
+      "Viewport meta tag",
+      "Testing on real devices/emulators"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Responsive Web Design.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Mobile-first approach\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-13",
+    "role": "frontend",
+    "topic": "web-accessibility",
+    "question": "How would you make a web form accessible?",
+    "idealPoints": [
+      "Labels associated with inputs",
+      "Semantic HTML elements",
+      "Keyboard navigation and visible focus",
+      "ARIA only when native HTML is insufficient",
+      "Error messages announced and linked to fields",
+      "Sufficient colour contrast"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Web Accessibility.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Labels associated with inputs\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-14",
+    "role": "frontend",
+    "topic": "rest-apis",
+    "question": "How do you handle API calls, loading and error states in a frontend?",
+    "idealPoints": [
+      "Async fetch with clear loading state",
+      "Error handling and user-facing messages",
+      "Retries where appropriate",
+      "Cancel on unmount (AbortController)",
+      "Caching/deduplication",
+      "Avoid race conditions between responses"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to REST APIs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Async fetch with clear loading state\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-frontend-15",
+    "role": "frontend",
+    "topic": "html",
+    "question": "Why does semantic HTML matter? Give examples.",
+    "idealPoints": [
+      "Conveys meaning to browsers and assistive technology",
+      "Helps SEO",
+      "Examples: header, nav, main, article, button",
+      "Avoid clickable divs",
+      "Improves maintainability"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to HTML.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Conveys meaning to browsers and assistive technology\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-01",
+    "role": "fullstack",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-02",
+    "role": "fullstack",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-03",
+    "role": "fullstack",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-04",
+    "role": "fullstack",
+    "topic": "nodejs",
+    "question": "How does Node.js handle concurrency if it is single-threaded?",
+    "idealPoints": [
+      "Event loop",
+      "Non-blocking I/O via libuv",
+      "Thread pool for some operations",
+      "CPU-bound work blocks the loop; use worker threads",
+      "Best suited to I/O-heavy workloads"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Node.js.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Event loop\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-05",
+    "role": "fullstack",
+    "topic": "express",
+    "question": "What is middleware in Express? Give examples.",
+    "idealPoints": [
+      "Function with (req, res, next)",
+      "Order of registration matters",
+      "Examples: logging, auth, body parsing",
+      "Error-handling middleware takes four arguments",
+      "Call next() or end the response"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Express.js.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Function with (req, res, next)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-06",
+    "role": "fullstack",
+    "topic": "rest-apis",
+    "question": "Walk me through building a feature end-to-end, such as adding comments to a post.",
+    "idealPoints": [
+      "Database schema and migration",
+      "API endpoint with input validation",
+      "Authentication and authorization checks",
+      "Frontend form with loading/optimistic update",
+      "Error handling",
+      "Tests"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to REST APIs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Database schema and migration\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-07",
+    "role": "fullstack",
+    "topic": "sql",
+    "question": "SQL or NoSQL: how do you choose for a new feature?",
+    "idealPoints": [
+      "Relational fits structured data with joins and transactions",
+      "Document stores fit flexible schemas",
+      "Scaling patterns",
+      "Consistency requirements",
+      "Team familiarity",
+      "Concrete example"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Relational fits structured data with joins and transactions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-08",
+    "role": "fullstack",
+    "topic": "mongodb",
+    "question": "How would you model a one-to-many relationship in MongoDB?",
+    "idealPoints": [
+      "Embedding vs referencing",
+      "Bounded vs unbounded growth",
+      "Driven by read patterns",
+      "16 MB document limit",
+      "Index the reference field",
+      "$lookup for joins"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to MongoDB.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Embedding vs referencing\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-09",
+    "role": "fullstack",
+    "topic": "auth",
+    "question": "How would you implement secure login for a web app?",
+    "idealPoints": [
+      "Hash passwords with bcrypt/argon2",
+      "HTTPS everywhere",
+      "Session or JWT in httpOnly, secure cookies",
+      "CSRF protection",
+      "Rate limiting / account lockout",
+      "MFA or OAuth options"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Authentication & Authorization.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Hash passwords with bcrypt/argon2\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-10",
+    "role": "fullstack",
+    "topic": "javascript",
+    "question": "Explain promises and async/await. How do you handle errors?",
+    "idealPoints": [
+      "Promise states: pending, fulfilled, rejected",
+      "Chaining",
+      "async/await is syntax over promises",
+      "try/catch around await",
+      "Promise.all vs Promise.allSettled",
+      "Unhandled rejections"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to JavaScript.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Promise states: pending, fulfilled, rejected\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-11",
+    "role": "fullstack",
+    "topic": "react",
+    "question": "How would you improve the performance of a slow React page?",
+    "idealPoints": [
+      "Measure first (Profiler, Lighthouse)",
+      "Code splitting and lazy loading",
+      "Memoisation",
+      "Virtualise long lists",
+      "Reduce bundle size",
+      "Optimise images and network requests"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to React.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Measure first (Profiler, Lighthouse)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-12",
+    "role": "fullstack",
+    "topic": "typescript",
+    "question": "What benefits does TypeScript bring to a full-stack codebase?",
+    "idealPoints": [
+      "Catches errors at compile time",
+      "Shared types between client and server",
+      "Better IDE support and refactoring",
+      "Generics and union types",
+      "Runtime validation still needed at boundaries (e.g. zod)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to TypeScript.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Catches errors at compile time\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-13",
+    "role": "fullstack",
+    "topic": "docker",
+    "question": "How would you deploy a full-stack application to production?",
+    "idealPoints": [
+      "Build artifacts or container images",
+      "Environment variables and secrets management",
+      "CI/CD pipeline",
+      "Database migrations",
+      "Reverse proxy and HTTPS",
+      "Monitoring, logging and rollback"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Docker.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Build artifacts or container images\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-14",
+    "role": "fullstack",
+    "topic": "cybersecurity",
+    "question": "What are XSS, CSRF and SQL injection, and how do you prevent them?",
+    "idealPoints": [
+      "XSS: escape output, Content-Security-Policy",
+      "CSRF: tokens and SameSite cookies",
+      "SQL injection: parameterised queries",
+      "Validate input at boundaries",
+      "Least privilege",
+      "References OWASP"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Cybersecurity Fundamentals.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"XSS: escape output, Content-Security-Policy\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-fullstack-15",
+    "role": "fullstack",
+    "topic": "git",
+    "question": "Describe your Git workflow on a team feature.",
+    "idealPoints": [
+      "Feature branches",
+      "Small commits with clear messages",
+      "Pull requests and code review",
+      "Resolving conflicts",
+      "CI checks before merge",
+      "Keep main deployable"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Git.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Feature branches\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-01",
+    "role": "data-analyst",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-02",
+    "role": "data-analyst",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-03",
+    "role": "data-analyst",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-04",
+    "role": "data-analyst",
+    "topic": "sql",
+    "question": "How would you find the second-highest salary in each department?",
+    "idealPoints": [
+      "Uses DENSE_RANK/ROW_NUMBER partitioned by department",
+      "Handles ties deliberately",
+      "Alternative with a correlated subquery",
+      "Considers departments with a single employee",
+      "Writes a correct query"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Uses DENSE_RANK/ROW_NUMBER partitioned by department\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-05",
+    "role": "data-analyst",
+    "topic": "sql",
+    "question": "Explain window functions and give a business example.",
+    "idealPoints": [
+      "Compute across rows without collapsing them",
+      "OVER, PARTITION BY, ORDER BY",
+      "ROW_NUMBER, RANK, LAG/LEAD, running totals",
+      "Example: month-over-month growth",
+      "Contrast with GROUP BY"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Compute across rows without collapsing them\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-06",
+    "role": "data-analyst",
+    "topic": "statistics",
+    "question": "Explain mean, median and mode. When is the median a better measure?",
+    "idealPoints": [
+      "Correct definitions",
+      "Median is robust to outliers and skew",
+      "Example such as salaries",
+      "Mode for categorical data",
+      "Report spread as well"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Statistics.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Correct definitions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-07",
+    "role": "data-analyst",
+    "topic": "statistics",
+    "question": "What is a p-value? How would you explain it to a business stakeholder?",
+    "idealPoints": [
+      "Probability of results at least as extreme if the null hypothesis is true",
+      "Not the probability the null is true",
+      "Significance threshold",
+      "Practical vs statistical significance",
+      "Plain-language explanation"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Statistics.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Probability of results at least as extreme if the null hypothesis is true\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-08",
+    "role": "data-analyst",
+    "topic": "statistics",
+    "question": "What is the difference between correlation and causation?",
+    "idealPoints": [
+      "Correlation measures association",
+      "Causation needs a mechanism or experiment",
+      "Confounding variables",
+      "Concrete example",
+      "How to test it (e.g. A/B test)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Statistics.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Correlation measures association\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-09",
+    "role": "data-analyst",
+    "topic": "data-cleaning",
+    "question": "How do you handle missing values in a dataset?",
+    "idealPoints": [
+      "Understand why data is missing",
+      "Drop rows/columns when justified",
+      "Impute (mean/median/mode or model-based)",
+      "Flag missingness as a feature",
+      "Document the impact on the analysis"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Data Cleaning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Understand why data is missing\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-10",
+    "role": "data-analyst",
+    "topic": "data-visualization",
+    "question": "How do you choose the right chart for your data?",
+    "idealPoints": [
+      "Bar charts for comparison",
+      "Line charts for trends",
+      "Histogram/box plot for distributions",
+      "Composition: stacked bars; avoid many-slice pies",
+      "Scatter for relationships",
+      "Labelled axes, no misleading scales"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Data Visualization.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Bar charts for comparison\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-11",
+    "role": "data-analyst",
+    "topic": "excel",
+    "question": "Which Excel functions and features do you use most for analysis?",
+    "idealPoints": [
+      "XLOOKUP/VLOOKUP/INDEX-MATCH",
+      "Pivot tables",
+      "SUMIFS/COUNTIFS",
+      "IF/IFERROR",
+      "Conditional formatting",
+      "Charts and data validation"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Microsoft Excel.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"XLOOKUP/VLOOKUP/INDEX-MATCH\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-12",
+    "role": "data-analyst",
+    "topic": "data-analysis",
+    "question": "Sales dropped 15% last month. How would you investigate?",
+    "idealPoints": [
+      "Verify data quality first",
+      "Segment by region, product and channel",
+      "Compare against seasonality / last year",
+      "Check funnel and external factors",
+      "Form and test hypotheses",
+      "Communicate findings with recommendations"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Data Analysis.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Verify data quality first\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-13",
+    "role": "data-analyst",
+    "topic": "power-bi",
+    "question": "How would you design a KPI dashboard for management?",
+    "idealPoints": [
+      "Identify the audience and decisions",
+      "A few key KPIs with targets",
+      "Filters and drill-down",
+      "Clean data model",
+      "Refresh schedule",
+      "Clarity over decoration"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Power BI.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Identify the audience and decisions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-14",
+    "role": "data-analyst",
+    "topic": "ab-testing",
+    "question": "How would you design an A/B test for a new checkout button?",
+    "idealPoints": [
+      "Clear hypothesis and primary metric",
+      "Random assignment",
+      "Sample size and power",
+      "Fixed duration; no peeking",
+      "Significance test",
+      "Guardrail metrics"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to A/B Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Clear hypothesis and primary metric\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-analyst-15",
+    "role": "data-analyst",
+    "topic": "python",
+    "question": "How would you use Python (pandas) to clean and summarise a CSV of transactions?",
+    "idealPoints": [
+      "read_csv with dtypes and date parsing",
+      "Handle nulls and duplicates",
+      "groupby/agg summaries",
+      "Merge with other tables",
+      "pivot_table",
+      "Export or visualise results"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Python.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"read_csv with dtypes and date parsing\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-01",
+    "role": "data-scientist-ml",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-02",
+    "role": "data-scientist-ml",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-03",
+    "role": "data-scientist-ml",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-04",
+    "role": "data-scientist-ml",
+    "topic": "machine-learning",
+    "question": "Explain the bias–variance trade-off.",
+    "idealPoints": [
+      "Bias: error from wrong assumptions (underfitting)",
+      "Variance: sensitivity to training data (overfitting)",
+      "Error decomposition",
+      "Relationship with model complexity",
+      "Remedies: regularisation, more data, ensembles"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Machine Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Bias: error from wrong assumptions (underfitting)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-05",
+    "role": "data-scientist-ml",
+    "topic": "machine-learning",
+    "question": "How do you detect and prevent overfitting?",
+    "idealPoints": [
+      "Gap between training and validation performance",
+      "Cross-validation",
+      "Regularisation (L1/L2, dropout)",
+      "Simpler models / feature selection",
+      "More data or augmentation",
+      "Early stopping"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Machine Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Gap between training and validation performance\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-06",
+    "role": "data-scientist-ml",
+    "topic": "machine-learning",
+    "question": "Which metric would you use for a fraud-detection model, and why?",
+    "idealPoints": [
+      "Class imbalance makes accuracy misleading",
+      "Precision vs recall trade-off",
+      "F1 or PR-AUC",
+      "Cost of false negatives vs false positives",
+      "Threshold tuning",
+      "Confusion matrix"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Machine Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Class imbalance makes accuracy misleading\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-07",
+    "role": "data-scientist-ml",
+    "topic": "machine-learning",
+    "question": "How does a decision tree work, and how does a random forest improve on it?",
+    "idealPoints": [
+      "Splits by impurity (Gini/entropy)",
+      "Greedy recursive partitioning",
+      "Deep trees overfit",
+      "Random forest: bagging plus feature randomness",
+      "Reduces variance",
+      "Feature importance"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Machine Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Splits by impurity (Gini/entropy)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-08",
+    "role": "data-scientist-ml",
+    "topic": "statistics",
+    "question": "Explain logistic regression. Why not use linear regression for classification?",
+    "idealPoints": [
+      "Sigmoid outputs a probability",
+      "Log-odds are linear in the features",
+      "Trained with log loss / maximum likelihood",
+      "Linear regression is unbounded and poorly suited to probabilities",
+      "Interpreting coefficients",
+      "Decision threshold"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Statistics.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Sigmoid outputs a probability\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-09",
+    "role": "data-scientist-ml",
+    "topic": "feature-engineering",
+    "question": "What feature engineering steps would you take on tabular data?",
+    "idealPoints": [
+      "Handle missing values",
+      "Encode categoricals (one-hot/target encoding)",
+      "Scaling",
+      "Domain, interaction and date features",
+      "Avoid target leakage",
+      "Feature selection"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Feature Engineering.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Handle missing values\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-10",
+    "role": "data-scientist-ml",
+    "topic": "deep-learning",
+    "question": "Explain how backpropagation and gradient descent train a neural network.",
+    "idealPoints": [
+      "Forward pass computes the loss",
+      "Chain rule computes gradients",
+      "Weights updated against the gradient with a learning rate",
+      "Batch / mini-batch / stochastic variants",
+      "Vanishing/exploding gradients",
+      "Optimisers such as Adam"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Deep Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Forward pass computes the loss\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-11",
+    "role": "data-scientist-ml",
+    "topic": "deep-learning",
+    "question": "What is a CNN and why does it work well for images?",
+    "idealPoints": [
+      "Convolutional filters detect local patterns",
+      "Weight sharing reduces parameters",
+      "Pooling gives translation invariance",
+      "Hierarchy of features",
+      "Transfer learning from pretrained models"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Deep Learning.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Convolutional filters detect local patterns\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-12",
+    "role": "data-scientist-ml",
+    "topic": "nlp",
+    "question": "How would you build a sentiment classifier for product reviews?",
+    "idealPoints": [
+      "Data collection and labelling",
+      "Preprocessing and tokenisation",
+      "Baseline: TF-IDF + logistic regression",
+      "Fine-tune a transformer (e.g. BERT)",
+      "Appropriate evaluation metrics",
+      "Handles imbalance/sarcasm and deployment"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Natural Language Processing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Data collection and labelling\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-13",
+    "role": "data-scientist-ml",
+    "topic": "python",
+    "question": "Why are NumPy and pandas faster than plain Python loops?",
+    "idealPoints": [
+      "Vectorised operations implemented in C",
+      "Contiguous typed arrays",
+      "Broadcasting",
+      "Avoid row-wise apply loops",
+      "Memory considerations"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Python.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Vectorised operations implemented in C\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-14",
+    "role": "data-scientist-ml",
+    "topic": "generative-ai",
+    "question": "What is retrieval-augmented generation (RAG) and when would you use it?",
+    "idealPoints": [
+      "Retrieve relevant documents via embeddings/vector search",
+      "Inject retrieved context into the prompt",
+      "Grounds answers in private or fresh data, reducing hallucination",
+      "Chunking and indexing choices",
+      "Evaluate retrieval and answer quality",
+      "Compare with fine-tuning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Generative AI & LLMs.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Retrieve relevant documents via embeddings/vector search\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-data-scientist-ml-15",
+    "role": "data-scientist-ml",
+    "topic": "mlops",
+    "question": "How would you deploy and monitor an ML model in production?",
+    "idealPoints": [
+      "Package as an API or batch job",
+      "Version models and data",
+      "CI/CD for models",
+      "Monitor latency and errors",
+      "Detect data drift and performance decay",
+      "Retraining loop"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to MLOps.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Package as an API or batch job\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-01",
+    "role": "devops-cloud",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-02",
+    "role": "devops-cloud",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-03",
+    "role": "devops-cloud",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-04",
+    "role": "devops-cloud",
+    "topic": "linux",
+    "question": "How would you troubleshoot a Linux server with high CPU usage?",
+    "idealPoints": [
+      "Identify the process with top/htop",
+      "Check load average",
+      "Inspect with ps, strace and logs",
+      "Check recent deploys or cron jobs",
+      "Mitigate (restart, scale, limit)",
+      "Find the root cause and prevent recurrence"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Linux.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Identify the process with top/htop\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-05",
+    "role": "devops-cloud",
+    "topic": "linux",
+    "question": "Explain Linux file permissions and what chmod 755 does.",
+    "idealPoints": [
+      "Owner, group and others",
+      "Read, write and execute bits",
+      "755 = rwxr-xr-x",
+      "chown for ownership",
+      "Execute on directories means traverse",
+      "Least privilege and sudo"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Linux.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Owner, group and others\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-06",
+    "role": "devops-cloud",
+    "topic": "shell-scripting",
+    "question": "Describe a shell script to find the 5 largest files in a directory tree.",
+    "idealPoints": [
+      "find with -type f",
+      "Gets sizes via du or -printf",
+      "sort -nr",
+      "head -n 5",
+      "Handles spaces in filenames",
+      "set -euo pipefail / error handling"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Shell Scripting.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"find with -type f\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-07",
+    "role": "devops-cloud",
+    "topic": "docker",
+    "question": "What is the difference between a container and a virtual machine?",
+    "idealPoints": [
+      "A VM runs a full guest OS on a hypervisor",
+      "Containers share the host kernel",
+      "Isolation via namespaces and cgroups",
+      "Containers are lighter and start faster",
+      "Isolation trade-off",
+      "Appropriate use cases"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Docker.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"A VM runs a full guest OS on a hypervisor\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-08",
+    "role": "devops-cloud",
+    "topic": "docker",
+    "question": "How do you reduce Docker image size and build time?",
+    "idealPoints": [
+      "Slim/alpine/distroless base images",
+      "Multi-stage builds",
+      "Order layers for caching",
+      ".dockerignore",
+      "Combine RUN steps and clean caches",
+      "Pin versions"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Docker.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Slim/alpine/distroless base images\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-09",
+    "role": "devops-cloud",
+    "topic": "kubernetes",
+    "question": "Explain Pods, Deployments and Services in Kubernetes.",
+    "idealPoints": [
+      "Pod: smallest unit, one or more containers",
+      "Deployment manages ReplicaSets and rolling updates",
+      "Service gives stable networking and load balancing",
+      "Labels and selectors",
+      "ConfigMaps and Secrets",
+      "Scaling"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Kubernetes.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Pod: smallest unit, one or more containers\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-10",
+    "role": "devops-cloud",
+    "topic": "kubernetes",
+    "question": "A pod is in CrashLoopBackOff. How do you debug it?",
+    "idealPoints": [
+      "kubectl describe pod to read events",
+      "kubectl logs --previous",
+      "Check image, command, env and config",
+      "Resource limits / OOMKilled",
+      "Misconfigured liveness probes",
+      "Fix and redeploy"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Kubernetes.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"kubectl describe pod to read events\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-11",
+    "role": "devops-cloud",
+    "topic": "ci-cd",
+    "question": "Design a CI/CD pipeline for a web application.",
+    "idealPoints": [
+      "Triggers on pull request and push",
+      "Build and unit tests",
+      "Lint and security scanning",
+      "Build an artifact or image",
+      "Deploy to staging and run integration tests",
+      "Production deploy with approval and rollback (blue-green/canary)"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to CI/CD.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Triggers on pull request and push\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-12",
+    "role": "devops-cloud",
+    "topic": "aws",
+    "question": "Which core AWS services would you use to host a web application?",
+    "idealPoints": [
+      "Compute: EC2, ECS or Lambda",
+      "S3 for storage",
+      "RDS for the database",
+      "VPC and security groups",
+      "Load balancer and auto scaling",
+      "IAM least privilege and CloudWatch"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to AWS.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Compute: EC2, ECS or Lambda\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-13",
+    "role": "devops-cloud",
+    "topic": "terraform",
+    "question": "What is Infrastructure as Code, and how does Terraform manage state?",
+    "idealPoints": [
+      "Declarative config versioned in Git",
+      "plan and apply workflow",
+      "State file maps config to real resources",
+      "Remote state with locking",
+      "Modules for reuse",
+      "Drift detection"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Terraform.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Declarative config versioned in Git\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-14",
+    "role": "devops-cloud",
+    "topic": "computer-networks",
+    "question": "Explain DNS, load balancers and how HTTPS works.",
+    "idealPoints": [
+      "DNS resolves names to addresses",
+      "Record types such as A and CNAME",
+      "L4 vs L7 load balancing",
+      "Health checks",
+      "TLS handshake and certificates",
+      "TLS termination at the load balancer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Computer Networks.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"DNS resolves names to addresses\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-devops-cloud-15",
+    "role": "devops-cloud",
+    "topic": "monitoring",
+    "question": "What would you monitor for a production service, and how would you set up alerts?",
+    "idealPoints": [
+      "Golden signals: latency, traffic, errors, saturation",
+      "Logs, metrics and traces",
+      "Dashboards",
+      "Actionable alerts tied to SLOs",
+      "Avoid alert fatigue",
+      "Runbooks for on-call"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Monitoring & Observability.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Golden signals: latency, traffic, errors, saturation\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-01",
+    "role": "qa-automation",
+    "topic": "communication",
+    "question": "Explain a technical project you built to a non-technical interviewer in under two minutes.",
+    "idealPoints": [
+      "States the problem and who it helps",
+      "Describes the solution at a high level without jargon",
+      "Makes their own specific contribution clear",
+      "Mentions a measurable outcome or result",
+      "Delivers a structured, concise answer"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Communication.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States the problem and who it helps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-02",
+    "role": "qa-automation",
+    "topic": "problem-solving",
+    "question": "Tell me about a bug or problem that took you a long time to solve. How did you approach it?",
+    "idealPoints": [
+      "Describes the problem and its impact clearly",
+      "Follows a systematic approach: reproduce, isolate, form hypotheses",
+      "Mentions concrete tools (logs, debugger, tests)",
+      "Explains the root cause and the fix",
+      "Reflects on prevention or what they would do differently"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Problem Solving.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the problem and its impact clearly\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-03",
+    "role": "qa-automation",
+    "topic": "teamwork",
+    "question": "Describe a time you disagreed with a teammate on a technical decision. What happened?",
+    "idealPoints": [
+      "Describes the situation objectively",
+      "Listened to and acknowledged the other point of view",
+      "Used data, a prototype or agreed criteria to decide",
+      "Reached a resolution or escalated appropriately",
+      "Kept the working relationship healthy and shares the learning"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Teamwork & Collaboration.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Describes the situation objectively\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-04",
+    "role": "qa-automation",
+    "topic": "software-testing",
+    "question": "Explain verification vs validation, and functional vs non-functional testing.",
+    "idealPoints": [
+      "Verification: are we building it right (reviews)",
+      "Validation: are we building the right thing",
+      "Functional testing checks features",
+      "Non-functional: performance, security, usability",
+      "Concrete examples"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Software Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Verification: are we building it right (reviews)\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-05",
+    "role": "qa-automation",
+    "topic": "software-testing",
+    "question": "What are the levels of testing? Explain the test pyramid.",
+    "idealPoints": [
+      "Unit, integration, system, acceptance",
+      "Many unit tests, fewer integration, few E2E",
+      "Cost, speed and flakiness trade-off",
+      "Which bugs each level catches"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Software Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Unit, integration, system, acceptance\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-06",
+    "role": "qa-automation",
+    "topic": "software-testing",
+    "question": "How would you write test cases for a login page?",
+    "idealPoints": [
+      "Positive: valid credentials",
+      "Negative: invalid or empty fields",
+      "Boundary lengths",
+      "Security: SQL injection, XSS, lockout",
+      "Usability and accessibility",
+      "Cross-browser and session/remember-me"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Software Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Positive: valid credentials\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-07",
+    "role": "qa-automation",
+    "topic": "software-testing",
+    "question": "Explain boundary value analysis and equivalence partitioning with an example.",
+    "idealPoints": [
+      "Partition inputs into valid and invalid classes",
+      "One test per partition",
+      "Test at edges: min−1, min, max, max+1",
+      "Concrete example (e.g. age 18–60)",
+      "Reduces the number of tests"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Software Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Partition inputs into valid and invalid classes\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-08",
+    "role": "qa-automation",
+    "topic": "software-testing",
+    "question": "Describe the bug life cycle and what makes a good bug report.",
+    "idealPoints": [
+      "States: new, assigned, fixed, retest, closed, reopened",
+      "Severity vs priority",
+      "Clear steps to reproduce",
+      "Expected vs actual result",
+      "Environment, logs and screenshots"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Software Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"States: new, assigned, fixed, retest, closed, reopened\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-09",
+    "role": "qa-automation",
+    "topic": "test-automation",
+    "question": "How do you decide which test cases to automate?",
+    "idealPoints": [
+      "Repetitive regression tests",
+      "Stable features",
+      "High-risk or business-critical flows",
+      "Data-driven scenarios",
+      "Not one-off, exploratory or rapidly changing UI",
+      "Return on investment"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Test Automation (Selenium).",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Repetitive regression tests\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-10",
+    "role": "qa-automation",
+    "topic": "test-automation",
+    "question": "How do you handle synchronisation and flaky tests in Selenium?",
+    "idealPoints": [
+      "Explicit waits instead of sleeps",
+      "Stable locators",
+      "Isolated test data",
+      "Retries only with care",
+      "Investigate the root cause",
+      "Track flakiness in CI"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Test Automation (Selenium).",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Explicit waits instead of sleeps\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-11",
+    "role": "qa-automation",
+    "topic": "test-automation",
+    "question": "Explain the Page Object Model and why it is useful.",
+    "idealPoints": [
+      "A class per page encapsulating locators and actions",
+      "Tests call page methods",
+      "Reduces duplication",
+      "Easier maintenance when UI changes",
+      "More readable tests",
+      "Page Factory"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Test Automation (Selenium).",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"A class per page encapsulating locators and actions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-12",
+    "role": "qa-automation",
+    "topic": "api-testing",
+    "question": "How would you test a REST API?",
+    "idealPoints": [
+      "Status codes",
+      "Response body and schema",
+      "Headers and authentication",
+      "Negative cases with invalid input",
+      "Performance and rate limits",
+      "Tools (Postman, RestAssured) and request chaining"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to API Testing.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Status codes\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-13",
+    "role": "qa-automation",
+    "topic": "sql",
+    "question": "How do you use SQL in testing?",
+    "idealPoints": [
+      "Verify data persisted correctly after UI/API actions",
+      "Set up and clean test data",
+      "Joins to validate relationships",
+      "Check constraints and duplicates",
+      "Concrete example query"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to SQL.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Verify data persisted correctly after UI/API actions\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-14",
+    "role": "qa-automation",
+    "topic": "agile",
+    "question": "What is the role of QA in an Agile/Scrum team?",
+    "idealPoints": [
+      "Involved in refinement and acceptance criteria",
+      "Testing within the sprint",
+      "Shift-left testing",
+      "Automation in CI",
+      "Definition of done",
+      "Collaboration with developers and the product owner"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to Agile & Scrum.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Involved in refinement and acceptance criteria\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  },
+  {
+    "id": "int-qa-automation-15",
+    "role": "qa-automation",
+    "topic": "ci-cd",
+    "question": "How would you integrate automated tests into a CI/CD pipeline?",
+    "idealPoints": [
+      "Unit/API tests on every commit or PR",
+      "Smoke tests after deployment",
+      "Parallel execution",
+      "Reports and artifacts",
+      "Fail-fast quality gates",
+      "Quarantine and fix flaky tests"
+    ],
+    "rubric": {
+      "0": "No answer, or the answer is incorrect or irrelevant to CI/CD.",
+      "1": "Partial: mentions one or two relevant ideas but misses key points such as \"Unit/API tests on every commit or PR\", or contains errors.",
+      "2": "Good: covers most key points correctly but lacks depth, a concrete example, or discussion of trade-offs.",
+      "3": "Excellent: covers all key points accurately, with a concrete example and clear reasoning about trade-offs."
+    }
+  }
+]

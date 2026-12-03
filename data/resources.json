@@ -1,0 +1,2011 @@
+[
+  {
+    "skillSlug": "html",
+    "title": "MDN: HTML",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "html",
+    "title": "HTML Roadmap",
+    "url": "https://roadmap.sh/html",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "html",
+    "title": "freeCodeCamp Curriculum",
+    "url": "https://www.freecodecamp.org/learn",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "css",
+    "title": "MDN: CSS",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "css",
+    "title": "CSS Roadmap",
+    "url": "https://roadmap.sh/css",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "css",
+    "title": "freeCodeCamp Curriculum",
+    "url": "https://www.freecodecamp.org/learn",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "javascript",
+    "title": "MDN: JavaScript",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "javascript",
+    "title": "JavaScript Roadmap",
+    "url": "https://roadmap.sh/javascript",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "javascript",
+    "title": "freeCodeCamp Curriculum",
+    "url": "https://www.freecodecamp.org/learn",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "typescript",
+    "title": "TypeScript Roadmap",
+    "url": "https://roadmap.sh/typescript",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "react",
+    "title": "React: Learn",
+    "url": "https://react.dev/learn",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "react",
+    "title": "React Roadmap",
+    "url": "https://roadmap.sh/react",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nextjs",
+    "title": "Next.js Docs",
+    "url": "https://nextjs.org/docs",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "nextjs",
+    "title": "Next.js Roadmap",
+    "url": "https://roadmap.sh/nextjs",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "vue",
+    "title": "Vue Roadmap",
+    "url": "https://roadmap.sh/vue",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "angular",
+    "title": "Angular Roadmap",
+    "url": "https://roadmap.sh/angular",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "tailwind",
+    "title": "CSS Roadmap",
+    "url": "https://roadmap.sh/css",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "tailwind",
+    "title": "MDN: CSS",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "bootstrap",
+    "title": "Frontend Roadmap",
+    "url": "https://roadmap.sh/frontend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "bootstrap",
+    "title": "MDN: CSS",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "sass",
+    "title": "CSS Roadmap",
+    "url": "https://roadmap.sh/css",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "redux",
+    "title": "React Roadmap",
+    "url": "https://roadmap.sh/react",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "jquery",
+    "title": "MDN: JavaScript",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "svelte",
+    "title": "Frontend Roadmap",
+    "url": "https://roadmap.sh/frontend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "build-tools",
+    "title": "Frontend Roadmap",
+    "url": "https://roadmap.sh/frontend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "responsive-design",
+    "title": "MDN: CSS",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "responsive-design",
+    "title": "freeCodeCamp Curriculum",
+    "url": "https://www.freecodecamp.org/learn",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "responsive-design",
+    "title": "CSS Roadmap",
+    "url": "https://roadmap.sh/css",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "web-accessibility",
+    "title": "MDN: Accessibility",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "web-accessibility",
+    "title": "Frontend Roadmap",
+    "url": "https://roadmap.sh/frontend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "react-native",
+    "title": "React Native Roadmap",
+    "url": "https://roadmap.sh/react-native",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "flutter",
+    "title": "Flutter Roadmap",
+    "url": "https://roadmap.sh/flutter",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "android",
+    "title": "Android Roadmap",
+    "url": "https://roadmap.sh/android",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "ios",
+    "title": "iOS Roadmap",
+    "url": "https://roadmap.sh/ios",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "figma",
+    "title": "UX Design Roadmap",
+    "url": "https://roadmap.sh/ux-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "jest",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "jest",
+    "title": "JavaScript Roadmap",
+    "url": "https://roadmap.sh/javascript",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nodejs",
+    "title": "Node.js: Learn",
+    "url": "https://nodejs.org/en/learn",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "nodejs",
+    "title": "Node.js Roadmap",
+    "url": "https://roadmap.sh/nodejs",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "express",
+    "title": "Express.js Guide",
+    "url": "https://expressjs.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "express",
+    "title": "Node.js Roadmap",
+    "url": "https://roadmap.sh/nodejs",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nestjs",
+    "title": "Node.js Roadmap",
+    "url": "https://roadmap.sh/nodejs",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nestjs",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "django",
+    "title": "Django Documentation",
+    "url": "https://docs.djangoproject.com/en/stable/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "django",
+    "title": "Django Tutorial: Writing your first app",
+    "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "django",
+    "title": "Django Roadmap",
+    "url": "https://roadmap.sh/django",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "flask",
+    "title": "Python Roadmap",
+    "url": "https://roadmap.sh/python",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "flask",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "fastapi",
+    "title": "FastAPI Tutorial",
+    "url": "https://fastapi.tiangolo.com/tutorial/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "fastapi",
+    "title": "Python Roadmap",
+    "url": "https://roadmap.sh/python",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "spring-boot",
+    "title": "Spring Guides",
+    "url": "https://spring.io/guides",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "spring-boot",
+    "title": "Spring Boot Roadmap",
+    "url": "https://roadmap.sh/spring-boot",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "hibernate",
+    "title": "Spring Guides",
+    "url": "https://spring.io/guides",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "hibernate",
+    "title": "Spring Boot Roadmap",
+    "url": "https://roadmap.sh/spring-boot",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "dotnet",
+    "title": "ASP.NET Core Docs",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "dotnet",
+    "title": "ASP.NET Core Roadmap",
+    "url": "https://roadmap.sh/aspnet-core",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "laravel",
+    "title": "Laravel Roadmap",
+    "url": "https://roadmap.sh/laravel",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "java",
+    "title": "Java Roadmap",
+    "url": "https://roadmap.sh/java",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "java",
+    "title": "HackerRank: Java",
+    "url": "https://www.hackerrank.com/domains/java",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "python",
+    "title": "The Python Tutorial",
+    "url": "https://docs.python.org/3/tutorial/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "python",
+    "title": "Python Roadmap",
+    "url": "https://roadmap.sh/python",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "python",
+    "title": "Kaggle Learn: Python",
+    "url": "https://www.kaggle.com/learn/python",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "go",
+    "title": "Go Roadmap",
+    "url": "https://roadmap.sh/golang",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "rust",
+    "title": "Rust Roadmap",
+    "url": "https://roadmap.sh/rust",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "kotlin",
+    "title": "Kotlin Roadmap",
+    "url": "https://roadmap.sh/kotlin",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "kotlin",
+    "title": "Android Roadmap",
+    "url": "https://roadmap.sh/android",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "csharp",
+    "title": "C# Documentation",
+    "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "php",
+    "title": "PHP Roadmap",
+    "url": "https://roadmap.sh/php",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "ruby",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "rest-apis",
+    "title": "API Design Roadmap",
+    "url": "https://roadmap.sh/api-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "rest-apis",
+    "title": "MDN: HTTP",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "rest-apis",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "graphql",
+    "title": "GraphQL Roadmap",
+    "url": "https://roadmap.sh/graphql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "grpc",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "microservices",
+    "title": "Software Design & Architecture Roadmap",
+    "url": "https://roadmap.sh/software-design-architecture",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "microservices",
+    "title": "System Design Roadmap",
+    "url": "https://roadmap.sh/system-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "websockets",
+    "title": "MDN: WebSockets API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "auth",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "auth",
+    "title": "API Design Roadmap",
+    "url": "https://roadmap.sh/api-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "kafka",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "kafka",
+    "title": "System Design Roadmap",
+    "url": "https://roadmap.sh/system-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "rabbitmq",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "redis",
+    "title": "Redis Roadmap",
+    "url": "https://roadmap.sh/redis",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "sql",
+    "title": "SQLBolt: Interactive SQL Lessons",
+    "url": "https://sqlbolt.com/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "sql",
+    "title": "SQL Roadmap",
+    "url": "https://roadmap.sh/sql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "sql",
+    "title": "Kaggle Learn: Intro to SQL",
+    "url": "https://www.kaggle.com/learn/intro-to-sql",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "postgresql",
+    "title": "PostgreSQL Documentation",
+    "url": "https://www.postgresql.org/docs/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "postgresql",
+    "title": "PostgreSQL Tutorial",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "postgresql",
+    "title": "PostgreSQL Roadmap",
+    "url": "https://roadmap.sh/postgresql-dba",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "mysql",
+    "title": "MySQL Documentation",
+    "url": "https://dev.mysql.com/doc/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "mysql",
+    "title": "SQLBolt: Interactive SQL Lessons",
+    "url": "https://sqlbolt.com/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "mongodb",
+    "title": "MongoDB Documentation",
+    "url": "https://www.mongodb.com/docs/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "mongodb",
+    "title": "MongoDB Roadmap",
+    "url": "https://roadmap.sh/mongodb",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "sqlite",
+    "title": "SQLBolt: Interactive SQL Lessons",
+    "url": "https://sqlbolt.com/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "sqlite",
+    "title": "SQL Roadmap",
+    "url": "https://roadmap.sh/sql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "oracle-db",
+    "title": "SQL Roadmap",
+    "url": "https://roadmap.sh/sql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "oracle-db",
+    "title": "HackerRank: SQL",
+    "url": "https://www.hackerrank.com/domains/sql",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "firebase",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "elasticsearch",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "orm",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "orm",
+    "title": "SQL Roadmap",
+    "url": "https://roadmap.sh/sql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "junit",
+    "title": "Java Roadmap",
+    "url": "https://roadmap.sh/java",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "junit",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "pytest",
+    "title": "Python unittest docs",
+    "url": "https://docs.python.org/3/library/unittest.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "pytest",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "api-testing",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "api-testing",
+    "title": "API Design Roadmap",
+    "url": "https://roadmap.sh/api-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "git",
+    "title": "Pro Git Book",
+    "url": "https://git-scm.com/book/en/v2",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "git",
+    "title": "Git Documentation",
+    "url": "https://git-scm.com/doc",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "git",
+    "title": "Git & GitHub Roadmap",
+    "url": "https://roadmap.sh/git-github",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "github",
+    "title": "Git & GitHub Roadmap",
+    "url": "https://roadmap.sh/git-github",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "github",
+    "title": "Pro Git Book",
+    "url": "https://git-scm.com/book/en/v2",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "linux",
+    "title": "Linux Roadmap",
+    "url": "https://roadmap.sh/linux",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "linux",
+    "title": "HackerRank: Linux Shell",
+    "url": "https://www.hackerrank.com/domains/shell",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "shell-scripting",
+    "title": "Shell / Bash Roadmap",
+    "url": "https://roadmap.sh/shell-bash",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "shell-scripting",
+    "title": "HackerRank: Linux Shell",
+    "url": "https://www.hackerrank.com/domains/shell",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "docker",
+    "title": "Docker: Get Started",
+    "url": "https://docs.docker.com/get-started/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "docker",
+    "title": "Docker Roadmap",
+    "url": "https://roadmap.sh/docker",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "kubernetes",
+    "title": "Kubernetes Basics",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "kubernetes",
+    "title": "Kubernetes Roadmap",
+    "url": "https://roadmap.sh/kubernetes",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "helm",
+    "title": "Kubernetes Documentation",
+    "url": "https://kubernetes.io/docs/home/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "helm",
+    "title": "Kubernetes Roadmap",
+    "url": "https://roadmap.sh/kubernetes",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "aws",
+    "title": "AWS Getting Started",
+    "url": "https://aws.amazon.com/getting-started/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "aws",
+    "title": "AWS Roadmap",
+    "url": "https://roadmap.sh/aws",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "azure",
+    "title": "Azure Documentation",
+    "url": "https://learn.microsoft.com/en-us/azure/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "azure",
+    "title": "Microsoft Learn Training",
+    "url": "https://learn.microsoft.com/en-us/training/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "gcp",
+    "title": "Google Cloud Documentation",
+    "url": "https://cloud.google.com/docs",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "ci-cd",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "github-actions",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "github-actions",
+    "title": "Git & GitHub Roadmap",
+    "url": "https://roadmap.sh/git-github",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "jenkins",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "terraform",
+    "title": "Terraform Roadmap",
+    "url": "https://roadmap.sh/terraform",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "ansible",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nginx",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nginx",
+    "title": "Backend Roadmap",
+    "url": "https://roadmap.sh/backend",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "monitoring",
+    "title": "DevOps Roadmap",
+    "url": "https://roadmap.sh/devops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "serverless",
+    "title": "AWS Getting Started",
+    "url": "https://aws.amazon.com/getting-started/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "serverless",
+    "title": "AWS Roadmap",
+    "url": "https://roadmap.sh/aws",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "cloud-computing",
+    "title": "AWS Getting Started",
+    "url": "https://aws.amazon.com/getting-started/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "cloud-computing",
+    "title": "Microsoft Learn Training",
+    "url": "https://learn.microsoft.com/en-us/training/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "cloud-computing",
+    "title": "Google Cloud Documentation",
+    "url": "https://cloud.google.com/docs",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "pandas",
+    "title": "pandas: Getting Started",
+    "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "pandas",
+    "title": "Kaggle Learn: Pandas",
+    "url": "https://www.kaggle.com/learn/pandas",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "numpy",
+    "title": "AI & Data Scientist Roadmap",
+    "url": "https://roadmap.sh/ai-data-scientist",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "numpy",
+    "title": "Kaggle Learn: Python",
+    "url": "https://www.kaggle.com/learn/python",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "scikit-learn",
+    "title": "scikit-learn User Guide",
+    "url": "https://scikit-learn.org/stable/user_guide.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "scikit-learn",
+    "title": "Kaggle Learn: Intro to Machine Learning",
+    "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "tensorflow",
+    "title": "TensorFlow Tutorials",
+    "url": "https://www.tensorflow.org/tutorials",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "pytorch",
+    "title": "PyTorch Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "keras",
+    "title": "TensorFlow Tutorials",
+    "url": "https://www.tensorflow.org/tutorials",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "keras",
+    "title": "Kaggle Learn: Intro to Deep Learning",
+    "url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "machine-learning",
+    "title": "Kaggle Learn: Intro to Machine Learning",
+    "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "machine-learning",
+    "title": "Machine Learning Roadmap",
+    "url": "https://roadmap.sh/machine-learning",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "machine-learning",
+    "title": "scikit-learn User Guide",
+    "url": "https://scikit-learn.org/stable/user_guide.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "deep-learning",
+    "title": "Kaggle Learn: Intro to Deep Learning",
+    "url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "deep-learning",
+    "title": "PyTorch Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "deep-learning",
+    "title": "TensorFlow Tutorials",
+    "url": "https://www.tensorflow.org/tutorials",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "nlp",
+    "title": "AI & Data Scientist Roadmap",
+    "url": "https://roadmap.sh/ai-data-scientist",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "nlp",
+    "title": "PyTorch Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "computer-vision",
+    "title": "Kaggle Learn: Computer Vision",
+    "url": "https://www.kaggle.com/learn/computer-vision",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "computer-vision",
+    "title": "PyTorch Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "opencv",
+    "title": "Kaggle Learn: Computer Vision",
+    "url": "https://www.kaggle.com/learn/computer-vision",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "statistics",
+    "title": "AI & Data Scientist Roadmap",
+    "url": "https://roadmap.sh/ai-data-scientist",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "statistics",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "probability",
+    "title": "AI & Data Scientist Roadmap",
+    "url": "https://roadmap.sh/ai-data-scientist",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "linear-algebra",
+    "title": "Machine Learning Roadmap",
+    "url": "https://roadmap.sh/machine-learning",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "power-bi",
+    "title": "Power BI Documentation",
+    "url": "https://learn.microsoft.com/en-us/power-bi/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "power-bi",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "tableau",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "excel",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "excel",
+    "title": "Microsoft Learn Training",
+    "url": "https://learn.microsoft.com/en-us/training/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "data-visualization",
+    "title": "Kaggle Learn: Data Visualization",
+    "url": "https://www.kaggle.com/learn/data-visualization",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "data-visualization",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-analysis",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-analysis",
+    "title": "Kaggle Learn: Pandas",
+    "url": "https://www.kaggle.com/learn/pandas",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "data-cleaning",
+    "title": "Kaggle Learn: Data Cleaning",
+    "url": "https://www.kaggle.com/learn/data-cleaning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "feature-engineering",
+    "title": "Kaggle Learn: Feature Engineering",
+    "url": "https://www.kaggle.com/learn/feature-engineering",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "spark",
+    "title": "Data Engineer Roadmap",
+    "url": "https://roadmap.sh/data-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "hadoop",
+    "title": "Data Engineer Roadmap",
+    "url": "https://roadmap.sh/data-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "airflow",
+    "title": "Data Engineer Roadmap",
+    "url": "https://roadmap.sh/data-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "etl",
+    "title": "Data Engineer Roadmap",
+    "url": "https://roadmap.sh/data-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-warehousing",
+    "title": "Data Engineer Roadmap",
+    "url": "https://roadmap.sh/data-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-warehousing",
+    "title": "Kaggle Learn: Advanced SQL",
+    "url": "https://www.kaggle.com/learn/advanced-sql",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "generative-ai",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "prompt-engineering",
+    "title": "Prompt Engineering Roadmap",
+    "url": "https://roadmap.sh/prompt-engineering",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "langchain",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "huggingface",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "huggingface",
+    "title": "PyTorch Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "r-programming",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "jupyter",
+    "title": "Kaggle Learn: Python",
+    "url": "https://www.kaggle.com/learn/python",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "time-series",
+    "title": "Kaggle Learn: Time Series",
+    "url": "https://www.kaggle.com/learn/time-series",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "ab-testing",
+    "title": "Data Analyst Roadmap",
+    "url": "https://roadmap.sh/data-analyst",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "mlops",
+    "title": "MLOps Roadmap",
+    "url": "https://roadmap.sh/mlops",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-structures",
+    "title": "Data Structures & Algorithms Roadmap",
+    "url": "https://roadmap.sh/datastructures-and-algorithms",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "data-structures",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "data-structures",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "algorithms",
+    "title": "Data Structures & Algorithms Roadmap",
+    "url": "https://roadmap.sh/datastructures-and-algorithms",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "algorithms",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "algorithms",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "arrays",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "arrays",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "strings",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "strings",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "linked-lists",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "linked-lists",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "stacks-queues",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "stacks-queues",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "trees",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "trees",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "heaps",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "heaps",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "graphs",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "graphs",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "dynamic-programming",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "dynamic-programming",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "dynamic-programming",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "greedy",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "greedy",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "recursion",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "recursion",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "backtracking",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "backtracking",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "sorting-searching",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "sorting-searching",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "hashing",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "hashing",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "two-pointers",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "two-pointers",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "bit-manipulation",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "bit-manipulation",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "math-number-theory",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "math-number-theory",
+    "title": "HackerRank: Mathematics",
+    "url": "https://www.hackerrank.com/domains/mathematics",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "tries",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "tries",
+    "title": "HackerRank: Data Structures",
+    "url": "https://www.hackerrank.com/domains/data-structures",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "union-find",
+    "title": "CP-Algorithms: Disjoint Set Union",
+    "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "union-find",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "segment-trees",
+    "title": "CP-Algorithms: Segment Tree",
+    "url": "https://cp-algorithms.com/data_structures/segment_tree.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "segment-trees",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "complexity-analysis",
+    "title": "Data Structures & Algorithms Roadmap",
+    "url": "https://roadmap.sh/datastructures-and-algorithms",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "complexity-analysis",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "competitive-programming",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "competitive-programming",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "oop",
+    "title": "Java Roadmap",
+    "url": "https://roadmap.sh/java",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "oop",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "dbms",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "dbms",
+    "title": "PostgreSQL Tutorial",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "dbms",
+    "title": "SQL Roadmap",
+    "url": "https://roadmap.sh/sql",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "operating-systems",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "operating-systems",
+    "title": "Linux Roadmap",
+    "url": "https://roadmap.sh/linux",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "computer-networks",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "computer-networks",
+    "title": "MDN: HTTP",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "system-design",
+    "title": "System Design Roadmap",
+    "url": "https://roadmap.sh/system-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "low-level-design",
+    "title": "Software Design & Architecture Roadmap",
+    "url": "https://roadmap.sh/software-design-architecture",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "design-patterns",
+    "title": "Software Design & Architecture Roadmap",
+    "url": "https://roadmap.sh/software-design-architecture",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "c",
+    "title": "HackerRank: C",
+    "url": "https://www.hackerrank.com/domains/c",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "c",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "cpp",
+    "title": "C++ Roadmap",
+    "url": "https://roadmap.sh/cpp",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "cpp",
+    "title": "HackerRank: C++",
+    "url": "https://www.hackerrank.com/domains/cpp",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "computer-architecture",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "software-engineering",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "software-engineering",
+    "title": "Software Design & Architecture Roadmap",
+    "url": "https://roadmap.sh/software-design-architecture",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "agile",
+    "title": "Microsoft Learn Training",
+    "url": "https://learn.microsoft.com/en-us/training/",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "software-testing",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "test-automation",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "e2e-testing",
+    "title": "QA Roadmap",
+    "url": "https://roadmap.sh/qa",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "cybersecurity",
+    "title": "Cyber Security Roadmap",
+    "url": "https://roadmap.sh/cyber-security",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "cybersecurity",
+    "title": "MDN: Web Security",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Security",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "concurrency",
+    "title": "Java Roadmap",
+    "url": "https://roadmap.sh/java",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "concurrency",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "distributed-systems",
+    "title": "System Design Roadmap",
+    "url": "https://roadmap.sh/system-design",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "discrete-math",
+    "title": "CP-Algorithms",
+    "url": "https://cp-algorithms.com/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "discrete-math",
+    "title": "Computer Science Roadmap",
+    "url": "https://roadmap.sh/computer-science",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "communication",
+    "title": "IndiaBIX: HR Interview Questions",
+    "url": "https://www.indiabix.com/hr-interview/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "communication",
+    "title": "IndiaBIX: Group Discussion Topics",
+    "url": "https://www.indiabix.com/group-discussion/topics-with-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "aptitude-quant",
+    "title": "IndiaBIX: Quantitative Aptitude",
+    "url": "https://www.indiabix.com/aptitude/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "aptitude-logical",
+    "title": "IndiaBIX: Logical Reasoning",
+    "url": "https://www.indiabix.com/logical-reasoning/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "aptitude-verbal",
+    "title": "IndiaBIX: Verbal Ability",
+    "url": "https://www.indiabix.com/verbal-ability/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "problem-solving",
+    "title": "HackerRank: Algorithms",
+    "url": "https://www.hackerrank.com/domains/algorithms",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "problem-solving",
+    "title": "LeetCode Explore",
+    "url": "https://leetcode.com/explore/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "teamwork",
+    "title": "IndiaBIX: HR Interview Questions",
+    "url": "https://www.indiabix.com/hr-interview/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "teamwork",
+    "title": "Git & GitHub Roadmap",
+    "url": "https://roadmap.sh/git-github",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "leadership",
+    "title": "IndiaBIX: HR Interview Questions",
+    "url": "https://www.indiabix.com/hr-interview/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "time-management",
+    "title": "IndiaBIX: HR Interview Questions",
+    "url": "https://www.indiabix.com/hr-interview/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "presentation",
+    "title": "IndiaBIX: Group Discussion Topics",
+    "url": "https://www.indiabix.com/group-discussion/topics-with-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "business-writing",
+    "title": "IndiaBIX: Verbal Ability",
+    "url": "https://www.indiabix.com/verbal-ability/questions-and-answers/",
+    "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "business-writing",
+    "title": "Technical Writer Roadmap",
+    "url": "https://roadmap.sh/technical-writer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "group-discussion",
+    "title": "IndiaBIX: Group Discussion Topics",
+    "url": "https://www.indiabix.com/group-discussion/topics-with-answers/",
+    "type": "practice",
+    "free": true
+  }
+]

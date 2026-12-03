@@ -1,0 +1,17 @@
+[
+  {
+    "id": "apt-q-036",
+    "question": "In what ratio must rice costing ₹30/kg be mixed with rice costing ₹42/kg to get a mixture worth ₹35/kg?",
+    "options": [
+      "5:7",
+      "7:5",
+      "3:4",
+      "4:3"
+    ],
+    "answerIndex": 1,
+    "storedAnswer": "7:5",
+    "modelAnswerIndex": 0,
+    "modelAnswer": "5:7",
+    "modelWorking": "Using the rule of alligation: Cost of cheaper rice (C1) = 30. Cost of dearer rice (C2) = 42. Mean price (M) = 35. Quantity of dearer : Quantity of cheaper = (M - C1) : (C2 - M) = (35 - 30) : (42 - 35) = 5 : 7. The question asks for the ratio in which rice costing 30/kg is mixed with rice costing 42/kg, which is cheaper to dearer, i.e., 5:7."
+  }
+]

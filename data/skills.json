@@ -1,0 +1,2394 @@
+[
+  {
+    "slug": "html",
+    "name": "HTML",
+    "category": "frontend",
+    "aliases": [
+      "html5"
+    ],
+    "detect": {
+      "languages": [
+        "HTML"
+      ]
+    }
+  },
+  {
+    "slug": "css",
+    "name": "CSS",
+    "category": "frontend",
+    "aliases": [
+      "css3"
+    ],
+    "detect": {
+      "languages": [
+        "CSS"
+      ]
+    }
+  },
+  {
+    "slug": "javascript",
+    "name": "JavaScript",
+    "category": "frontend",
+    "aliases": [
+      "js",
+      "es6",
+      "ecmascript",
+      "vanilla js"
+    ],
+    "detect": {
+      "languages": [
+        "JavaScript"
+      ]
+    }
+  },
+  {
+    "slug": "typescript",
+    "name": "TypeScript",
+    "category": "frontend",
+    "aliases": [
+      "ts"
+    ],
+    "detect": {
+      "languages": [
+        "TypeScript"
+      ],
+      "packages": [
+        "typescript"
+      ]
+    }
+  },
+  {
+    "slug": "react",
+    "name": "React",
+    "category": "frontend",
+    "aliases": [
+      "react.js",
+      "reactjs",
+      "react js"
+    ],
+    "detect": {
+      "packages": [
+        "react",
+        "react-dom"
+      ]
+    }
+  },
+  {
+    "slug": "nextjs",
+    "name": "Next.js",
+    "category": "frontend",
+    "aliases": [
+      "next.js",
+      "next js",
+      "next"
+    ],
+    "detect": {
+      "packages": [
+        "next"
+      ]
+    }
+  },
+  {
+    "slug": "vue",
+    "name": "Vue.js",
+    "category": "frontend",
+    "aliases": [
+      "vue.js",
+      "vuejs",
+      "vue 3"
+    ],
+    "detect": {
+      "languages": [
+        "Vue"
+      ],
+      "packages": [
+        "vue",
+        "nuxt"
+      ]
+    }
+  },
+  {
+    "slug": "angular",
+    "name": "Angular",
+    "category": "frontend",
+    "aliases": [
+      "angular 2+"
+    ],
+    "detect": {
+      "packages": [
+        "@angular/core"
+      ]
+    }
+  },
+  {
+    "slug": "tailwind",
+    "name": "Tailwind CSS",
+    "category": "frontend",
+    "aliases": [
+      "tailwind css",
+      "tailwindcss"
+    ],
+    "detect": {
+      "packages": [
+        "tailwindcss"
+      ]
+    }
+  },
+  {
+    "slug": "bootstrap",
+    "name": "Bootstrap",
+    "category": "frontend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "bootstrap",
+        "react-bootstrap"
+      ]
+    }
+  },
+  {
+    "slug": "sass",
+    "name": "Sass/SCSS",
+    "category": "frontend",
+    "aliases": [
+      "sass/scss",
+      "scss"
+    ],
+    "detect": {
+      "languages": [
+        "SCSS",
+        "Sass"
+      ],
+      "packages": [
+        "sass",
+        "node-sass"
+      ]
+    }
+  },
+  {
+    "slug": "redux",
+    "name": "Redux",
+    "category": "frontend",
+    "aliases": [
+      "redux toolkit",
+      "rtk"
+    ],
+    "detect": {
+      "packages": [
+        "redux",
+        "@reduxjs/toolkit",
+        "react-redux"
+      ]
+    }
+  },
+  {
+    "slug": "jquery",
+    "name": "jQuery",
+    "category": "frontend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "jquery"
+      ]
+    }
+  },
+  {
+    "slug": "svelte",
+    "name": "Svelte",
+    "category": "frontend",
+    "aliases": [
+      "sveltekit"
+    ],
+    "detect": {
+      "languages": [
+        "Svelte"
+      ],
+      "packages": [
+        "svelte",
+        "@sveltejs/kit"
+      ]
+    }
+  },
+  {
+    "slug": "build-tools",
+    "name": "Frontend Build Tools",
+    "category": "frontend",
+    "aliases": [
+      "frontend build tools",
+      "vite",
+      "webpack",
+      "babel"
+    ],
+    "detect": {
+      "packages": [
+        "vite",
+        "webpack",
+        "@babel/core"
+      ]
+    }
+  },
+  {
+    "slug": "responsive-design",
+    "name": "Responsive Web Design",
+    "category": "frontend",
+    "aliases": [
+      "responsive web design",
+      "responsive design",
+      "media queries",
+      "mobile-first design"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "web-accessibility",
+    "name": "Web Accessibility",
+    "category": "frontend",
+    "aliases": [
+      "web accessibility",
+      "a11y",
+      "accessibility",
+      "wcag"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "react-native",
+    "name": "React Native",
+    "category": "frontend",
+    "aliases": [
+      "react native"
+    ],
+    "detect": {
+      "packages": [
+        "react-native",
+        "expo"
+      ]
+    }
+  },
+  {
+    "slug": "flutter",
+    "name": "Flutter",
+    "category": "frontend",
+    "aliases": [
+      "dart"
+    ],
+    "detect": {
+      "languages": [
+        "Dart"
+      ],
+      "files": [
+        "pubspec.yaml"
+      ]
+    }
+  },
+  {
+    "slug": "android",
+    "name": "Android Development",
+    "category": "frontend",
+    "aliases": [
+      "android development",
+      "android sdk",
+      "jetpack compose"
+    ],
+    "detect": {
+      "files": [
+        "AndroidManifest.xml",
+        "build.gradle"
+      ]
+    }
+  },
+  {
+    "slug": "ios",
+    "name": "iOS Development",
+    "category": "frontend",
+    "aliases": [
+      "ios development",
+      "swift",
+      "swiftui"
+    ],
+    "detect": {
+      "languages": [
+        "Swift"
+      ]
+    }
+  },
+  {
+    "slug": "figma",
+    "name": "Figma / UI Design",
+    "category": "frontend",
+    "aliases": [
+      "figma / ui design",
+      "ui design",
+      "ux design",
+      "ui/ux"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "jest",
+    "name": "Jest",
+    "category": "frontend",
+    "aliases": [
+      "react testing library"
+    ],
+    "detect": {
+      "packages": [
+        "jest",
+        "@testing-library/react",
+        "vitest"
+      ]
+    }
+  },
+  {
+    "slug": "nodejs",
+    "name": "Node.js",
+    "category": "backend",
+    "aliases": [
+      "node.js",
+      "node",
+      "node js"
+    ],
+    "detect": {
+      "packages": [
+        "fastify",
+        "koa",
+        "nodemon",
+        "@types/node"
+      ]
+    }
+  },
+  {
+    "slug": "express",
+    "name": "Express.js",
+    "category": "backend",
+    "aliases": [
+      "express.js",
+      "expressjs"
+    ],
+    "detect": {
+      "packages": [
+        "express"
+      ]
+    }
+  },
+  {
+    "slug": "nestjs",
+    "name": "NestJS",
+    "category": "backend",
+    "aliases": [
+      "nest.js"
+    ],
+    "detect": {
+      "packages": [
+        "@nestjs/core"
+      ]
+    }
+  },
+  {
+    "slug": "django",
+    "name": "Django",
+    "category": "backend",
+    "aliases": [
+      "django rest framework",
+      "drf"
+    ],
+    "detect": {
+      "packages": [
+        "django",
+        "djangorestframework"
+      ]
+    }
+  },
+  {
+    "slug": "flask",
+    "name": "Flask",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "flask"
+      ]
+    }
+  },
+  {
+    "slug": "fastapi",
+    "name": "FastAPI",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "fastapi"
+      ]
+    }
+  },
+  {
+    "slug": "spring-boot",
+    "name": "Spring Boot",
+    "category": "backend",
+    "aliases": [
+      "spring boot",
+      "spring",
+      "springboot",
+      "spring framework",
+      "spring mvc"
+    ],
+    "detect": {
+      "packages": [
+        "spring-boot-starter-web",
+        "spring-boot-starter"
+      ]
+    }
+  },
+  {
+    "slug": "hibernate",
+    "name": "Hibernate / JPA",
+    "category": "backend",
+    "aliases": [
+      "hibernate / jpa",
+      "jpa",
+      "spring data jpa"
+    ],
+    "detect": {
+      "packages": [
+        "hibernate-core",
+        "spring-boot-starter-data-jpa"
+      ]
+    }
+  },
+  {
+    "slug": "dotnet",
+    "name": "ASP.NET Core",
+    "category": "backend",
+    "aliases": [
+      "asp.net core",
+      "asp.net",
+      ".net",
+      "dotnet core"
+    ],
+    "detect": {
+      "files": [
+        ".csproj"
+      ]
+    }
+  },
+  {
+    "slug": "laravel",
+    "name": "Laravel",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "laravel/framework"
+      ]
+    }
+  },
+  {
+    "slug": "java",
+    "name": "Java",
+    "category": "backend",
+    "aliases": [
+      "core java",
+      "java 8",
+      "java 17"
+    ],
+    "detect": {
+      "languages": [
+        "Java"
+      ]
+    }
+  },
+  {
+    "slug": "python",
+    "name": "Python",
+    "category": "backend",
+    "aliases": [
+      "python3",
+      "py"
+    ],
+    "detect": {
+      "languages": [
+        "Python"
+      ]
+    }
+  },
+  {
+    "slug": "go",
+    "name": "Go",
+    "category": "backend",
+    "aliases": [
+      "golang"
+    ],
+    "detect": {
+      "languages": [
+        "Go"
+      ]
+    }
+  },
+  {
+    "slug": "rust",
+    "name": "Rust",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "languages": [
+        "Rust"
+      ],
+      "files": [
+        "Cargo.toml"
+      ]
+    }
+  },
+  {
+    "slug": "kotlin",
+    "name": "Kotlin",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "languages": [
+        "Kotlin"
+      ]
+    }
+  },
+  {
+    "slug": "csharp",
+    "name": "C#",
+    "category": "backend",
+    "aliases": [
+      "c#",
+      "c sharp",
+      "c#.net"
+    ],
+    "detect": {
+      "languages": [
+        "C#"
+      ]
+    }
+  },
+  {
+    "slug": "php",
+    "name": "PHP",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "languages": [
+        "PHP"
+      ],
+      "files": [
+        "composer.json"
+      ]
+    }
+  },
+  {
+    "slug": "ruby",
+    "name": "Ruby on Rails",
+    "category": "backend",
+    "aliases": [
+      "ruby on rails",
+      "rails",
+      "ror"
+    ],
+    "detect": {
+      "languages": [
+        "Ruby"
+      ],
+      "packages": [
+        "rails"
+      ],
+      "files": [
+        "Gemfile"
+      ]
+    }
+  },
+  {
+    "slug": "rest-apis",
+    "name": "REST APIs",
+    "category": "backend",
+    "aliases": [
+      "rest apis",
+      "rest",
+      "rest api",
+      "restful",
+      "restful apis",
+      "api development"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "graphql",
+    "name": "GraphQL",
+    "category": "backend",
+    "aliases": [
+      "apollo"
+    ],
+    "detect": {
+      "packages": [
+        "graphql",
+        "@apollo/server",
+        "apollo-server",
+        "graphene"
+      ]
+    }
+  },
+  {
+    "slug": "grpc",
+    "name": "gRPC",
+    "category": "backend",
+    "aliases": [
+      "protobuf",
+      "protocol buffers"
+    ],
+    "detect": {
+      "packages": [
+        "@grpc/grpc-js",
+        "grpcio"
+      ],
+      "files": [
+        ".proto"
+      ]
+    }
+  },
+  {
+    "slug": "microservices",
+    "name": "Microservices",
+    "category": "backend",
+    "aliases": [
+      "microservice architecture",
+      "service-oriented architecture",
+      "soa"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "websockets",
+    "name": "WebSockets",
+    "category": "backend",
+    "aliases": [
+      "socket.io",
+      "real-time apis"
+    ],
+    "detect": {
+      "packages": [
+        "socket.io",
+        "ws"
+      ]
+    }
+  },
+  {
+    "slug": "auth",
+    "name": "Authentication & Authorization",
+    "category": "backend",
+    "aliases": [
+      "authentication & authorization",
+      "jwt",
+      "oauth",
+      "oauth2",
+      "session auth",
+      "rbac"
+    ],
+    "detect": {
+      "packages": [
+        "jsonwebtoken",
+        "passport",
+        "next-auth",
+        "pyjwt",
+        "spring-boot-starter-security"
+      ]
+    }
+  },
+  {
+    "slug": "kafka",
+    "name": "Apache Kafka",
+    "category": "backend",
+    "aliases": [
+      "apache kafka"
+    ],
+    "detect": {
+      "packages": [
+        "kafkajs",
+        "kafka-python",
+        "spring-kafka"
+      ]
+    }
+  },
+  {
+    "slug": "rabbitmq",
+    "name": "RabbitMQ",
+    "category": "backend",
+    "aliases": [
+      "message queues",
+      "amqp"
+    ],
+    "detect": {
+      "packages": [
+        "amqplib",
+        "pika"
+      ]
+    }
+  },
+  {
+    "slug": "redis",
+    "name": "Redis",
+    "category": "backend",
+    "aliases": [
+      "redis cache"
+    ],
+    "detect": {
+      "packages": [
+        "redis",
+        "ioredis"
+      ]
+    }
+  },
+  {
+    "slug": "sql",
+    "name": "SQL",
+    "category": "backend",
+    "aliases": [
+      "structured query language",
+      "sql queries",
+      "joins"
+    ],
+    "detect": {
+      "languages": [
+        "PLpgSQL",
+        "TSQL",
+        "SQL"
+      ],
+      "leetcodeTags": [
+        "database"
+      ]
+    }
+  },
+  {
+    "slug": "postgresql",
+    "name": "PostgreSQL",
+    "category": "backend",
+    "aliases": [
+      "postgres",
+      "psql"
+    ],
+    "detect": {
+      "packages": [
+        "pg",
+        "psycopg2",
+        "psycopg2-binary",
+        "postgresql"
+      ]
+    }
+  },
+  {
+    "slug": "mysql",
+    "name": "MySQL",
+    "category": "backend",
+    "aliases": [
+      "mariadb"
+    ],
+    "detect": {
+      "packages": [
+        "mysql2",
+        "mysql",
+        "mysql-connector-python",
+        "mysql-connector-j"
+      ]
+    }
+  },
+  {
+    "slug": "mongodb",
+    "name": "MongoDB",
+    "category": "backend",
+    "aliases": [
+      "mongo",
+      "mongoose"
+    ],
+    "detect": {
+      "packages": [
+        "mongoose",
+        "mongodb",
+        "pymongo"
+      ]
+    }
+  },
+  {
+    "slug": "sqlite",
+    "name": "SQLite",
+    "category": "backend",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "sqlite3",
+        "better-sqlite3"
+      ]
+    }
+  },
+  {
+    "slug": "oracle-db",
+    "name": "Oracle Database",
+    "category": "backend",
+    "aliases": [
+      "oracle database",
+      "oracle",
+      "pl/sql",
+      "plsql"
+    ],
+    "detect": {
+      "languages": [
+        "PLSQL"
+      ]
+    }
+  },
+  {
+    "slug": "firebase",
+    "name": "Firebase",
+    "category": "backend",
+    "aliases": [
+      "firestore"
+    ],
+    "detect": {
+      "packages": [
+        "firebase",
+        "firebase-admin"
+      ],
+      "files": [
+        "firebase.json"
+      ]
+    }
+  },
+  {
+    "slug": "elasticsearch",
+    "name": "Elasticsearch",
+    "category": "backend",
+    "aliases": [
+      "elk",
+      "elastic search",
+      "opensearch"
+    ],
+    "detect": {
+      "packages": [
+        "@elastic/elasticsearch",
+        "elasticsearch"
+      ]
+    }
+  },
+  {
+    "slug": "orm",
+    "name": "ORMs",
+    "category": "backend",
+    "aliases": [
+      "orms",
+      "prisma",
+      "sequelize",
+      "typeorm",
+      "sqlalchemy"
+    ],
+    "detect": {
+      "packages": [
+        "prisma",
+        "@prisma/client",
+        "sequelize",
+        "typeorm",
+        "sqlalchemy",
+        "drizzle-orm"
+      ]
+    }
+  },
+  {
+    "slug": "junit",
+    "name": "JUnit",
+    "category": "backend",
+    "aliases": [
+      "mockito"
+    ],
+    "detect": {
+      "packages": [
+        "junit",
+        "junit-jupiter",
+        "mockito-core"
+      ]
+    }
+  },
+  {
+    "slug": "pytest",
+    "name": "pytest",
+    "category": "backend",
+    "aliases": [
+      "unittest",
+      "python testing"
+    ],
+    "detect": {
+      "packages": [
+        "pytest"
+      ]
+    }
+  },
+  {
+    "slug": "api-testing",
+    "name": "API Testing",
+    "category": "backend",
+    "aliases": [
+      "api testing",
+      "postman",
+      "rest assured",
+      "rest-assured"
+    ],
+    "detect": {
+      "packages": [
+        "rest-assured",
+        "supertest",
+        "newman"
+      ]
+    }
+  },
+  {
+    "slug": "git",
+    "name": "Git",
+    "category": "cloud_devops",
+    "aliases": [
+      "version control",
+      "vcs"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "github",
+    "name": "GitHub",
+    "category": "cloud_devops",
+    "aliases": [
+      "pull requests",
+      "github flow"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "linux",
+    "name": "Linux",
+    "category": "cloud_devops",
+    "aliases": [
+      "unix",
+      "ubuntu",
+      "linux administration"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "shell-scripting",
+    "name": "Shell Scripting",
+    "category": "cloud_devops",
+    "aliases": [
+      "shell scripting",
+      "bash",
+      "shell",
+      "bash scripting"
+    ],
+    "detect": {
+      "languages": [
+        "Shell"
+      ]
+    }
+  },
+  {
+    "slug": "docker",
+    "name": "Docker",
+    "category": "cloud_devops",
+    "aliases": [
+      "containers",
+      "containerization",
+      "dockerfile",
+      "docker compose"
+    ],
+    "detect": {
+      "languages": [
+        "Dockerfile"
+      ],
+      "files": [
+        "Dockerfile",
+        "docker-compose.yml",
+        "compose.yaml"
+      ]
+    }
+  },
+  {
+    "slug": "kubernetes",
+    "name": "Kubernetes",
+    "category": "cloud_devops",
+    "aliases": [
+      "k8s",
+      "kubectl"
+    ],
+    "detect": {
+      "files": [
+        "k8s/",
+        "kustomization.yaml"
+      ]
+    }
+  },
+  {
+    "slug": "helm",
+    "name": "Helm",
+    "category": "cloud_devops",
+    "aliases": [
+      "helm charts"
+    ],
+    "detect": {
+      "files": [
+        "Chart.yaml"
+      ]
+    }
+  },
+  {
+    "slug": "aws",
+    "name": "AWS",
+    "category": "cloud_devops",
+    "aliases": [
+      "amazon web services",
+      "ec2",
+      "s3",
+      "lambda"
+    ],
+    "detect": {
+      "packages": [
+        "aws-sdk",
+        "@aws-sdk/client-s3",
+        "boto3"
+      ]
+    }
+  },
+  {
+    "slug": "azure",
+    "name": "Microsoft Azure",
+    "category": "cloud_devops",
+    "aliases": [
+      "microsoft azure"
+    ],
+    "detect": {
+      "packages": [
+        "@azure/identity",
+        "azure-storage-blob"
+      ]
+    }
+  },
+  {
+    "slug": "gcp",
+    "name": "Google Cloud Platform",
+    "category": "cloud_devops",
+    "aliases": [
+      "google cloud platform",
+      "google cloud",
+      "gcloud"
+    ],
+    "detect": {
+      "packages": [
+        "@google-cloud/storage",
+        "google-cloud-storage"
+      ]
+    }
+  },
+  {
+    "slug": "ci-cd",
+    "name": "CI/CD",
+    "category": "cloud_devops",
+    "aliases": [
+      "ci/cd",
+      "continuous integration",
+      "continuous deployment",
+      "ci cd",
+      "cicd"
+    ],
+    "detect": {
+      "files": [
+        ".github/workflows",
+        ".gitlab-ci.yml",
+        "Jenkinsfile",
+        ".circleci"
+      ]
+    }
+  },
+  {
+    "slug": "github-actions",
+    "name": "GitHub Actions",
+    "category": "cloud_devops",
+    "aliases": [
+      "github actions",
+      "gha"
+    ],
+    "detect": {
+      "files": [
+        ".github/workflows"
+      ]
+    }
+  },
+  {
+    "slug": "jenkins",
+    "name": "Jenkins",
+    "category": "cloud_devops",
+    "aliases": [],
+    "detect": {
+      "files": [
+        "Jenkinsfile"
+      ]
+    }
+  },
+  {
+    "slug": "terraform",
+    "name": "Terraform",
+    "category": "cloud_devops",
+    "aliases": [
+      "iac",
+      "infrastructure as code",
+      "hcl"
+    ],
+    "detect": {
+      "languages": [
+        "HCL"
+      ],
+      "files": [
+        ".tf"
+      ]
+    }
+  },
+  {
+    "slug": "ansible",
+    "name": "Ansible",
+    "category": "cloud_devops",
+    "aliases": [],
+    "detect": {
+      "files": [
+        "ansible.cfg",
+        "playbook.yml"
+      ]
+    }
+  },
+  {
+    "slug": "nginx",
+    "name": "Nginx",
+    "category": "cloud_devops",
+    "aliases": [
+      "reverse proxy"
+    ],
+    "detect": {
+      "files": [
+        "nginx.conf"
+      ]
+    }
+  },
+  {
+    "slug": "monitoring",
+    "name": "Monitoring & Observability",
+    "category": "cloud_devops",
+    "aliases": [
+      "monitoring & observability",
+      "prometheus",
+      "grafana",
+      "observability",
+      "logging"
+    ],
+    "detect": {
+      "files": [
+        "prometheus.yml"
+      ]
+    }
+  },
+  {
+    "slug": "serverless",
+    "name": "Serverless",
+    "category": "cloud_devops",
+    "aliases": [
+      "aws lambda",
+      "cloud functions",
+      "faas"
+    ],
+    "detect": {
+      "files": [
+        "serverless.yml"
+      ]
+    }
+  },
+  {
+    "slug": "cloud-computing",
+    "name": "Cloud Computing Fundamentals",
+    "category": "cloud_devops",
+    "aliases": [
+      "cloud computing fundamentals",
+      "cloud",
+      "iaas",
+      "paas",
+      "saas"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "pandas",
+    "name": "Pandas",
+    "category": "data_ml",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "pandas"
+      ]
+    }
+  },
+  {
+    "slug": "numpy",
+    "name": "NumPy",
+    "category": "data_ml",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "numpy"
+      ]
+    }
+  },
+  {
+    "slug": "scikit-learn",
+    "name": "scikit-learn",
+    "category": "data_ml",
+    "aliases": [
+      "sklearn",
+      "scikit learn"
+    ],
+    "detect": {
+      "packages": [
+        "scikit-learn",
+        "sklearn"
+      ]
+    }
+  },
+  {
+    "slug": "tensorflow",
+    "name": "TensorFlow",
+    "category": "data_ml",
+    "aliases": [
+      "tf2"
+    ],
+    "detect": {
+      "packages": [
+        "tensorflow",
+        "tensorflow-cpu"
+      ]
+    }
+  },
+  {
+    "slug": "pytorch",
+    "name": "PyTorch",
+    "category": "data_ml",
+    "aliases": [
+      "torch"
+    ],
+    "detect": {
+      "packages": [
+        "torch",
+        "torchvision"
+      ]
+    }
+  },
+  {
+    "slug": "keras",
+    "name": "Keras",
+    "category": "data_ml",
+    "aliases": [],
+    "detect": {
+      "packages": [
+        "keras"
+      ]
+    }
+  },
+  {
+    "slug": "machine-learning",
+    "name": "Machine Learning",
+    "category": "data_ml",
+    "aliases": [
+      "machine learning",
+      "ml",
+      "supervised learning",
+      "unsupervised learning"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "deep-learning",
+    "name": "Deep Learning",
+    "category": "data_ml",
+    "aliases": [
+      "deep learning",
+      "dl",
+      "neural networks",
+      "cnn",
+      "rnn"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "nlp",
+    "name": "Natural Language Processing",
+    "category": "data_ml",
+    "aliases": [
+      "natural language processing",
+      "text mining",
+      "text analytics"
+    ],
+    "detect": {
+      "packages": [
+        "nltk",
+        "spacy",
+        "gensim"
+      ]
+    }
+  },
+  {
+    "slug": "computer-vision",
+    "name": "Computer Vision",
+    "category": "data_ml",
+    "aliases": [
+      "computer vision",
+      "image processing",
+      "object detection"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "opencv",
+    "name": "OpenCV",
+    "category": "data_ml",
+    "aliases": [
+      "cv2"
+    ],
+    "detect": {
+      "packages": [
+        "opencv-python",
+        "opencv-python-headless"
+      ]
+    }
+  },
+  {
+    "slug": "statistics",
+    "name": "Statistics",
+    "category": "data_ml",
+    "aliases": [
+      "descriptive statistics",
+      "inferential statistics",
+      "hypothesis testing"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "probability",
+    "name": "Probability",
+    "category": "data_ml",
+    "aliases": [
+      "probability theory"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "linear-algebra",
+    "name": "Linear Algebra",
+    "category": "data_ml",
+    "aliases": [
+      "linear algebra",
+      "matrices",
+      "vectors"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "power-bi",
+    "name": "Power BI",
+    "category": "data_ml",
+    "aliases": [
+      "power bi",
+      "powerbi",
+      "dax"
+    ],
+    "detect": {
+      "files": [
+        ".pbix"
+      ]
+    }
+  },
+  {
+    "slug": "tableau",
+    "name": "Tableau",
+    "category": "data_ml",
+    "aliases": [],
+    "detect": {
+      "files": [
+        ".twb",
+        ".twbx"
+      ]
+    }
+  },
+  {
+    "slug": "excel",
+    "name": "Microsoft Excel",
+    "category": "data_ml",
+    "aliases": [
+      "microsoft excel",
+      "ms excel",
+      "advanced excel",
+      "vlookup",
+      "pivot tables"
+    ],
+    "detect": {
+      "files": [
+        ".xlsx"
+      ]
+    }
+  },
+  {
+    "slug": "data-visualization",
+    "name": "Data Visualization",
+    "category": "data_ml",
+    "aliases": [
+      "data visualization",
+      "matplotlib",
+      "seaborn",
+      "plotly",
+      "data viz"
+    ],
+    "detect": {
+      "packages": [
+        "matplotlib",
+        "seaborn",
+        "plotly",
+        "d3",
+        "chart.js",
+        "recharts"
+      ]
+    }
+  },
+  {
+    "slug": "data-analysis",
+    "name": "Data Analysis",
+    "category": "data_ml",
+    "aliases": [
+      "data analysis",
+      "exploratory data analysis",
+      "eda",
+      "data analytics"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "data-cleaning",
+    "name": "Data Cleaning",
+    "category": "data_ml",
+    "aliases": [
+      "data cleaning",
+      "data wrangling",
+      "data preprocessing"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "feature-engineering",
+    "name": "Feature Engineering",
+    "category": "data_ml",
+    "aliases": [
+      "feature engineering"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "spark",
+    "name": "Apache Spark",
+    "category": "data_ml",
+    "aliases": [
+      "apache spark",
+      "pyspark"
+    ],
+    "detect": {
+      "packages": [
+        "pyspark"
+      ]
+    }
+  },
+  {
+    "slug": "hadoop",
+    "name": "Hadoop",
+    "category": "data_ml",
+    "aliases": [
+      "hdfs",
+      "mapreduce",
+      "hive"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "airflow",
+    "name": "Apache Airflow",
+    "category": "data_ml",
+    "aliases": [
+      "apache airflow"
+    ],
+    "detect": {
+      "packages": [
+        "apache-airflow"
+      ],
+      "files": [
+        "dags/"
+      ]
+    }
+  },
+  {
+    "slug": "etl",
+    "name": "ETL & Data Pipelines",
+    "category": "data_ml",
+    "aliases": [
+      "etl & data pipelines",
+      "elt",
+      "data pipelines",
+      "data engineering"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "data-warehousing",
+    "name": "Data Warehousing",
+    "category": "data_ml",
+    "aliases": [
+      "data warehousing",
+      "snowflake",
+      "bigquery",
+      "redshift",
+      "star schema"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "generative-ai",
+    "name": "Generative AI & LLMs",
+    "category": "data_ml",
+    "aliases": [
+      "generative ai & llms",
+      "genai",
+      "gen ai",
+      "llm",
+      "llms",
+      "large language models"
+    ],
+    "detect": {
+      "packages": [
+        "openai",
+        "@google/genai",
+        "@anthropic-ai/sdk",
+        "anthropic",
+        "ai"
+      ]
+    }
+  },
+  {
+    "slug": "prompt-engineering",
+    "name": "Prompt Engineering",
+    "category": "data_ml",
+    "aliases": [
+      "prompt engineering"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "langchain",
+    "name": "LangChain & RAG",
+    "category": "data_ml",
+    "aliases": [
+      "langchain & rag",
+      "rag",
+      "retrieval augmented generation"
+    ],
+    "detect": {
+      "packages": [
+        "langchain",
+        "@langchain/core",
+        "llama-index"
+      ]
+    }
+  },
+  {
+    "slug": "huggingface",
+    "name": "Hugging Face Transformers",
+    "category": "data_ml",
+    "aliases": [
+      "hugging face transformers",
+      "hugging face",
+      "transformers"
+    ],
+    "detect": {
+      "packages": [
+        "transformers",
+        "datasets"
+      ]
+    }
+  },
+  {
+    "slug": "r-programming",
+    "name": "R Programming",
+    "category": "data_ml",
+    "aliases": [
+      "r programming",
+      "r",
+      "r language",
+      "rstudio"
+    ],
+    "detect": {
+      "languages": [
+        "R"
+      ]
+    }
+  },
+  {
+    "slug": "jupyter",
+    "name": "Jupyter Notebooks",
+    "category": "data_ml",
+    "aliases": [
+      "jupyter notebooks",
+      "colab",
+      "ipython"
+    ],
+    "detect": {
+      "languages": [
+        "Jupyter Notebook"
+      ]
+    }
+  },
+  {
+    "slug": "time-series",
+    "name": "Time Series Analysis",
+    "category": "data_ml",
+    "aliases": [
+      "time series analysis",
+      "forecasting",
+      "arima"
+    ],
+    "detect": {
+      "packages": [
+        "statsmodels",
+        "prophet"
+      ]
+    }
+  },
+  {
+    "slug": "ab-testing",
+    "name": "A/B Testing",
+    "category": "data_ml",
+    "aliases": [
+      "a/b testing",
+      "experimentation",
+      "split testing"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "mlops",
+    "name": "MLOps",
+    "category": "data_ml",
+    "aliases": [
+      "model deployment",
+      "mlflow"
+    ],
+    "detect": {
+      "packages": [
+        "mlflow",
+        "bentoml"
+      ]
+    }
+  },
+  {
+    "slug": "data-structures",
+    "name": "Data Structures",
+    "category": "dsa",
+    "aliases": [
+      "data structures",
+      "ds",
+      "dsa"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "algorithms",
+    "name": "Algorithms",
+    "category": "dsa",
+    "aliases": [
+      "algo",
+      "daa",
+      "design and analysis of algorithms"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "arrays",
+    "name": "Arrays",
+    "category": "dsa",
+    "aliases": [
+      "array",
+      "matrix",
+      "prefix sum"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "array",
+        "matrix",
+        "prefix-sum"
+      ]
+    }
+  },
+  {
+    "slug": "strings",
+    "name": "Strings",
+    "category": "dsa",
+    "aliases": [
+      "string",
+      "string manipulation"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "string",
+        "string-matching"
+      ]
+    }
+  },
+  {
+    "slug": "linked-lists",
+    "name": "Linked Lists",
+    "category": "dsa",
+    "aliases": [
+      "linked lists",
+      "linked list"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "linked-list",
+        "doubly-linked-list"
+      ]
+    }
+  },
+  {
+    "slug": "stacks-queues",
+    "name": "Stacks & Queues",
+    "category": "dsa",
+    "aliases": [
+      "stacks & queues",
+      "stack",
+      "queue",
+      "monotonic stack"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "stack",
+        "queue",
+        "monotonic-stack"
+      ]
+    }
+  },
+  {
+    "slug": "trees",
+    "name": "Trees",
+    "category": "dsa",
+    "aliases": [
+      "binary tree",
+      "bst",
+      "binary search tree"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "tree",
+        "binary-tree",
+        "binary-search-tree"
+      ]
+    }
+  },
+  {
+    "slug": "heaps",
+    "name": "Heaps / Priority Queues",
+    "category": "dsa",
+    "aliases": [
+      "heaps / priority queues",
+      "heap",
+      "priority queue"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "heap-priority-queue"
+      ]
+    }
+  },
+  {
+    "slug": "graphs",
+    "name": "Graphs",
+    "category": "dsa",
+    "aliases": [
+      "graph",
+      "bfs",
+      "dfs",
+      "graph algorithms"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "graph",
+        "depth-first-search",
+        "breadth-first-search",
+        "topological-sort",
+        "shortest-path"
+      ]
+    }
+  },
+  {
+    "slug": "dynamic-programming",
+    "name": "Dynamic Programming",
+    "category": "dsa",
+    "aliases": [
+      "dynamic programming",
+      "dp",
+      "memoization"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "dynamic-programming",
+        "memoization"
+      ]
+    }
+  },
+  {
+    "slug": "greedy",
+    "name": "Greedy Algorithms",
+    "category": "dsa",
+    "aliases": [
+      "greedy algorithms"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "greedy"
+      ]
+    }
+  },
+  {
+    "slug": "recursion",
+    "name": "Recursion",
+    "category": "dsa",
+    "aliases": [],
+    "detect": {
+      "leetcodeTags": [
+        "recursion"
+      ]
+    }
+  },
+  {
+    "slug": "backtracking",
+    "name": "Backtracking",
+    "category": "dsa",
+    "aliases": [],
+    "detect": {
+      "leetcodeTags": [
+        "backtracking"
+      ]
+    }
+  },
+  {
+    "slug": "sorting-searching",
+    "name": "Sorting & Searching",
+    "category": "dsa",
+    "aliases": [
+      "sorting & searching",
+      "sorting",
+      "searching",
+      "binary search"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "sorting",
+        "binary-search"
+      ]
+    }
+  },
+  {
+    "slug": "hashing",
+    "name": "Hashing",
+    "category": "dsa",
+    "aliases": [
+      "hash map",
+      "hashmap",
+      "hash table"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "hash-table",
+        "hash-function"
+      ]
+    }
+  },
+  {
+    "slug": "two-pointers",
+    "name": "Two Pointers & Sliding Window",
+    "category": "dsa",
+    "aliases": [
+      "two pointers & sliding window",
+      "two pointers",
+      "sliding window"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "two-pointers",
+        "sliding-window"
+      ]
+    }
+  },
+  {
+    "slug": "bit-manipulation",
+    "name": "Bit Manipulation",
+    "category": "dsa",
+    "aliases": [
+      "bit manipulation",
+      "bitwise operations"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "bit-manipulation"
+      ]
+    }
+  },
+  {
+    "slug": "math-number-theory",
+    "name": "Math & Number Theory",
+    "category": "dsa",
+    "aliases": [
+      "math & number theory",
+      "number theory",
+      "combinatorics"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "math",
+        "number-theory",
+        "combinatorics"
+      ]
+    }
+  },
+  {
+    "slug": "tries",
+    "name": "Tries",
+    "category": "dsa",
+    "aliases": [
+      "trie",
+      "prefix tree"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "trie"
+      ]
+    }
+  },
+  {
+    "slug": "union-find",
+    "name": "Disjoint Set Union",
+    "category": "dsa",
+    "aliases": [
+      "disjoint set union",
+      "union find",
+      "dsu"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "union-find"
+      ]
+    }
+  },
+  {
+    "slug": "segment-trees",
+    "name": "Segment Trees & Fenwick Trees",
+    "category": "dsa",
+    "aliases": [
+      "segment trees & fenwick trees",
+      "segment tree",
+      "fenwick tree",
+      "binary indexed tree"
+    ],
+    "detect": {
+      "leetcodeTags": [
+        "segment-tree",
+        "binary-indexed-tree"
+      ]
+    }
+  },
+  {
+    "slug": "complexity-analysis",
+    "name": "Time & Space Complexity",
+    "category": "dsa",
+    "aliases": [
+      "time & space complexity",
+      "big o",
+      "big-o notation",
+      "time complexity"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "competitive-programming",
+    "name": "Competitive Programming",
+    "category": "dsa",
+    "aliases": [
+      "competitive programming",
+      "cp",
+      "codeforces",
+      "codechef"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "oop",
+    "name": "Object-Oriented Programming",
+    "category": "core_cs",
+    "aliases": [
+      "object-oriented programming",
+      "oops",
+      "oop concepts",
+      "object oriented programming"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "dbms",
+    "name": "DBMS",
+    "category": "core_cs",
+    "aliases": [
+      "database management systems",
+      "normalization",
+      "acid",
+      "transactions"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "operating-systems",
+    "name": "Operating Systems",
+    "category": "core_cs",
+    "aliases": [
+      "operating systems",
+      "os",
+      "process scheduling",
+      "memory management"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "computer-networks",
+    "name": "Computer Networks",
+    "category": "core_cs",
+    "aliases": [
+      "computer networks",
+      "cn",
+      "networking",
+      "tcp/ip",
+      "osi model"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "system-design",
+    "name": "System Design",
+    "category": "core_cs",
+    "aliases": [
+      "system design",
+      "hld",
+      "high level design",
+      "scalability"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "low-level-design",
+    "name": "Low-Level Design",
+    "category": "core_cs",
+    "aliases": [
+      "low-level design",
+      "lld",
+      "machine coding"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "design-patterns",
+    "name": "Design Patterns",
+    "category": "core_cs",
+    "aliases": [
+      "design patterns",
+      "solid",
+      "solid principles",
+      "gof patterns"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "c",
+    "name": "C",
+    "category": "core_cs",
+    "aliases": [
+      "c programming",
+      "c language"
+    ],
+    "detect": {
+      "languages": [
+        "C"
+      ]
+    }
+  },
+  {
+    "slug": "cpp",
+    "name": "C++",
+    "category": "core_cs",
+    "aliases": [
+      "c++",
+      "c plus plus",
+      "stl",
+      "c++ stl"
+    ],
+    "detect": {
+      "languages": [
+        "C++"
+      ]
+    }
+  },
+  {
+    "slug": "computer-architecture",
+    "name": "Computer Organization & Architecture",
+    "category": "core_cs",
+    "aliases": [
+      "computer organization & architecture",
+      "coa",
+      "computer architecture"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "software-engineering",
+    "name": "Software Engineering",
+    "category": "core_cs",
+    "aliases": [
+      "software engineering",
+      "sdlc",
+      "software development life cycle"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "agile",
+    "name": "Agile & Scrum",
+    "category": "core_cs",
+    "aliases": [
+      "agile & scrum",
+      "scrum",
+      "agile methodology",
+      "jira"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "software-testing",
+    "name": "Software Testing",
+    "category": "core_cs",
+    "aliases": [
+      "software testing",
+      "manual testing",
+      "qa",
+      "quality assurance",
+      "test cases"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "test-automation",
+    "name": "Test Automation (Selenium)",
+    "category": "core_cs",
+    "aliases": [
+      "test automation (selenium)",
+      "automation testing",
+      "selenium",
+      "selenium webdriver"
+    ],
+    "detect": {
+      "packages": [
+        "selenium",
+        "selenium-webdriver",
+        "selenium-java"
+      ]
+    }
+  },
+  {
+    "slug": "e2e-testing",
+    "name": "End-to-End Testing",
+    "category": "core_cs",
+    "aliases": [
+      "end-to-end testing",
+      "cypress",
+      "playwright",
+      "e2e"
+    ],
+    "detect": {
+      "packages": [
+        "cypress",
+        "@playwright/test",
+        "playwright"
+      ]
+    }
+  },
+  {
+    "slug": "cybersecurity",
+    "name": "Cybersecurity Fundamentals",
+    "category": "core_cs",
+    "aliases": [
+      "cybersecurity fundamentals",
+      "security",
+      "owasp",
+      "web security"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "concurrency",
+    "name": "Concurrency & Multithreading",
+    "category": "core_cs",
+    "aliases": [
+      "concurrency & multithreading",
+      "multithreading",
+      "threads",
+      "synchronization",
+      "async programming"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "distributed-systems",
+    "name": "Distributed Systems",
+    "category": "core_cs",
+    "aliases": [
+      "distributed systems",
+      "cap theorem",
+      "consensus"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "discrete-math",
+    "name": "Discrete Mathematics",
+    "category": "core_cs",
+    "aliases": [
+      "discrete mathematics",
+      "discrete maths"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "communication",
+    "name": "Communication",
+    "category": "soft",
+    "aliases": [
+      "communication skills",
+      "verbal communication"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "aptitude-quant",
+    "name": "Aptitude – Quantitative",
+    "category": "soft",
+    "aliases": [
+      "aptitude – quantitative",
+      "quantitative aptitude",
+      "quant",
+      "numerical ability"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "aptitude-logical",
+    "name": "Aptitude – Logical Reasoning",
+    "category": "soft",
+    "aliases": [
+      "aptitude – logical reasoning",
+      "logical reasoning",
+      "reasoning"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "aptitude-verbal",
+    "name": "Aptitude – Verbal Ability",
+    "category": "soft",
+    "aliases": [
+      "aptitude – verbal ability",
+      "verbal ability",
+      "english",
+      "verbal reasoning"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "problem-solving",
+    "name": "Problem Solving",
+    "category": "soft",
+    "aliases": [
+      "problem solving",
+      "analytical thinking",
+      "critical thinking"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "teamwork",
+    "name": "Teamwork & Collaboration",
+    "category": "soft",
+    "aliases": [
+      "teamwork & collaboration",
+      "collaboration"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "leadership",
+    "name": "Leadership",
+    "category": "soft",
+    "aliases": [
+      "ownership"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "time-management",
+    "name": "Time Management",
+    "category": "soft",
+    "aliases": [
+      "time management",
+      "prioritization"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "presentation",
+    "name": "Presentation Skills",
+    "category": "soft",
+    "aliases": [
+      "presentation skills",
+      "public speaking",
+      "presentations"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "business-writing",
+    "name": "Business Writing",
+    "category": "soft",
+    "aliases": [
+      "business writing",
+      "email writing",
+      "technical writing",
+      "documentation"
+    ],
+    "detect": {}
+  },
+  {
+    "slug": "group-discussion",
+    "name": "Group Discussion",
+    "category": "soft",
+    "aliases": [
+      "group discussion",
+      "gd"
+    ],
+    "detect": {}
+  }
+]

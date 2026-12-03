@@ -1,0 +1,771 @@
+[
+  {
+    "slug": "sde",
+    "name": "Software Development Engineer",
+    "description": "Generalist product-company SDE: strong DSA, one solid language, CS fundamentals.",
+    "skills": [
+      {
+        "slug": "data-structures",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "algorithms",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "oop",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "dbms",
+        "weight": 0.7,
+        "required": true
+      },
+      {
+        "slug": "operating-systems",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "computer-networks",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "java",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "cpp",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "python",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "sql",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "git",
+        "weight": 0.5,
+        "required": true
+      },
+      {
+        "slug": "system-design",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "dynamic-programming",
+        "weight": 0.7,
+        "required": false
+      },
+      {
+        "slug": "graphs",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "problem-solving",
+        "weight": 0.8,
+        "required": true
+      }
+    ],
+    "codingProblemTags": [
+      "arrays",
+      "strings",
+      "hashing",
+      "stacks-queues",
+      "two-pointers",
+      "sorting-searching"
+    ],
+    "interviewTopics": [
+      "oop",
+      "dbms",
+      "operating-systems",
+      "data-structures",
+      "algorithms",
+      "system-design",
+      "communication"
+    ],
+    "aptitudeWeight": 0.3
+  },
+  {
+    "slug": "backend",
+    "name": "Backend Developer",
+    "description": "Builds APIs, services and data layers.",
+    "skills": [
+      {
+        "slug": "rest-apis",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "sql",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "dbms",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "python",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "java",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "nodejs",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "spring-boot",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "django",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "express",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "postgresql",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "redis",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "docker",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "git",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "auth",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "data-structures",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "system-design",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "microservices",
+        "weight": 0.3,
+        "required": false
+      }
+    ],
+    "codingProblemTags": [
+      "sql",
+      "hashing",
+      "sorting-searching",
+      "strings"
+    ],
+    "interviewTopics": [
+      "rest-apis",
+      "sql",
+      "dbms",
+      "auth",
+      "system-design",
+      "oop",
+      "communication"
+    ],
+    "aptitudeWeight": 0.25
+  },
+  {
+    "slug": "frontend",
+    "name": "Frontend Developer",
+    "description": "Builds accessible, responsive web UIs.",
+    "skills": [
+      {
+        "slug": "html",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "css",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "javascript",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "typescript",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "react",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "nextjs",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "tailwind",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "responsive-design",
+        "weight": 0.7,
+        "required": true
+      },
+      {
+        "slug": "web-accessibility",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "rest-apis",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "git",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "jest",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "redux",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "data-structures",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "figma",
+        "weight": 0.2,
+        "required": false
+      }
+    ],
+    "codingProblemTags": [
+      "strings",
+      "stacks-queues",
+      "arrays"
+    ],
+    "interviewTopics": [
+      "javascript",
+      "react",
+      "css",
+      "html",
+      "web-accessibility",
+      "rest-apis",
+      "communication"
+    ],
+    "aptitudeWeight": 0.25
+  },
+  {
+    "slug": "fullstack",
+    "name": "Full-Stack Developer",
+    "description": "Ships features end-to-end across UI, API and database.",
+    "skills": [
+      {
+        "slug": "javascript",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "typescript",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "react",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "nodejs",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "express",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "nextjs",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "html",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "css",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "rest-apis",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "sql",
+        "weight": 0.7,
+        "required": true
+      },
+      {
+        "slug": "mongodb",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "git",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "docker",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "auth",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "data-structures",
+        "weight": 0.5,
+        "required": false
+      }
+    ],
+    "codingProblemTags": [
+      "arrays",
+      "strings",
+      "hashing",
+      "sql"
+    ],
+    "interviewTopics": [
+      "javascript",
+      "react",
+      "nodejs",
+      "rest-apis",
+      "sql",
+      "auth",
+      "communication"
+    ],
+    "aptitudeWeight": 0.25
+  },
+  {
+    "slug": "data-analyst",
+    "name": "Data Analyst",
+    "description": "Turns business data into reports, dashboards and decisions.",
+    "skills": [
+      {
+        "slug": "sql",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "excel",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "python",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "pandas",
+        "weight": 0.7,
+        "required": false
+      },
+      {
+        "slug": "statistics",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "data-visualization",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "power-bi",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "tableau",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "data-analysis",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "data-cleaning",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "ab-testing",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "communication",
+        "weight": 0.6,
+        "required": true
+      }
+    ],
+    "codingProblemTags": [
+      "sql",
+      "arrays",
+      "hashing"
+    ],
+    "interviewTopics": [
+      "sql",
+      "statistics",
+      "excel",
+      "data-visualization",
+      "data-analysis",
+      "communication"
+    ],
+    "aptitudeWeight": 0.35
+  },
+  {
+    "slug": "data-scientist-ml",
+    "name": "Data Scientist / ML Engineer",
+    "description": "Builds, evaluates and deploys ML models.",
+    "skills": [
+      {
+        "slug": "python",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "machine-learning",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "statistics",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "pandas",
+        "weight": 0.7,
+        "required": true
+      },
+      {
+        "slug": "numpy",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "scikit-learn",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "deep-learning",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "pytorch",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "tensorflow",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "sql",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "nlp",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "feature-engineering",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "linear-algebra",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "generative-ai",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "mlops",
+        "weight": 0.3,
+        "required": false
+      }
+    ],
+    "codingProblemTags": [
+      "arrays",
+      "hashing",
+      "sql",
+      "strings"
+    ],
+    "interviewTopics": [
+      "machine-learning",
+      "statistics",
+      "deep-learning",
+      "python",
+      "feature-engineering",
+      "communication"
+    ],
+    "aptitudeWeight": 0.3
+  },
+  {
+    "slug": "devops-cloud",
+    "name": "DevOps / Cloud Engineer",
+    "description": "Automates build, deploy and operations on cloud infrastructure.",
+    "skills": [
+      {
+        "slug": "linux",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "shell-scripting",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "git",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "docker",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "kubernetes",
+        "weight": 0.8,
+        "required": false
+      },
+      {
+        "slug": "aws",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "azure",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "gcp",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "ci-cd",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "terraform",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "ansible",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "monitoring",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "computer-networks",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "python",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "nginx",
+        "weight": 0.3,
+        "required": false
+      }
+    ],
+    "codingProblemTags": [
+      "strings",
+      "hashing",
+      "sorting-searching"
+    ],
+    "interviewTopics": [
+      "linux",
+      "docker",
+      "kubernetes",
+      "ci-cd",
+      "aws",
+      "computer-networks",
+      "communication"
+    ],
+    "aptitudeWeight": 0.25
+  },
+  {
+    "slug": "qa-automation",
+    "name": "QA / Automation Engineer",
+    "description": "Designs test strategy and automates functional, API and UI tests.",
+    "skills": [
+      {
+        "slug": "software-testing",
+        "weight": 1.0,
+        "required": true
+      },
+      {
+        "slug": "test-automation",
+        "weight": 0.9,
+        "required": true
+      },
+      {
+        "slug": "java",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "python",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "api-testing",
+        "weight": 0.8,
+        "required": true
+      },
+      {
+        "slug": "sql",
+        "weight": 0.6,
+        "required": true
+      },
+      {
+        "slug": "e2e-testing",
+        "weight": 0.6,
+        "required": false
+      },
+      {
+        "slug": "junit",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "pytest",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "git",
+        "weight": 0.5,
+        "required": true
+      },
+      {
+        "slug": "ci-cd",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "agile",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "javascript",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "communication",
+        "weight": 0.6,
+        "required": true
+      }
+    ],
+    "codingProblemTags": [
+      "strings",
+      "arrays",
+      "hashing"
+    ],
+    "interviewTopics": [
+      "software-testing",
+      "test-automation",
+      "api-testing",
+      "sql",
+      "agile",
+      "communication"
+    ],
+    "aptitudeWeight": 0.3
+  }
+]

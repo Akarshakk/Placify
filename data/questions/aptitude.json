@@ -1,0 +1,2252 @@
+[
+  {
+    "id": "apt-q-001",
+    "topic": "quant",
+    "subtopic": "percentages",
+    "difficulty": 1,
+    "question": "The price of a shirt rises from ₹400 to ₹460. What is the percentage increase?",
+    "options": [
+      "18%",
+      "15%",
+      "12%",
+      "20%"
+    ],
+    "answerIndex": 1,
+    "explanation": "Increase = 460 − 400 = 60. Percentage = 60/400 × 100 = 15%."
+  },
+  {
+    "id": "apt-q-002",
+    "topic": "quant",
+    "subtopic": "percentages",
+    "difficulty": 1,
+    "question": "If 35% of a number is 280, what is the number?",
+    "options": [
+      "750",
+      "840",
+      "800",
+      "980"
+    ],
+    "answerIndex": 2,
+    "explanation": "0.35 × N = 280 ⇒ N = 280/0.35 = 800."
+  },
+  {
+    "id": "apt-q-003",
+    "topic": "quant",
+    "subtopic": "percentages",
+    "difficulty": 2,
+    "question": "The price of sugar rises by 25%. By what percentage must a family reduce consumption so that expenditure stays the same?",
+    "options": [
+      "18%",
+      "25%",
+      "20%",
+      "15%"
+    ],
+    "answerIndex": 2,
+    "explanation": "Required reduction = 25/(100 + 25) × 100 = 20%."
+  },
+  {
+    "id": "apt-q-004",
+    "topic": "quant",
+    "subtopic": "percentages",
+    "difficulty": 2,
+    "question": "In an election between two candidates, the winner got 58% of the valid votes and won by 1,120 votes. How many valid votes were cast?",
+    "options": [
+      "7,000",
+      "8,000",
+      "6,500",
+      "7,500"
+    ],
+    "answerIndex": 0,
+    "explanation": "Margin = 58% − 42% = 16% of votes = 1,120 ⇒ total = 1,120/0.16 = 7,000."
+  },
+  {
+    "id": "apt-q-005",
+    "topic": "quant",
+    "subtopic": "percentages",
+    "difficulty": 2,
+    "question": "A number is first increased by 20% and then decreased by 20%. What is the net change?",
+    "options": [
+      "No change",
+      "4% increase",
+      "2% decrease",
+      "4% decrease"
+    ],
+    "answerIndex": 3,
+    "explanation": "Net factor = 1.2 × 0.8 = 0.96, i.e. a 4% decrease."
+  },
+  {
+    "id": "apt-q-006",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 1,
+    "question": "An article bought for ₹500 is sold for ₹575. What is the profit percentage?",
+    "options": [
+      "20%",
+      "17.5%",
+      "12%",
+      "15%"
+    ],
+    "answerIndex": 3,
+    "explanation": "Profit = 75. Profit % = 75/500 × 100 = 15%."
+  },
+  {
+    "id": "apt-q-007",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 2,
+    "question": "A shopkeeper marks goods 40% above cost price and allows a 10% discount. What is the profit percentage?",
+    "options": [
+      "28%",
+      "24%",
+      "30%",
+      "26%"
+    ],
+    "answerIndex": 3,
+    "explanation": "Let CP = 100. MP = 140. SP = 140 × 0.9 = 126. Profit = 26%."
+  },
+  {
+    "id": "apt-q-008",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 2,
+    "question": "By selling an article for ₹720, a man loses 10%. At what price should he sell it to gain 15%?",
+    "options": [
+      "₹920",
+      "₹950",
+      "₹900",
+      "₹880"
+    ],
+    "answerIndex": 0,
+    "explanation": "CP = 720/0.9 = 800. Required SP = 800 × 1.15 = ₹920."
+  },
+  {
+    "id": "apt-q-009",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 3,
+    "question": "A dishonest dealer sells goods at cost price but uses a 900 g weight instead of 1 kg. What is his gain percentage?",
+    "options": [
+      "9 1/11%",
+      "12%",
+      "10%",
+      "11 1/9%"
+    ],
+    "answerIndex": 3,
+    "explanation": "He gives 900 g but charges for 1000 g. Gain = 100/900 × 100 = 11 1/9%."
+  },
+  {
+    "id": "apt-q-010",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 3,
+    "question": "Two articles are sold for ₹1,200 each, one at 20% profit and the other at 20% loss. What is the overall result?",
+    "options": [
+      "No profit no loss",
+      "2% loss",
+      "4% gain",
+      "4% loss"
+    ],
+    "answerIndex": 3,
+    "explanation": "CP1 = 1200/1.2 = 1000, CP2 = 1200/0.8 = 1500. Total CP = 2500, SP = 2400. Loss = 100/2500 = 4%."
+  },
+  {
+    "id": "apt-q-011",
+    "topic": "quant",
+    "subtopic": "profit-loss",
+    "difficulty": 2,
+    "question": "A trader buys 12 pens for ₹100 and sells 10 pens for ₹100. What is his profit percentage?",
+    "options": [
+      "16%",
+      "25%",
+      "20%",
+      "18%"
+    ],
+    "answerIndex": 2,
+    "explanation": "CP per pen = 100/12, SP per pen = 10. Profit % = (10 − 25/3)/(25/3) × 100 = 20%."
+  },
+  {
+    "id": "apt-q-012",
+    "topic": "quant",
+    "subtopic": "simple-interest",
+    "difficulty": 1,
+    "question": "What is the simple interest on ₹8,000 at 6% per annum for 3 years?",
+    "options": [
+      "₹1,240",
+      "₹1,540",
+      "₹1,440",
+      "₹1,480"
+    ],
+    "answerIndex": 2,
+    "explanation": "SI = P × R × T / 100 = 8000 × 6 × 3 / 100 = ₹1,440."
+  },
+  {
+    "id": "apt-q-013",
+    "topic": "quant",
+    "subtopic": "simple-interest",
+    "difficulty": 2,
+    "question": "A sum of money doubles itself in 8 years at simple interest. What is the rate of interest?",
+    "options": [
+      "15%",
+      "12.5%",
+      "10%",
+      "12%"
+    ],
+    "answerIndex": 1,
+    "explanation": "Interest = P in 8 years ⇒ R = 100/8 = 12.5% p.a."
+  },
+  {
+    "id": "apt-q-014",
+    "topic": "quant",
+    "subtopic": "simple-interest",
+    "difficulty": 2,
+    "question": "A sum amounts to ₹7,800 in 3 years and to ₹8,400 in 5 years at simple interest. What is the principal?",
+    "options": [
+      "₹7,000",
+      "₹6,600",
+      "₹6,900",
+      "₹7,200"
+    ],
+    "answerIndex": 2,
+    "explanation": "Interest for 2 years = 600 ⇒ 300/year. P = 7800 − 3 × 300 = ₹6,900."
+  },
+  {
+    "id": "apt-q-015",
+    "topic": "quant",
+    "subtopic": "compound-interest",
+    "difficulty": 2,
+    "question": "What is the compound interest on ₹10,000 at 10% per annum for 2 years, compounded annually?",
+    "options": [
+      "₹2,050",
+      "₹2,100",
+      "₹2,210",
+      "₹2,000"
+    ],
+    "answerIndex": 1,
+    "explanation": "Amount = 10000 × 1.1² = 12,100. CI = ₹2,100."
+  },
+  {
+    "id": "apt-q-016",
+    "topic": "quant",
+    "subtopic": "compound-interest",
+    "difficulty": 3,
+    "question": "The difference between compound and simple interest on a sum for 2 years at 5% per annum is ₹25. What is the sum?",
+    "options": [
+      "₹10,000",
+      "₹8,000",
+      "₹9,000",
+      "₹12,500"
+    ],
+    "answerIndex": 0,
+    "explanation": "For 2 years, CI − SI = P(R/100)² ⇒ 25 = P × 0.0025 ⇒ P = ₹10,000."
+  },
+  {
+    "id": "apt-q-017",
+    "topic": "quant",
+    "subtopic": "ratio-proportion",
+    "difficulty": 1,
+    "question": "Divide ₹1,560 in the ratio 5 : 7. What is the larger share?",
+    "options": [
+      "₹910",
+      "₹650",
+      "₹860",
+      "₹780"
+    ],
+    "answerIndex": 0,
+    "explanation": "Total parts = 12. Larger share = 1560 × 7/12 = ₹910."
+  },
+  {
+    "id": "apt-q-018",
+    "topic": "quant",
+    "subtopic": "ratio-proportion",
+    "difficulty": 2,
+    "question": "If A : B = 2 : 3 and B : C = 4 : 5, what is A : B : C?",
+    "options": [
+      "8:12:15",
+      "8:12:20",
+      "2:3:5",
+      "4:6:5"
+    ],
+    "answerIndex": 0,
+    "explanation": "Make B common: A:B = 8:12, B:C = 12:15 ⇒ A:B:C = 8:12:15."
+  },
+  {
+    "id": "apt-q-019",
+    "topic": "quant",
+    "subtopic": "ratio-proportion",
+    "difficulty": 3,
+    "question": "The incomes of A and B are in the ratio 5 : 4 and their expenditures in the ratio 3 : 2. If each saves ₹1,600, what is A's income?",
+    "options": [
+      "₹4,800",
+      "₹3,600",
+      "₹3,200",
+      "₹4,000"
+    ],
+    "answerIndex": 3,
+    "explanation": "5x − 3y = 1600 and 4x − 2y = 1600 ⇒ y = 2x − 800 ⇒ 5x − 6x + 2400 = 1600 ⇒ x = 800. A's income = 5 × 800 = ₹4,000."
+  },
+  {
+    "id": "apt-q-020",
+    "topic": "quant",
+    "subtopic": "averages",
+    "difficulty": 2,
+    "question": "The average of 5 numbers is 24. If one number is removed, the average becomes 22. What number was removed?",
+    "options": [
+      "28",
+      "30",
+      "34",
+      "32"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sum of 5 = 120, sum of 4 = 88. Removed = 120 − 88 = 32."
+  },
+  {
+    "id": "apt-q-021",
+    "topic": "quant",
+    "subtopic": "averages",
+    "difficulty": 2,
+    "question": "The average age of 30 students is 15 years. When the teacher's age is included, the average rises by 1. What is the teacher's age?",
+    "options": [
+      "48",
+      "47",
+      "45",
+      "46"
+    ],
+    "answerIndex": 3,
+    "explanation": "New total = 31 × 16 = 496. Old total = 450. Teacher = 46 years."
+  },
+  {
+    "id": "apt-q-022",
+    "topic": "quant",
+    "subtopic": "averages",
+    "difficulty": 3,
+    "question": "A batsman has an average of 36 after 16 innings. He scores 87 in the 17th innings. By how much does his average increase?",
+    "options": [
+      "4",
+      "3",
+      "2",
+      "5"
+    ],
+    "answerIndex": 1,
+    "explanation": "New total = 16 × 36 + 87 = 663. New average = 663/17 = 39. Increase = 3."
+  },
+  {
+    "id": "apt-q-023",
+    "topic": "quant",
+    "subtopic": "time-work",
+    "difficulty": 1,
+    "question": "A can finish a work in 10 days and B in 15 days. In how many days can they finish it together?",
+    "options": [
+      "5",
+      "6",
+      "8",
+      "7"
+    ],
+    "answerIndex": 1,
+    "explanation": "Combined rate = 1/10 + 1/15 = 1/6 ⇒ 6 days."
+  },
+  {
+    "id": "apt-q-024",
+    "topic": "quant",
+    "subtopic": "time-work",
+    "difficulty": 2,
+    "question": "A and B together finish a work in 12 days. A alone takes 20 days. How long will B alone take?",
+    "options": [
+      "25",
+      "32",
+      "28",
+      "30"
+    ],
+    "answerIndex": 3,
+    "explanation": "B's rate = 1/12 − 1/20 = 1/30 ⇒ 30 days."
+  },
+  {
+    "id": "apt-q-025",
+    "topic": "quant",
+    "subtopic": "time-work",
+    "difficulty": 3,
+    "question": "A can do a job in 20 days and B in 30 days. They work together for 6 days, then A leaves. In how many more days will B finish the job?",
+    "options": [
+      "18",
+      "12",
+      "10",
+      "15"
+    ],
+    "answerIndex": 3,
+    "explanation": "Work in 6 days = 6 × (1/20 + 1/30) = 1/2. Remaining 1/2 at B's rate 1/30 ⇒ 15 days."
+  },
+  {
+    "id": "apt-q-026",
+    "topic": "quant",
+    "subtopic": "pipes-cisterns",
+    "difficulty": 2,
+    "question": "Pipe A fills a tank in 6 hours and pipe B empties it in 9 hours. If both are opened together, how long will it take to fill the tank?",
+    "options": [
+      "12 hours",
+      "20 hours",
+      "18 hours",
+      "15 hours"
+    ],
+    "answerIndex": 2,
+    "explanation": "Net rate = 1/6 − 1/9 = 1/18 ⇒ 18 hours."
+  },
+  {
+    "id": "apt-q-027",
+    "topic": "quant",
+    "subtopic": "pipes-cisterns",
+    "difficulty": 3,
+    "question": "Two pipes fill a tank in 20 and 30 minutes; an outlet empties the full tank in 15 minutes. If all three are opened, how long will the tank take to fill?",
+    "options": [
+      "75 minutes",
+      "45 minutes",
+      "60 minutes",
+      "50 minutes"
+    ],
+    "answerIndex": 2,
+    "explanation": "Net rate = 1/20 + 1/30 − 1/15 = (3 + 2 − 4)/60 = 1/60 ⇒ 60 minutes."
+  },
+  {
+    "id": "apt-q-028",
+    "topic": "quant",
+    "subtopic": "time-speed-distance",
+    "difficulty": 2,
+    "question": "A man travels to a place at 40 km/h and returns at 60 km/h. What is his average speed for the whole journey?",
+    "options": [
+      "52 km/h",
+      "50 km/h",
+      "45 km/h",
+      "48 km/h"
+    ],
+    "answerIndex": 3,
+    "explanation": "Average speed = 2xy/(x + y) = 2 × 40 × 60/100 = 48 km/h."
+  },
+  {
+    "id": "apt-q-029",
+    "topic": "quant",
+    "subtopic": "time-speed-distance",
+    "difficulty": 3,
+    "question": "Walking at 3/4 of his usual speed, a man reaches office 20 minutes late. What is his usual time?",
+    "options": [
+      "60 minutes",
+      "80 minutes",
+      "45 minutes",
+      "75 minutes"
+    ],
+    "answerIndex": 0,
+    "explanation": "At 3/4 speed time becomes 4/3 of usual: (4/3)t − t = 20 ⇒ t/3 = 20 ⇒ t = 60 minutes."
+  },
+  {
+    "id": "apt-q-030",
+    "topic": "quant",
+    "subtopic": "trains",
+    "difficulty": 2,
+    "question": "A 240 m long train passes a pole in 16 seconds. What is its speed in km/h?",
+    "options": [
+      "60",
+      "54",
+      "48",
+      "72"
+    ],
+    "answerIndex": 1,
+    "explanation": "Speed = 240/16 = 15 m/s = 15 × 18/5 = 54 km/h."
+  },
+  {
+    "id": "apt-q-031",
+    "topic": "quant",
+    "subtopic": "trains",
+    "difficulty": 2,
+    "question": "A 150 m long train running at 72 km/h crosses a 250 m long platform. How long does it take?",
+    "options": [
+      "22 s",
+      "20 s",
+      "18 s",
+      "25 s"
+    ],
+    "answerIndex": 1,
+    "explanation": "Distance = 150 + 250 = 400 m. Speed = 72 × 5/18 = 20 m/s. Time = 20 s."
+  },
+  {
+    "id": "apt-q-032",
+    "topic": "quant",
+    "subtopic": "trains",
+    "difficulty": 3,
+    "question": "Two trains 120 m and 180 m long run in opposite directions at 50 km/h and 40 km/h. How long do they take to cross each other?",
+    "options": [
+      "10 s",
+      "15 s",
+      "18 s",
+      "12 s"
+    ],
+    "answerIndex": 3,
+    "explanation": "Relative speed = 90 km/h = 25 m/s. Distance = 300 m. Time = 300/25 = 12 s."
+  },
+  {
+    "id": "apt-q-033",
+    "topic": "quant",
+    "subtopic": "boats-streams",
+    "difficulty": 2,
+    "question": "A boat's speed in still water is 15 km/h and the stream flows at 3 km/h. How long does it take to go 36 km downstream and come back?",
+    "options": [
+      "5.5 hours",
+      "4 hours",
+      "6 hours",
+      "5 hours"
+    ],
+    "answerIndex": 3,
+    "explanation": "Downstream 18 km/h: 36/18 = 2 h. Upstream 12 km/h: 36/12 = 3 h. Total 5 h."
+  },
+  {
+    "id": "apt-q-034",
+    "topic": "quant",
+    "subtopic": "boats-streams",
+    "difficulty": 3,
+    "question": "A boat goes 30 km upstream in 3 hours and 44 km downstream in 4 hours. What is the speed of the stream?",
+    "options": [
+      "2 km/h",
+      "1 km/h",
+      "0.5 km/h",
+      "1.5 km/h"
+    ],
+    "answerIndex": 2,
+    "explanation": "Upstream = 10 km/h, downstream = 11 km/h. Stream = (11 − 10)/2 = 0.5 km/h."
+  },
+  {
+    "id": "apt-q-035",
+    "topic": "quant",
+    "subtopic": "mixtures-alligation",
+    "difficulty": 2,
+    "question": "A 60-litre mixture has milk and water in the ratio 2 : 1. How much water must be added to make the ratio 1 : 1?",
+    "options": [
+      "20 litres",
+      "25 litres",
+      "15 litres",
+      "10 litres"
+    ],
+    "answerIndex": 0,
+    "explanation": "Milk = 40 L, water = 20 L. For 1 : 1 water must be 40 L ⇒ add 20 L."
+  },
+  {
+    "id": "apt-q-036",
+    "topic": "quant",
+    "subtopic": "mixtures-alligation",
+    "difficulty": 3,
+    "question": "In what ratio must rice costing ₹30/kg be mixed with rice costing ₹42/kg to get a mixture worth ₹35/kg?",
+    "options": [
+      "5:7",
+      "7:5",
+      "3:4",
+      "4:3"
+    ],
+    "answerIndex": 1,
+    "explanation": "Let x kg of ₹30 rice be mixed with y kg of ₹42 rice: 30x + 42y = 35(x + y) ⇒ 5x = 7y ⇒ x : y = 7 : 5 (cheaper : dearer). By alligation: (42 − 35) : (35 − 30) = 7 : 5. Check: (7 × 30 + 5 × 42)/12 = 420/12 = ₹35/kg."
+  },
+  {
+    "id": "apt-q-037",
+    "topic": "quant",
+    "subtopic": "number-system",
+    "difficulty": 1,
+    "question": "What is the unit digit of 7^95?",
+    "options": [
+      "9",
+      "3",
+      "7",
+      "1"
+    ],
+    "answerIndex": 1,
+    "explanation": "Unit digits of powers of 7 cycle 7, 9, 3, 1. 95 mod 4 = 3 ⇒ unit digit 3."
+  },
+  {
+    "id": "apt-q-038",
+    "topic": "quant",
+    "subtopic": "number-system",
+    "difficulty": 2,
+    "question": "What is the remainder when 2^31 is divided by 5?",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "1"
+    ],
+    "answerIndex": 1,
+    "explanation": "2^n mod 5 cycles 2, 4, 3, 1. 31 mod 4 = 3 ⇒ remainder 3."
+  },
+  {
+    "id": "apt-q-039",
+    "topic": "quant",
+    "subtopic": "number-system",
+    "difficulty": 2,
+    "question": "What is the sum of all natural numbers from 1 to 100 that are divisible by 7?",
+    "options": [
+      "714",
+      "742",
+      "735",
+      "728"
+    ],
+    "answerIndex": 2,
+    "explanation": "Multiples: 7, 14, …, 98 (14 terms). Sum = 7 × (14 × 15/2) = 735."
+  },
+  {
+    "id": "apt-q-040",
+    "topic": "quant",
+    "subtopic": "hcf-lcm",
+    "difficulty": 1,
+    "question": "What is the LCM of 12, 18 and 30?",
+    "options": [
+      "180",
+      "120",
+      "360",
+      "90"
+    ],
+    "answerIndex": 0,
+    "explanation": "12 = 2²·3, 18 = 2·3², 30 = 2·3·5. LCM = 2²·3²·5 = 180."
+  },
+  {
+    "id": "apt-q-041",
+    "topic": "quant",
+    "subtopic": "hcf-lcm",
+    "difficulty": 2,
+    "question": "The HCF of two numbers is 12 and their LCM is 336. If one number is 48, what is the other?",
+    "options": [
+      "84",
+      "96",
+      "72",
+      "64"
+    ],
+    "answerIndex": 0,
+    "explanation": "Product = HCF × LCM ⇒ other = 12 × 336/48 = 84."
+  },
+  {
+    "id": "apt-q-042",
+    "topic": "quant",
+    "subtopic": "hcf-lcm",
+    "difficulty": 2,
+    "question": "What is the least number which, when divided by 6, 9 and 15, leaves a remainder of 4 in each case?",
+    "options": [
+      "184",
+      "49",
+      "90",
+      "94"
+    ],
+    "answerIndex": 3,
+    "explanation": "LCM(6, 9, 15) = 90. Required number = 90 + 4 = 94."
+  },
+  {
+    "id": "apt-q-043",
+    "topic": "quant",
+    "subtopic": "ages",
+    "difficulty": 2,
+    "question": "The ages of A and B are in the ratio 4 : 5. After 6 years the ratio will be 6 : 7. What is B's present age?",
+    "options": [
+      "12",
+      "18",
+      "15",
+      "20"
+    ],
+    "answerIndex": 2,
+    "explanation": "(4x + 6)/(5x + 6) = 6/7 ⇒ 28x + 42 = 30x + 36 ⇒ x = 3. B = 5 × 3 = 15."
+  },
+  {
+    "id": "apt-q-044",
+    "topic": "quant",
+    "subtopic": "ages",
+    "difficulty": 2,
+    "question": "A father is 3 times as old as his son. After 10 years he will be twice as old as his son. What is the father's present age?",
+    "options": [
+      "40",
+      "30",
+      "45",
+      "36"
+    ],
+    "answerIndex": 1,
+    "explanation": "3s + 10 = 2(s + 10) ⇒ s = 10. Father = 30."
+  },
+  {
+    "id": "apt-q-045",
+    "topic": "quant",
+    "subtopic": "permutations-combinations",
+    "difficulty": 2,
+    "question": "In how many ways can the letters of the word LEVEL be arranged?",
+    "options": [
+      "120",
+      "60",
+      "30",
+      "20"
+    ],
+    "answerIndex": 2,
+    "explanation": "5 letters with L and E each repeated twice: 5!/(2! × 2!) = 120/4 = 30."
+  },
+  {
+    "id": "apt-q-046",
+    "topic": "quant",
+    "subtopic": "permutations-combinations",
+    "difficulty": 3,
+    "question": "A committee of 3 is to be chosen from 5 men and 4 women. In how many ways can it be formed with at least one woman?",
+    "options": [
+      "70",
+      "84",
+      "80",
+      "74"
+    ],
+    "answerIndex": 3,
+    "explanation": "Total C(9,3) = 84. All-men C(5,3) = 10. Required = 84 − 10 = 74."
+  },
+  {
+    "id": "apt-q-047",
+    "topic": "quant",
+    "subtopic": "probability",
+    "difficulty": 2,
+    "question": "Two dice are thrown. What is the probability that the sum is 8?",
+    "options": [
+      "7/36",
+      "1/6",
+      "5/36",
+      "1/9"
+    ],
+    "answerIndex": 2,
+    "explanation": "Favourable: (2,6), (3,5), (4,4), (5,3), (6,2) = 5 of 36."
+  },
+  {
+    "id": "apt-q-048",
+    "topic": "quant",
+    "subtopic": "probability",
+    "difficulty": 3,
+    "question": "A bag has 4 red and 6 blue balls. Two balls are drawn without replacement. What is the probability that both are red?",
+    "options": [
+      "1/15",
+      "4/25",
+      "1/5",
+      "2/15"
+    ],
+    "answerIndex": 3,
+    "explanation": "P = (4/10) × (3/9) = 12/90 = 2/15."
+  },
+  {
+    "id": "apt-q-049",
+    "topic": "quant",
+    "subtopic": "partnership",
+    "difficulty": 2,
+    "question": "A invests ₹40,000 for 12 months and B invests ₹60,000 for 8 months. Out of a profit of ₹24,000, what is A's share?",
+    "options": [
+      "₹12,000",
+      "₹14,400",
+      "₹10,000",
+      "₹9,600"
+    ],
+    "answerIndex": 0,
+    "explanation": "Ratio = 40000 × 12 : 60000 × 8 = 4,80,000 : 4,80,000 = 1 : 1. A's share = ₹12,000."
+  },
+  {
+    "id": "apt-q-050",
+    "topic": "quant",
+    "subtopic": "clocks",
+    "difficulty": 2,
+    "question": "What is the angle between the hour and minute hands of a clock at 3:40?",
+    "options": [
+      "130°",
+      "140°",
+      "125°",
+      "120°"
+    ],
+    "answerIndex": 0,
+    "explanation": "Angle = |30H − 5.5M| = |90 − 220| = 130°."
+  },
+  {
+    "id": "apt-l-001",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 1,
+    "question": "Find the next term: 2, 6, 12, 20, 30, ?",
+    "options": [
+      "48",
+      "40",
+      "42",
+      "44"
+    ],
+    "answerIndex": 2,
+    "explanation": "Terms are n(n + 1): 1·2, 2·3, …, 6·7 = 42."
+  },
+  {
+    "id": "apt-l-002",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 1,
+    "question": "Find the next term: 3, 9, 27, 81, ?",
+    "options": [
+      "324",
+      "729",
+      "162",
+      "243"
+    ],
+    "answerIndex": 3,
+    "explanation": "Each term is multiplied by 3: 81 × 3 = 243."
+  },
+  {
+    "id": "apt-l-003",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 2,
+    "question": "Find the next term: 5, 11, 23, 47, 95, ?",
+    "options": [
+      "191",
+      "189",
+      "193",
+      "190"
+    ],
+    "answerIndex": 0,
+    "explanation": "Each term = previous × 2 + 1: 95 × 2 + 1 = 191."
+  },
+  {
+    "id": "apt-l-004",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 2,
+    "question": "Find the next term: 2, 5, 10, 17, 26, ?",
+    "options": [
+      "36",
+      "37",
+      "38",
+      "35"
+    ],
+    "answerIndex": 1,
+    "explanation": "Terms are n² + 1: 6² + 1 = 37."
+  },
+  {
+    "id": "apt-l-005",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 2,
+    "question": "Find the next term: 7, 10, 8, 11, 9, 12, ?",
+    "options": [
+      "7",
+      "10",
+      "14",
+      "13"
+    ],
+    "answerIndex": 1,
+    "explanation": "Alternately +3 and −2: 12 − 2 = 10."
+  },
+  {
+    "id": "apt-l-006",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 3,
+    "question": "Find the next term: 4, 6, 12, 30, 90, ?",
+    "options": [
+      "405",
+      "315",
+      "270",
+      "360"
+    ],
+    "answerIndex": 1,
+    "explanation": "Multipliers are 1.5, 2, 2.5, 3, 3.5: 90 × 3.5 = 315."
+  },
+  {
+    "id": "apt-l-007",
+    "topic": "logical",
+    "subtopic": "number-series",
+    "difficulty": 2,
+    "question": "Find the next term: 1, 2, 6, 24, 120, ?",
+    "options": [
+      "720",
+      "600",
+      "840",
+      "960"
+    ],
+    "answerIndex": 0,
+    "explanation": "Factorials: 6! = 720."
+  },
+  {
+    "id": "apt-l-008",
+    "topic": "logical",
+    "subtopic": "letter-series",
+    "difficulty": 2,
+    "question": "Find the next term: A, C, F, J, O, ?",
+    "options": [
+      "U",
+      "V",
+      "W",
+      "T"
+    ],
+    "answerIndex": 0,
+    "explanation": "Gaps are +2, +3, +4, +5, +6: O (15) + 6 = U (21)."
+  },
+  {
+    "id": "apt-l-009",
+    "topic": "logical",
+    "subtopic": "letter-series",
+    "difficulty": 2,
+    "question": "Find the next term: AZ, BY, CX, DW, ?",
+    "options": [
+      "FV",
+      "EW",
+      "EU",
+      "EV"
+    ],
+    "answerIndex": 3,
+    "explanation": "First letter moves forward, second moves backward: E and V."
+  },
+  {
+    "id": "apt-l-010",
+    "topic": "logical",
+    "subtopic": "letter-series",
+    "difficulty": 3,
+    "question": "Find the next term: B2, D4, G7, K11, ?",
+    "options": [
+      "O15",
+      "P15",
+      "Q17",
+      "P16"
+    ],
+    "answerIndex": 3,
+    "explanation": "Letters advance by +2, +3, +4, +5 and the number is the letter's position: K (11) + 5 = P (16)."
+  },
+  {
+    "id": "apt-l-011",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 1,
+    "question": "If CAT is coded as DBU, how is DOG coded?",
+    "options": [
+      "DPH",
+      "FPH",
+      "EPH",
+      "EOH"
+    ],
+    "answerIndex": 2,
+    "explanation": "Each letter is shifted forward by 1: D→E, O→P, G→H."
+  },
+  {
+    "id": "apt-l-012",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 2,
+    "question": "If MONKEY is written as XDJMNL, how is TIGER written?",
+    "options": [
+      "QDFHS",
+      "QDFGS",
+      "RDFHS",
+      "SHFDQ"
+    ],
+    "answerIndex": 0,
+    "explanation": "The word is reversed and each letter moved back by 1: TIGER → REGIT → QDFHS."
+  },
+  {
+    "id": "apt-l-013",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 2,
+    "question": "If ROSE = 6821, CHAIR = 73456 and PREACH = 961473, what is SEARCH?",
+    "options": [
+      "214673",
+      "241673",
+      "214763",
+      "216473"
+    ],
+    "answerIndex": 0,
+    "explanation": "From the codes: S=2, E=1, A=4, R=6, C=7, H=3 ⇒ SEARCH = 214673."
+  },
+  {
+    "id": "apt-l-014",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 3,
+    "question": "If COMPUTER is coded as RFUVQNPC, how is MEDICINE coded?",
+    "options": [
+      "MFEJDJOE",
+      "EOJDJEFM",
+      "EOJDJFEM",
+      "EOJDEJFM"
+    ],
+    "answerIndex": 1,
+    "explanation": "The word is reversed; the first and last letters of the reversed word stay, the middle letters move +1: ENICIDEM → EOJDJEFM."
+  },
+  {
+    "id": "apt-l-015",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 1,
+    "question": "If each letter is replaced by its position in the alphabet, what is the sum for the word BAD?",
+    "options": [
+      "6",
+      "8",
+      "7",
+      "9"
+    ],
+    "answerIndex": 2,
+    "explanation": "B + A + D = 2 + 1 + 4 = 7."
+  },
+  {
+    "id": "apt-l-016",
+    "topic": "logical",
+    "subtopic": "coding-decoding",
+    "difficulty": 2,
+    "question": "In a certain code, 2 = 6, 3 = 12 and 4 = 20. What is 6 = ?",
+    "options": [
+      "30",
+      "36",
+      "48",
+      "42"
+    ],
+    "answerIndex": 3,
+    "explanation": "Rule: n × (n + 1). 6 × 7 = 42."
+  },
+  {
+    "id": "apt-l-017",
+    "topic": "logical",
+    "subtopic": "blood-relations",
+    "difficulty": 1,
+    "question": "Pointing to a man, Riya says, \"He is the son of my grandfather's only son.\" How is the man related to Riya?",
+    "options": [
+      "Father",
+      "Uncle",
+      "Cousin",
+      "Brother"
+    ],
+    "answerIndex": 3,
+    "explanation": "Grandfather's only son is Riya's father; his son is Riya's brother."
+  },
+  {
+    "id": "apt-l-018",
+    "topic": "logical",
+    "subtopic": "blood-relations",
+    "difficulty": 2,
+    "question": "A is B's sister. C is B's mother. D is C's father. How is A related to D?",
+    "options": [
+      "Daughter",
+      "Granddaughter",
+      "Niece",
+      "Grandmother"
+    ],
+    "answerIndex": 1,
+    "explanation": "A is C's daughter and C is D's child, so A is D's granddaughter."
+  },
+  {
+    "id": "apt-l-019",
+    "topic": "logical",
+    "subtopic": "blood-relations",
+    "difficulty": 2,
+    "question": "P is the brother of Q. R is the father of P. S is the sister of R. How is S related to Q?",
+    "options": [
+      "Aunt",
+      "Mother",
+      "Cousin",
+      "Sister"
+    ],
+    "answerIndex": 0,
+    "explanation": "Q is R's child; S is R's sister, so S is Q's aunt."
+  },
+  {
+    "id": "apt-l-020",
+    "topic": "logical",
+    "subtopic": "blood-relations",
+    "difficulty": 3,
+    "question": "Introducing a woman, Arun said, \"Her mother is the only daughter of my mother.\" How is Arun related to the woman?",
+    "options": [
+      "Father",
+      "Brother",
+      "Grandfather",
+      "Maternal uncle"
+    ],
+    "answerIndex": 3,
+    "explanation": "The only daughter of Arun's mother is Arun's sister; the woman is his sister's daughter, so Arun is her maternal uncle."
+  },
+  {
+    "id": "apt-l-021",
+    "topic": "logical",
+    "subtopic": "blood-relations",
+    "difficulty": 3,
+    "question": "If A + B means A is the mother of B, A − B means A is the brother of B and A × B means A is the father of B, what does P + Q − R mean?",
+    "options": [
+      "P is the aunt of R",
+      "P is the sister of R",
+      "P is the mother of R",
+      "R is the son of P"
+    ],
+    "answerIndex": 2,
+    "explanation": "P is Q's mother and Q is R's brother, so P is R's mother. R's gender is unknown, so \"R is the son of P\" cannot be concluded."
+  },
+  {
+    "id": "apt-l-022",
+    "topic": "logical",
+    "subtopic": "directions",
+    "difficulty": 1,
+    "question": "Ravi walks 10 m north, turns right and walks 6 m, then turns right again and walks 10 m. Where is he now relative to the start?",
+    "options": [
+      "16 m East",
+      "10 m North",
+      "6 m West",
+      "6 m East"
+    ],
+    "answerIndex": 3,
+    "explanation": "North 10, east 6, south 10: he ends 6 m east of the start."
+  },
+  {
+    "id": "apt-l-023",
+    "topic": "logical",
+    "subtopic": "directions",
+    "difficulty": 2,
+    "question": "A man walks 5 km south, turns left and walks 3 km, then turns left again and walks 9 km. In which direction is he from the starting point?",
+    "options": [
+      "North-West",
+      "South-East",
+      "North-East",
+      "East"
+    ],
+    "answerIndex": 2,
+    "explanation": "Net displacement: 3 km east and 9 − 5 = 4 km north, i.e. north-east of the start."
+  },
+  {
+    "id": "apt-l-024",
+    "topic": "logical",
+    "subtopic": "directions",
+    "difficulty": 2,
+    "question": "A person facing north turns 90° clockwise and then 135° anticlockwise. Which direction is he facing now?",
+    "options": [
+      "North-West",
+      "South-West",
+      "West",
+      "North-East"
+    ],
+    "answerIndex": 0,
+    "explanation": "Net turn = 90° − 135° = 45° anticlockwise from north ⇒ north-west."
+  },
+  {
+    "id": "apt-l-025",
+    "topic": "logical",
+    "subtopic": "directions",
+    "difficulty": 2,
+    "question": "A and B start from the same point. A walks 8 km east then 6 km north; B walks 3 km west then 6 km north. How far apart are they?",
+    "options": [
+      "11 km",
+      "14 km",
+      "12 km",
+      "10 km"
+    ],
+    "answerIndex": 0,
+    "explanation": "Both are 6 km north; horizontally A is 8 km east and B 3 km west ⇒ 11 km apart."
+  },
+  {
+    "id": "apt-l-026",
+    "topic": "logical",
+    "subtopic": "syllogisms",
+    "difficulty": 2,
+    "question": "Statements: All cats are dogs. All dogs are birds. Conclusions: I. All cats are birds. II. Some birds are cats.",
+    "options": [
+      "Only I follows",
+      "Both I and II follow",
+      "Only II follows",
+      "Neither follows"
+    ],
+    "answerIndex": 1,
+    "explanation": "All cats ⊂ dogs ⊂ birds, so all cats are birds (I). Conversely some birds are cats (II)."
+  },
+  {
+    "id": "apt-l-027",
+    "topic": "logical",
+    "subtopic": "syllogisms",
+    "difficulty": 2,
+    "question": "Statements: Some pens are books. No book is a table. Conclusions: I. Some pens are not tables. II. No pen is a table.",
+    "options": [
+      "Only II follows",
+      "Neither follows",
+      "Only I follows",
+      "Both I and II follow"
+    ],
+    "answerIndex": 2,
+    "explanation": "The pens that are books cannot be tables, so I follows. Other pens may be tables, so II does not follow."
+  },
+  {
+    "id": "apt-l-028",
+    "topic": "logical",
+    "subtopic": "syllogisms",
+    "difficulty": 3,
+    "question": "Statements: All roses are flowers. Some flowers are red. Conclusions: I. Some roses are red. II. All red things are flowers.",
+    "options": [
+      "Only II follows",
+      "Only I follows",
+      "Neither follows",
+      "Both I and II follow"
+    ],
+    "answerIndex": 2,
+    "explanation": "The red flowers need not be roses, and nothing is said about all red things. Neither follows."
+  },
+  {
+    "id": "apt-l-029",
+    "topic": "logical",
+    "subtopic": "syllogisms",
+    "difficulty": 3,
+    "question": "Statements: No man is a lion. Some lions are cats. Conclusions: I. Some cats are not men. II. No cat is a man.",
+    "options": [
+      "Only II follows",
+      "Only I follows",
+      "Neither follows",
+      "Both I and II follow"
+    ],
+    "answerIndex": 1,
+    "explanation": "The cats that are lions cannot be men, so I follows. Other cats are undetermined, so II does not follow."
+  },
+  {
+    "id": "apt-l-030",
+    "topic": "logical",
+    "subtopic": "syllogisms",
+    "difficulty": 3,
+    "question": "Statements: A ≥ B > C and C < D ≤ E. Conclusions: I. A > C. II. E > C.",
+    "options": [
+      "Only I follows",
+      "Neither follows",
+      "Both I and II follow",
+      "Only II follows"
+    ],
+    "answerIndex": 2,
+    "explanation": "A ≥ B > C gives A > C. C < D ≤ E gives E > C. Both follow."
+  },
+  {
+    "id": "apt-l-031",
+    "topic": "logical",
+    "subtopic": "inequalities",
+    "difficulty": 2,
+    "question": "If P > Q, Q ≥ R and R > S, which of the following is definitely true?",
+    "options": [
+      "P > S",
+      "Q < S",
+      "P = R",
+      "S > Q"
+    ],
+    "answerIndex": 0,
+    "explanation": "P > Q ≥ R > S ⇒ P > S."
+  },
+  {
+    "id": "apt-l-032",
+    "topic": "logical",
+    "subtopic": "seating-arrangement",
+    "difficulty": 2,
+    "question": "Five friends A, B, C, D and E sit in a row facing north. C is in the middle, A is to the immediate left of C, B is at the right end and E is not at the left end. Who is at the left end?",
+    "options": [
+      "A",
+      "B",
+      "E",
+      "D"
+    ],
+    "answerIndex": 3,
+    "explanation": "Positions 1–5 from left: C = 3, A = 2, B = 5. E cannot be 1, so E = 4 and D = 1."
+  },
+  {
+    "id": "apt-l-033",
+    "topic": "logical",
+    "subtopic": "seating-arrangement",
+    "difficulty": 3,
+    "question": "P, Q, R, S, T and U sit around a circular table facing the centre. P is opposite S. Q is to the immediate right of P. R is opposite Q. T is not next to P. Who sits to the immediate left of P?",
+    "options": [
+      "R",
+      "Q",
+      "U",
+      "T"
+    ],
+    "answerIndex": 2,
+    "explanation": "Facing the centre, right is anticlockwise. Fix P; Q is next to P on one side and R opposite Q. The two free seats are next to P and next to S; T cannot be next to P, so U is to P's immediate left."
+  },
+  {
+    "id": "apt-l-034",
+    "topic": "logical",
+    "subtopic": "analogies",
+    "difficulty": 1,
+    "question": "Doctor : Hospital :: Teacher : ?",
+    "options": [
+      "Book",
+      "School",
+      "Library",
+      "Student"
+    ],
+    "answerIndex": 1,
+    "explanation": "A doctor works in a hospital; a teacher works in a school."
+  },
+  {
+    "id": "apt-l-035",
+    "topic": "logical",
+    "subtopic": "analogies",
+    "difficulty": 2,
+    "question": "8 : 512 :: 6 : ?",
+    "options": [
+      "256",
+      "36",
+      "343",
+      "216"
+    ],
+    "answerIndex": 3,
+    "explanation": "512 = 8³, so 6³ = 216."
+  },
+  {
+    "id": "apt-l-036",
+    "topic": "logical",
+    "subtopic": "analogies",
+    "difficulty": 2,
+    "question": "ACE : BDF :: GIK : ?",
+    "options": [
+      "HJL",
+      "IJL",
+      "HIJ",
+      "HKL"
+    ],
+    "answerIndex": 0,
+    "explanation": "Each letter moves forward by 1: G→H, I→J, K→L."
+  },
+  {
+    "id": "apt-l-037",
+    "topic": "logical",
+    "subtopic": "odd-one-out",
+    "difficulty": 1,
+    "question": "Find the odd one out: Apple, Mango, Potato, Banana",
+    "options": [
+      "Mango",
+      "Banana",
+      "Apple",
+      "Potato"
+    ],
+    "answerIndex": 3,
+    "explanation": "Potato is a vegetable; the others are fruits."
+  },
+  {
+    "id": "apt-l-038",
+    "topic": "logical",
+    "subtopic": "odd-one-out",
+    "difficulty": 2,
+    "question": "Find the odd one out: 27, 64, 125, 144",
+    "options": [
+      "125",
+      "27",
+      "144",
+      "64"
+    ],
+    "answerIndex": 2,
+    "explanation": "27, 64 and 125 are perfect cubes; 144 is not."
+  },
+  {
+    "id": "apt-l-039",
+    "topic": "logical",
+    "subtopic": "odd-one-out",
+    "difficulty": 2,
+    "question": "Find the odd one out: 2, 3, 5, 9, 11",
+    "options": [
+      "11",
+      "2",
+      "5",
+      "9"
+    ],
+    "answerIndex": 3,
+    "explanation": "All except 9 are prime numbers."
+  },
+  {
+    "id": "apt-l-040",
+    "topic": "logical",
+    "subtopic": "calendars",
+    "difficulty": 2,
+    "question": "If 1 January 2023 was a Sunday, what day of the week was 1 January 2024?",
+    "options": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Saturday"
+    ],
+    "answerIndex": 1,
+    "explanation": "2023 is not a leap year, so it has 1 odd day: Sunday + 1 = Monday."
+  },
+  {
+    "id": "apt-l-041",
+    "topic": "logical",
+    "subtopic": "calendars",
+    "difficulty": 3,
+    "question": "What day of the week was 15 August 1947?",
+    "options": [
+      "Friday",
+      "Sunday",
+      "Thursday",
+      "Saturday"
+    ],
+    "answerIndex": 0,
+    "explanation": "Counting odd days up to 15 August 1947 gives 5 ⇒ Friday."
+  },
+  {
+    "id": "apt-l-042",
+    "topic": "logical",
+    "subtopic": "calendars",
+    "difficulty": 2,
+    "question": "How many odd days are there in a leap year?",
+    "options": [
+      "3",
+      "2",
+      "1",
+      "0"
+    ],
+    "answerIndex": 1,
+    "explanation": "366 days = 52 weeks + 2 days ⇒ 2 odd days."
+  },
+  {
+    "id": "apt-l-043",
+    "topic": "logical",
+    "subtopic": "ranking-order",
+    "difficulty": 1,
+    "question": "Ram is 7th from the top and 26th from the bottom in his class. How many students are in the class?",
+    "options": [
+      "32",
+      "31",
+      "34",
+      "33"
+    ],
+    "answerIndex": 0,
+    "explanation": "Total = 7 + 26 − 1 = 32."
+  },
+  {
+    "id": "apt-l-044",
+    "topic": "logical",
+    "subtopic": "ranking-order",
+    "difficulty": 2,
+    "question": "In a row of 40 students, A is 12th from the left and B is 18th from the right. How many students are between them?",
+    "options": [
+      "9",
+      "10",
+      "12",
+      "11"
+    ],
+    "answerIndex": 1,
+    "explanation": "B is 40 − 18 + 1 = 23rd from the left. Between 12 and 23 there are 10 students."
+  },
+  {
+    "id": "apt-l-045",
+    "topic": "logical",
+    "subtopic": "statement-assumption",
+    "difficulty": 2,
+    "question": "Statement: \"The government has made helmets compulsory for two-wheeler riders.\" Assumptions: I. Helmets reduce the severity of head injuries. II. People never wear helmets voluntarily.",
+    "options": [
+      "Only I is implicit",
+      "Neither is implicit",
+      "Only II is implicit",
+      "Both are implicit"
+    ],
+    "answerIndex": 0,
+    "explanation": "The rule assumes helmets protect riders (I). It does not assume nobody wears them voluntarily (II is too extreme)."
+  },
+  {
+    "id": "apt-l-046",
+    "topic": "logical",
+    "subtopic": "data-sufficiency",
+    "difficulty": 2,
+    "question": "What is the value of x? I. 2x + 3 = 11. II. x² = 16.",
+    "options": [
+      "Either alone is sufficient",
+      "Both together are needed",
+      "I alone is sufficient",
+      "II alone is sufficient"
+    ],
+    "answerIndex": 2,
+    "explanation": "I gives x = 4. II gives x = ±4, which is not unique."
+  },
+  {
+    "id": "apt-l-047",
+    "topic": "logical",
+    "subtopic": "data-sufficiency",
+    "difficulty": 3,
+    "question": "Is the integer n even? I. 3n is even. II. n + 5 is odd.",
+    "options": [
+      "I alone is sufficient",
+      "II alone is sufficient",
+      "Both together are needed",
+      "Either alone is sufficient"
+    ],
+    "answerIndex": 3,
+    "explanation": "3n even ⇒ n even. n + 5 odd ⇒ n even. Each statement alone answers the question."
+  },
+  {
+    "id": "apt-l-048",
+    "topic": "logical",
+    "subtopic": "cubes",
+    "difficulty": 3,
+    "question": "A cube of side 4 cm is painted on all faces and cut into 1 cm cubes. How many small cubes have exactly two faces painted?",
+    "options": [
+      "24",
+      "8",
+      "16",
+      "32"
+    ],
+    "answerIndex": 0,
+    "explanation": "Two-face cubes lie on edges excluding corners: 12 × (4 − 2) = 24."
+  },
+  {
+    "id": "apt-l-049",
+    "topic": "logical",
+    "subtopic": "cubes",
+    "difficulty": 2,
+    "question": "A cube of side 5 cm is painted on all faces and cut into 1 cm cubes. How many small cubes have no painted face?",
+    "options": [
+      "36",
+      "48",
+      "64",
+      "27"
+    ],
+    "answerIndex": 3,
+    "explanation": "Unpainted cubes form the inner (5 − 2)³ = 27 block."
+  },
+  {
+    "id": "apt-l-050",
+    "topic": "logical",
+    "subtopic": "counting-figures",
+    "difficulty": 2,
+    "question": "In a triangle, two lines are drawn from one vertex to the opposite side. How many triangles are there in the figure?",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "3"
+    ],
+    "answerIndex": 2,
+    "explanation": "There are 4 lines from the vertex to the base; any 2 of them form a triangle: C(4, 2) = 6."
+  },
+  {
+    "id": "apt-v-001",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 1,
+    "question": "Choose the word closest in meaning to ABUNDANT.",
+    "options": [
+      "Scarce",
+      "Small",
+      "Rare",
+      "Plentiful"
+    ],
+    "answerIndex": 3,
+    "explanation": "Abundant means plentiful."
+  },
+  {
+    "id": "apt-v-002",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 2,
+    "question": "Choose the word closest in meaning to CANDID.",
+    "options": [
+      "Clever",
+      "Secretive",
+      "Frank",
+      "Rude"
+    ],
+    "answerIndex": 2,
+    "explanation": "Candid means frank."
+  },
+  {
+    "id": "apt-v-003",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 2,
+    "question": "Choose the word closest in meaning to METICULOUS.",
+    "options": [
+      "Careless",
+      "Painstaking",
+      "Hasty",
+      "Lazy"
+    ],
+    "answerIndex": 1,
+    "explanation": "Meticulous means painstaking."
+  },
+  {
+    "id": "apt-v-004",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 2,
+    "question": "Choose the word closest in meaning to OBSOLETE.",
+    "options": [
+      "Useful",
+      "Rare",
+      "Outdated",
+      "Modern"
+    ],
+    "answerIndex": 2,
+    "explanation": "Obsolete means outdated."
+  },
+  {
+    "id": "apt-v-005",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 3,
+    "question": "Choose the word closest in meaning to EPHEMERAL.",
+    "options": [
+      "Short-lived",
+      "Fragile",
+      "Eternal",
+      "Heavenly"
+    ],
+    "answerIndex": 0,
+    "explanation": "Ephemeral means short-lived."
+  },
+  {
+    "id": "apt-v-006",
+    "topic": "verbal",
+    "subtopic": "synonyms",
+    "difficulty": 3,
+    "question": "Choose the word closest in meaning to PRAGMATIC.",
+    "options": [
+      "Theoretical",
+      "Dogmatic",
+      "Practical",
+      "Idealistic"
+    ],
+    "answerIndex": 2,
+    "explanation": "Pragmatic means practical."
+  },
+  {
+    "id": "apt-v-007",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 1,
+    "question": "Choose the word opposite in meaning to ANCIENT.",
+    "options": [
+      "Modern",
+      "Historic",
+      "Antique",
+      "Old"
+    ],
+    "answerIndex": 0,
+    "explanation": "The opposite of ancient is modern."
+  },
+  {
+    "id": "apt-v-008",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 2,
+    "question": "Choose the word opposite in meaning to BENEVOLENT.",
+    "options": [
+      "Charitable",
+      "Malevolent",
+      "Generous",
+      "Kind"
+    ],
+    "answerIndex": 1,
+    "explanation": "The opposite of benevolent is malevolent."
+  },
+  {
+    "id": "apt-v-009",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 2,
+    "question": "Choose the word opposite in meaning to TRANSPARENT.",
+    "options": [
+      "Obvious",
+      "Clear",
+      "Opaque",
+      "Lucid"
+    ],
+    "answerIndex": 2,
+    "explanation": "The opposite of transparent is opaque."
+  },
+  {
+    "id": "apt-v-010",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 3,
+    "question": "Choose the word opposite in meaning to LOQUACIOUS.",
+    "options": [
+      "Talkative",
+      "Garrulous",
+      "Verbose",
+      "Taciturn"
+    ],
+    "answerIndex": 3,
+    "explanation": "The opposite of loquacious is taciturn."
+  },
+  {
+    "id": "apt-v-011",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 2,
+    "question": "Choose the word opposite in meaning to FRUGAL.",
+    "options": [
+      "Extravagant",
+      "Careful",
+      "Economical",
+      "Thrifty"
+    ],
+    "answerIndex": 0,
+    "explanation": "The opposite of frugal is extravagant."
+  },
+  {
+    "id": "apt-v-012",
+    "topic": "verbal",
+    "subtopic": "antonyms",
+    "difficulty": 3,
+    "question": "Choose the word opposite in meaning to AMELIORATE.",
+    "options": [
+      "Ease",
+      "Improve",
+      "Enhance",
+      "Worsen"
+    ],
+    "answerIndex": 3,
+    "explanation": "The opposite of ameliorate is worsen."
+  },
+  {
+    "id": "apt-v-013",
+    "topic": "verbal",
+    "subtopic": "sentence-correction",
+    "difficulty": 1,
+    "question": "Choose the grammatically correct sentence.",
+    "options": [
+      "She don't like coffee.",
+      "She doesn't likes coffee.",
+      "She doesn't like coffee.",
+      "She not like coffee."
+    ],
+    "answerIndex": 2,
+    "explanation": "A third-person singular subject takes \"doesn't\" followed by the base verb \"like\"."
+  },
+  {
+    "id": "apt-v-014",
+    "topic": "verbal",
+    "subtopic": "sentence-correction",
+    "difficulty": 2,
+    "question": "Choose the correct sentence.",
+    "options": [
+      "He returned to back home.",
+      "He returned back home.",
+      "He has returned back to home.",
+      "He returned home."
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Returned\" already means came back, so \"back\" is redundant; \"home\" takes no preposition here."
+  },
+  {
+    "id": "apt-v-015",
+    "topic": "verbal",
+    "subtopic": "error-spotting",
+    "difficulty": 3,
+    "question": "Identify the part of the sentence with an error: \"One of my friend / is going / to Delhi / tomorrow.\"",
+    "options": [
+      "to Delhi",
+      "One of my friend",
+      "tomorrow",
+      "is going"
+    ],
+    "answerIndex": 1,
+    "explanation": "\"One of\" must be followed by a plural noun: \"One of my friends\"."
+  },
+  {
+    "id": "apt-v-016",
+    "topic": "verbal",
+    "subtopic": "error-spotting",
+    "difficulty": 3,
+    "question": "Identify the part of the sentence with an error: \"The quality of these mangoes / are not / as good as / last year's.\"",
+    "options": [
+      "The quality of these mangoes",
+      "are not",
+      "last year's",
+      "as good as"
+    ],
+    "answerIndex": 1,
+    "explanation": "The subject is \"quality\" (singular), so the verb should be \"is not\"."
+  },
+  {
+    "id": "apt-v-017",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "Each of the students ___ submitted the assignment.",
+    "options": [
+      "were",
+      "are",
+      "have",
+      "has"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Each\" is singular and takes \"has\"."
+  },
+  {
+    "id": "apt-v-018",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "Neither the manager nor the employees ___ present at the meeting.",
+    "options": [
+      "were",
+      "is",
+      "was",
+      "has been"
+    ],
+    "answerIndex": 0,
+    "explanation": "With \"neither…nor\", the verb agrees with the nearer subject, \"employees\" (plural)."
+  },
+  {
+    "id": "apt-v-019",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 1,
+    "question": "I have been working here ___ 2019.",
+    "options": [
+      "since",
+      "by",
+      "for",
+      "from"
+    ],
+    "answerIndex": 0,
+    "explanation": "\"Since\" is used with a point in time."
+  },
+  {
+    "id": "apt-v-020",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "He is senior ___ me by two years.",
+    "options": [
+      "from",
+      "than",
+      "over",
+      "to"
+    ],
+    "answerIndex": 3,
+    "explanation": "Latin comparatives such as senior, junior and superior take \"to\"."
+  },
+  {
+    "id": "apt-v-021",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "If I ___ a bird, I would fly over the mountains.",
+    "options": [
+      "were",
+      "was",
+      "am",
+      "be"
+    ],
+    "answerIndex": 0,
+    "explanation": "Hypothetical conditionals use the subjunctive \"were\" for all subjects."
+  },
+  {
+    "id": "apt-v-022",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "Despite his best efforts, he could not ___ the deadline.",
+    "options": [
+      "attend",
+      "complete",
+      "meet",
+      "fulfil"
+    ],
+    "answerIndex": 2,
+    "explanation": "The standard collocation is \"meet a deadline\"."
+  },
+  {
+    "id": "apt-v-023",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "The new policy will ___ effect from next month.",
+    "options": [
+      "take",
+      "bring",
+      "come",
+      "make"
+    ],
+    "answerIndex": 0,
+    "explanation": "The idiom is \"take effect\"."
+  },
+  {
+    "id": "apt-v-024",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 3,
+    "question": "Her ___ remarks offended everyone at the meeting.",
+    "options": [
+      "tactless",
+      "tactful",
+      "diplomatic",
+      "courteous"
+    ],
+    "answerIndex": 0,
+    "explanation": "Only a tactless remark would offend people."
+  },
+  {
+    "id": "apt-v-025",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 2,
+    "question": "He was accused ___ stealing the documents.",
+    "options": [
+      "for",
+      "on",
+      "with",
+      "of"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Accused\" takes the preposition \"of\"."
+  },
+  {
+    "id": "apt-v-026",
+    "topic": "verbal",
+    "subtopic": "fill-in-the-blanks",
+    "difficulty": 1,
+    "question": "The thief was caught red-___.",
+    "options": [
+      "footed",
+      "handed",
+      "blooded",
+      "faced"
+    ],
+    "answerIndex": 1,
+    "explanation": "\"Caught red-handed\" means caught in the act."
+  },
+  {
+    "id": "apt-v-027",
+    "topic": "verbal",
+    "subtopic": "idioms",
+    "difficulty": 1,
+    "question": "What does the idiom \"break the ice\" mean?",
+    "options": [
+      "To break something cold",
+      "To start a conversation in an awkward situation",
+      "To win an argument",
+      "To end a friendship"
+    ],
+    "answerIndex": 1,
+    "explanation": "\"break the ice\" means: to start a conversation in an awkward situation."
+  },
+  {
+    "id": "apt-v-028",
+    "topic": "verbal",
+    "subtopic": "idioms",
+    "difficulty": 2,
+    "question": "What does the idiom \"a piece of cake\" mean?",
+    "options": [
+      "Something sweet but harmful",
+      "Something very easy",
+      "A small reward",
+      "A shared prize"
+    ],
+    "answerIndex": 1,
+    "explanation": "\"a piece of cake\" means: something very easy."
+  },
+  {
+    "id": "apt-v-029",
+    "topic": "verbal",
+    "subtopic": "idioms",
+    "difficulty": 2,
+    "question": "What does the idiom \"burn the midnight oil\" mean?",
+    "options": [
+      "To start a fire",
+      "To waste resources",
+      "To celebrate late",
+      "To work or study late into the night"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"burn the midnight oil\" means: to work or study late into the night."
+  },
+  {
+    "id": "apt-v-030",
+    "topic": "verbal",
+    "subtopic": "idioms",
+    "difficulty": 3,
+    "question": "What does the idiom \"in hot water\" mean?",
+    "options": [
+      "Very busy",
+      "Feeling relaxed",
+      "Very angry",
+      "In trouble"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"in hot water\" means: in trouble."
+  },
+  {
+    "id": "apt-v-031",
+    "topic": "verbal",
+    "subtopic": "idioms",
+    "difficulty": 2,
+    "question": "What does the idiom \"once in a blue moon\" mean?",
+    "options": [
+      "At night",
+      "Very rarely",
+      "Unexpectedly early",
+      "Every month"
+    ],
+    "answerIndex": 1,
+    "explanation": "\"once in a blue moon\" means: very rarely."
+  },
+  {
+    "id": "apt-v-032",
+    "topic": "verbal",
+    "subtopic": "one-word-substitution",
+    "difficulty": 1,
+    "question": "Choose one word for: One who cannot be corrected.",
+    "options": [
+      "Invincible",
+      "Indelible",
+      "Infallible",
+      "Incorrigible"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Incorrigible\" means one who cannot be corrected."
+  },
+  {
+    "id": "apt-v-033",
+    "topic": "verbal",
+    "subtopic": "one-word-substitution",
+    "difficulty": 2,
+    "question": "Choose one word for: A person who speaks many languages.",
+    "options": [
+      "Polyglot",
+      "Bilingual",
+      "Orator",
+      "Philatelist"
+    ],
+    "answerIndex": 0,
+    "explanation": "\"Polyglot\" means a person who speaks many languages."
+  },
+  {
+    "id": "apt-v-034",
+    "topic": "verbal",
+    "subtopic": "one-word-substitution",
+    "difficulty": 2,
+    "question": "Choose one word for: Fear of heights.",
+    "options": [
+      "Agoraphobia",
+      "Hydrophobia",
+      "Claustrophobia",
+      "Acrophobia"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Acrophobia\" means fear of heights."
+  },
+  {
+    "id": "apt-v-035",
+    "topic": "verbal",
+    "subtopic": "one-word-substitution",
+    "difficulty": 2,
+    "question": "Choose one word for: Government by the people.",
+    "options": [
+      "Monarchy",
+      "Autocracy",
+      "Oligarchy",
+      "Democracy"
+    ],
+    "answerIndex": 3,
+    "explanation": "\"Democracy\" means government by the people."
+  },
+  {
+    "id": "apt-v-036",
+    "topic": "verbal",
+    "subtopic": "one-word-substitution",
+    "difficulty": 3,
+    "question": "Choose one word for: Handwriting that cannot be read.",
+    "options": [
+      "Illegible",
+      "Ineligible",
+      "Invisible",
+      "Inaudible"
+    ],
+    "answerIndex": 0,
+    "explanation": "\"Illegible\" means handwriting that cannot be read."
+  },
+  {
+    "id": "apt-v-037",
+    "topic": "verbal",
+    "subtopic": "spelling",
+    "difficulty": 1,
+    "question": "Choose the correctly spelt word.",
+    "options": [
+      "Accommodate",
+      "Acommodate",
+      "Acomodate",
+      "Accomodate"
+    ],
+    "answerIndex": 0,
+    "explanation": "The correct spelling is \"Accommodate\"."
+  },
+  {
+    "id": "apt-v-038",
+    "topic": "verbal",
+    "subtopic": "spelling",
+    "difficulty": 2,
+    "question": "Choose the correctly spelt word.",
+    "options": [
+      "Neccessary",
+      "Necesary",
+      "Necessary",
+      "Neccesary"
+    ],
+    "answerIndex": 2,
+    "explanation": "The correct spelling is \"Necessary\"."
+  },
+  {
+    "id": "apt-v-039",
+    "topic": "verbal",
+    "subtopic": "spelling",
+    "difficulty": 2,
+    "question": "Choose the correctly spelt word.",
+    "options": [
+      "Occurrence",
+      "Ocurrence",
+      "Occurrance",
+      "Occurence"
+    ],
+    "answerIndex": 0,
+    "explanation": "The correct spelling is \"Occurrence\"."
+  },
+  {
+    "id": "apt-v-040",
+    "topic": "verbal",
+    "subtopic": "voice-speech",
+    "difficulty": 2,
+    "question": "Choose the passive form of: \"The manager approved the proposal.\"",
+    "options": [
+      "The proposal was approved by the manager.",
+      "The manager was approved by the proposal.",
+      "The proposal had been approved by the manager.",
+      "The proposal is approved by the manager."
+    ],
+    "answerIndex": 0,
+    "explanation": "Simple past active → \"was + past participle\" in the passive; the object becomes the subject."
+  },
+  {
+    "id": "apt-v-041",
+    "topic": "verbal",
+    "subtopic": "voice-speech",
+    "difficulty": 3,
+    "question": "Choose the indirect speech of: He said, \"I am busy today.\"",
+    "options": [
+      "He says that he was busy that day.",
+      "He said that he was busy that day.",
+      "He said that he is busy today.",
+      "He said that I was busy today."
+    ],
+    "answerIndex": 1,
+    "explanation": "With a past reporting verb: am → was, I → he, today → that day."
+  },
+  {
+    "id": "apt-v-042",
+    "topic": "verbal",
+    "subtopic": "para-jumbles",
+    "difficulty": 2,
+    "question": "Arrange the sentences in a logical order. P: He opened the door. Q: Ramesh heard a knock. R: It was his old friend. S: He got up from his chair.",
+    "options": [
+      "QSPR",
+      "SQPR",
+      "QSRP",
+      "QPSR"
+    ],
+    "answerIndex": 0,
+    "explanation": "He hears a knock (Q), gets up (S), opens the door (P) and sees his friend (R)."
+  },
+  {
+    "id": "apt-v-043",
+    "topic": "verbal",
+    "subtopic": "para-jumbles",
+    "difficulty": 3,
+    "question": "Arrange the sentences in a logical order. P: Finally, the dough is baked in a hot oven. Q: First, flour, water and yeast are mixed. R: The dough is then left to rise for an hour. S: Next, the mixture is kneaded into a smooth dough.",
+    "options": [
+      "QRSP",
+      "QSRP",
+      "QSPR",
+      "SQRP"
+    ],
+    "answerIndex": 1,
+    "explanation": "The sequence words First (Q), Next (S), then (R) and Finally (P) give the order."
+  },
+  {
+    "id": "apt-v-044",
+    "topic": "verbal",
+    "subtopic": "para-jumbles",
+    "difficulty": 3,
+    "question": "Arrange the sentences in a logical order. P: As a result, many companies now hire based on skills. Q: Degrees alone no longer guarantee job readiness. R: This shift has made verifiable portfolios more valuable. S: Employers increasingly report a gap between curricula and industry needs.",
+    "options": [
+      "SQPR",
+      "SPQR",
+      "SQRP",
+      "QSPR"
+    ],
+    "answerIndex": 0,
+    "explanation": "Problem (S), its implication (Q), the result (P, \"As a result\"), then the consequence of that shift (R)."
+  },
+  {
+    "id": "apt-v-045",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 2,
+    "question": "Passage: \"Many Indian engineering graduates have theoretical knowledge but lack hands-on project experience. Recruiters increasingly ask candidates to show real work — code repositories, deployed apps or certifications. Colleges that encourage students to build and publish projects report higher placement rates.\" What do recruiters increasingly ask candidates to show?",
+    "options": [
+      "Evidence of real work such as repositories or deployed apps",
+      "Their 10th and 12th marks",
+      "Letters of recommendation",
+      "Their university rank"
+    ],
+    "answerIndex": 0,
+    "explanation": "The passage says recruiters ask for code repositories, deployed apps or certifications."
+  },
+  {
+    "id": "apt-v-046",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 2,
+    "question": "Passage: \"Many Indian engineering graduates have theoretical knowledge but lack hands-on project experience. Recruiters increasingly ask candidates to show real work — code repositories, deployed apps or certifications. Colleges that encourage students to build and publish projects report higher placement rates.\" Which statement is best supported by the passage?",
+    "options": [
+      "All graduates lack project experience",
+      "Building and publishing projects is associated with better placement outcomes",
+      "Theoretical knowledge is useless",
+      "Certifications matter more than projects"
+    ],
+    "answerIndex": 1,
+    "explanation": "The last sentence links project-building to higher placement rates; the other options overstate or are not mentioned."
+  },
+  {
+    "id": "apt-v-047",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 3,
+    "question": "Passage: \"Many Indian engineering graduates have theoretical knowledge but lack hands-on project experience. Recruiters increasingly ask candidates to show real work — code repositories, deployed apps or certifications. Colleges that encourage students to build and publish projects report higher placement rates.\" The tone of the passage is best described as:",
+    "options": [
+      "Sarcastic",
+      "Informative",
+      "Nostalgic",
+      "Angry"
+    ],
+    "answerIndex": 1,
+    "explanation": "It states facts and trends neutrally."
+  },
+  {
+    "id": "apt-v-048",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 2,
+    "question": "Passage: \"Remote work has reduced commuting time for millions, but it has also blurred the line between office and home. Some employees report working longer hours, while companies worry about weaker team culture. Hybrid models attempt to balance flexibility with in-person collaboration.\" According to the passage, what is one concern companies have about remote work?",
+    "options": [
+      "Weaker team culture",
+      "Fewer job applicants",
+      "Higher commuting costs",
+      "Lower salaries"
+    ],
+    "answerIndex": 0,
+    "explanation": "The passage says companies worry about weaker team culture."
+  },
+  {
+    "id": "apt-v-049",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 3,
+    "question": "Passage: \"Remote work has reduced commuting time for millions, but it has also blurred the line between office and home. Some employees report working longer hours, while companies worry about weaker team culture. Hybrid models attempt to balance flexibility with in-person collaboration.\" What is the purpose of hybrid models, according to the passage?",
+    "options": [
+      "To balance flexibility with in-person collaboration",
+      "To increase working hours",
+      "To eliminate office work",
+      "To reduce salaries"
+    ],
+    "answerIndex": 0,
+    "explanation": "Stated directly in the last sentence."
+  },
+  {
+    "id": "apt-v-050",
+    "topic": "verbal",
+    "subtopic": "reading-comprehension",
+    "difficulty": 2,
+    "question": "Passage: \"Remote work has reduced commuting time for millions, but it has also blurred the line between office and home. Some employees report working longer hours, while companies worry about weaker team culture. Hybrid models attempt to balance flexibility with in-person collaboration.\" The word \"blurred\" in the passage most nearly means:",
+    "options": [
+      "Sharpened",
+      "Removed completely",
+      "Made less distinct",
+      "Painted"
+    ],
+    "answerIndex": 2,
+    "explanation": "To blur a line is to make it less clear or distinct."
+  }
+]

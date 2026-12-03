@@ -1,11 +1,27 @@
 import { createHash } from "node:crypto";
-import { GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 const MAX_RETRIES = 2;
+const MAX_TRANSIENT_RETRIES = 3;
+
+/** generateContent with backoff on rate limits (429) and overload (503); honours "retry in Ns" hints. */
+async function callModel(params: Parameters<typeof ai.models.generateContent>[0]) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (e) {
+      if (!(e instanceof ApiError) || ![429, 503].includes(e.status) || attempt >= MAX_TRANSIENT_RETRIES) throw e;
+      const hint = Number(/retry in ([\d.]+)s/i.exec(e.message)?.[1]);
+      const waitMs = Math.min(Number.isFinite(hint) ? hint * 1000 + 500 : 2000 * 2 ** attempt, 60_000);
+      console.warn(`[llm] ${e.status}, retrying in ${Math.round(waitMs / 1000)}s (${attempt + 1}/${MAX_TRANSIENT_RETRIES})`);
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+}
 
 let cacheDisabled = false;
 
@@ -71,7 +87,7 @@ export async function generateJSONWithMeta<S extends z.ZodType>(
   let lastError = "";
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    const res = await ai.models.generateContent({
+    const res = await callModel({
       model,
       contents: currentPrompt,
       config: {
@@ -108,7 +124,7 @@ export async function generateJSONWithMeta<S extends z.ZodType>(
 
 export async function generateText(opts: { system: string; prompt: string }): Promise<string> {
   const t0 = Date.now();
-  const res = await ai.models.generateContent({
+  const res = await callModel({
     model: env.GEMINI_MODEL,
     contents: opts.prompt,
     config: { systemInstruction: opts.system },

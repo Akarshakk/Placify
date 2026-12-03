@@ -1,0 +1,806 @@
+[
+  {
+    "id": "code-001",
+    "title": "Pair With Target Sum",
+    "statement": "Given n integers and a target value, find indices i < j (0-based) such that a[i] + a[j] = target. If several pairs exist, choose the pair with the smallest j; for that j choose the smallest i.",
+    "inputFormat": "Line 1: n and target. Line 2: n space-separated integers.",
+    "outputFormat": "Print \"i j\", or \"-1 -1\" if no such pair exists.",
+    "constraints": "1 ≤ n ≤ 10^5; |a[i]|, |target| ≤ 10^9",
+    "tags": [
+      "arrays",
+      "hashing"
+    ],
+    "difficulty": 1,
+    "roles": [
+      "sde",
+      "fullstack",
+      "qa-automation"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "4 9\n2 7 11 15\n",
+        "stdout": "0 1"
+      },
+      {
+        "stdin": "3 6\n3 2 4\n",
+        "stdout": "1 2"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1 5\n5\n",
+        "stdout": "-1 -1"
+      },
+      {
+        "stdin": "4 6\n3 3 3 3\n",
+        "stdout": "0 1"
+      },
+      {
+        "stdin": "3 0\n0 5 0\n",
+        "stdout": "0 2"
+      },
+      {
+        "stdin": "4 100\n1 2 3 4\n",
+        "stdout": "-1 -1"
+      },
+      {
+        "stdin": "6 10\n1 9 5 5 3 7\n",
+        "stdout": "0 1"
+      },
+      {
+        "stdin": "5 8\n4 1 7 4 3\n",
+        "stdout": "1 2"
+      },
+      {
+        "stdin": "4 -3\n-1 -2 5 -8\n",
+        "stdout": "0 1"
+      },
+      {
+        "stdin": "60 777\n154 -386 -475 259 -219 -250 -272 -358 254 -396 192 258 413 58 -411 104 -68 -468 -470 -405 -277 -262 17 116 -473 74 -297 233 165 218 58 -71 -275 -41 103 -216 328 390 -494 277 325 -337 214 -68 -152 -216 -341 -280 480 281 -156 -396 -406 -111 -401 -133 367 -148 118 -230\n",
+        "stdout": "-1 -1"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nd = sys.stdin.read().split()\nn, t = int(d[0]), int(d[1])\na = list(map(int, d[2:2 + n]))\nseen = {}\nfor j, x in enumerate(a):\n    if t - x in seen:\n        print(seen[t - x], j)\n        break\n    seen.setdefault(x, j)\nelse:\n    print(-1, -1)\n"
+    }
+  },
+  {
+    "id": "code-002",
+    "title": "Balanced Brackets",
+    "statement": "Given a single line of text, decide whether its brackets (), [] and {} are balanced and correctly nested. Ignore every other character.",
+    "inputFormat": "One line of text (it may be empty).",
+    "outputFormat": "Print YES if balanced, otherwise NO.",
+    "constraints": "0 ≤ length ≤ 10^5",
+    "tags": [
+      "stacks-queues",
+      "strings"
+    ],
+    "difficulty": 1,
+    "roles": [
+      "sde",
+      "frontend",
+      "qa-automation"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "{[()()]}\n",
+        "stdout": "YES"
+      },
+      {
+        "stdin": "([)]\n",
+        "stdout": "NO"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "\n",
+        "stdout": "YES"
+      },
+      {
+        "stdin": "((((\n",
+        "stdout": "NO"
+      },
+      {
+        "stdin": "))\n",
+        "stdout": "NO"
+      },
+      {
+        "stdin": "function f(a) { return [a, (b)]; }\n",
+        "stdout": "YES"
+      },
+      {
+        "stdin": "}{\n",
+        "stdout": "NO"
+      },
+      {
+        "stdin": "abc\n",
+        "stdout": "YES"
+      },
+      {
+        "stdin": "{[}]\n",
+        "stdout": "NO"
+      },
+      {
+        "stdin": "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((([][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][]))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n",
+        "stdout": "YES"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\ns = sys.stdin.readline().rstrip(\"\\n\")\npairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nstack = []\nok = True\nfor c in s:\n    if c in \"([{\":\n        stack.append(c)\n    elif c in pairs:\n        if not stack or stack.pop() != pairs[c]:\n            ok = False\n            break\nprint(\"YES\" if ok and not stack else \"NO\")\n"
+    }
+  },
+  {
+    "id": "code-003",
+    "title": "Longest Unique Substring",
+    "statement": "Given a string, find the length of the longest contiguous substring in which no character repeats.",
+    "inputFormat": "One line containing the string (no spaces; it may be empty).",
+    "outputFormat": "Print a single integer: the maximum length.",
+    "constraints": "0 ≤ length ≤ 10^5",
+    "tags": [
+      "strings",
+      "two-pointers",
+      "hashing"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "sde",
+      "backend"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "abcabcbb\n",
+        "stdout": "3"
+      },
+      {
+        "stdin": "pwwkew\n",
+        "stdout": "3"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "\n",
+        "stdout": "0"
+      },
+      {
+        "stdin": "aaaa\n",
+        "stdout": "1"
+      },
+      {
+        "stdin": "abcdef\n",
+        "stdout": "6"
+      },
+      {
+        "stdin": "dvdf\n",
+        "stdout": "3"
+      },
+      {
+        "stdin": "abba\n",
+        "stdout": "2"
+      },
+      {
+        "stdin": "tmmzuxt\n",
+        "stdout": "5"
+      },
+      {
+        "stdin": "a1b2c3a1\n",
+        "stdout": "6"
+      },
+      {
+        "stdin": "ahibgbiejfjdbadebdbgehfcffdebjcidchgeidfadafgebdjfdhghcecdiiejgjgfdcihbabccgjbggjhieiabiefbegchaeicibeijdcfciiajfhabfedadjbbhbicchiceijgdidegfhihbddbfajidjdabadbafbidehdicjjhdhgdbbgfgghabagfbdddihcgcehdbhibaiabdcghhdgacgagehegihcdedajiafaajhiicaibcbjbdgbjdjjajbgjjifedfdegcehfbahjjbbidiecfbdfechiejiaiebcebbiceejdfdeiheabgeaafcechigiabbciafjicgcaefafddbfigjcdccgacfgdecbgahddhfeddadgfebefigifabecjeabjgffgjibgjdeagaiidfgbfjfbeiegfgeicdggcjjegiaeedgjjfhhhdihcbeijfbdeddcaadhjbhgjdghgdcabgdcihaidbhchiijfhjigihchhedeihdehbedeffibccdgcdbggfihgadggjajghafeggiijdhdeghagfgchcjiagjjabgchcaegfdhffgegebhaiafdbaaddajcdchbjdhefcjjbcebjaejggdbjdbejbjafigfbifaghbgfhcgciejihhgjefdbehdhjjgfahfchdfefejeiaidbdghidhhhabedgdejfhiifgiffheeedbdfbicddhejijebdedfceaiceaaiechbajehhhfcaehbbghbjaccjebdbigjjjdighhejgejjajbddebcdcibcaghjheadeehbdejdgbidcecbacejjehbhegeiihhbjagfjeabdjjaejachihecjghbhfgffbcfghegiahbfefbgiaihgadifjhhadeicehhbajdceiaigbdbhbcheieghhdhicgdjicbegfieaeejjhchihffiighfddjgdgafhggchacijfbhbihacgcbhefjgbfigfhiajbdedbgbbhceaafaeffgcdigjcccbjgjdhjcdheheaheicbhfjegehedghbdgjfjeeageajajhedjfddjecbaehajfcbefgcdcifiiecehefbhbcdgifbgaeibhfejgfbdhajifjdbhegbcaaehbbdicghfigjcgbhjgeafdhhdfbfifagedbhbdjaafdcjdbidjddfcjaecciecbacafdjfaceacgibbhhfijbhidjaiehaahggbhhbbfjcbcejjifgjiehijgbbidghdgfhggbfgfefchbbbbgbfciajiifbgfgaejefbjidchdbfifbejdgijjiajeaceeffaccjgbcabidgghfcfefjjbaccjabehghjhgedibfgbejhieadgjaadedceefbahgccgidiifbgagahbfjgjggebgafcjhfbgbdgjgibgefdfcbibiidffcdbcedcjcbchhjjhjjffchbhheejaf\n",
+        "stdout": "9"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\ns = sys.stdin.readline().rstrip(\"\\n\")\nlast = {}\nstart = best = 0\nfor i, c in enumerate(s):\n    if c in last and last[c] >= start:\n        start = last[c] + 1\n    last[c] = i\n    best = max(best, i - start + 1)\nprint(best)\n"
+    }
+  },
+  {
+    "id": "code-004",
+    "title": "Merge Booking Slots",
+    "statement": "A room has n booked slots [start, end]. Merge all slots that overlap or touch (e.g. [1,3] and [3,5] become [1,5]; [1,2] and [3,4] stay separate). Print the merged slots in increasing order of start.",
+    "inputFormat": "Line 1: n. Next n lines: start end.",
+    "outputFormat": "One merged slot per line: start end.",
+    "constraints": "1 ≤ n ≤ 10^5; 0 ≤ start ≤ end ≤ 10^9",
+    "tags": [
+      "sorting-searching",
+      "arrays"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "sde",
+      "backend",
+      "devops-cloud"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "4\n1 3\n2 6\n8 10\n15 18\n",
+        "stdout": "1 6\n8 10\n15 18"
+      },
+      {
+        "stdin": "2\n1 4\n4 5\n",
+        "stdout": "1 5"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\n5 5\n",
+        "stdout": "5 5"
+      },
+      {
+        "stdin": "2\n1 2\n3 4\n",
+        "stdout": "1 2\n3 4"
+      },
+      {
+        "stdin": "3\n1 10\n2 3\n4 5\n",
+        "stdout": "1 10"
+      },
+      {
+        "stdin": "3\n7 9\n1 2\n2 7\n",
+        "stdout": "1 9"
+      },
+      {
+        "stdin": "4\n0 0\n0 0\n1 1\n1 2\n",
+        "stdout": "0 0\n1 2"
+      },
+      {
+        "stdin": "2\n0 1000000000\n999999999 1000000000\n",
+        "stdout": "0 1000000000"
+      },
+      {
+        "stdin": "5\n10 12\n1 3\n5 6\n3 5\n13 14\n",
+        "stdout": "1 6\n10 12\n13 14"
+      },
+      {
+        "stdin": "40\n129 131\n79 93\n115 116\n14 25\n73 75\n165 167\n157 169\n118 119\n115 121\n82 97\n128 132\n15 29\n26 36\n182 184\n129 134\n10 17\n181 195\n112 117\n93 104\n72 84\n104 114\n173 174\n161 171\n16 26\n24 36\n72 80\n185 189\n85 87\n149 153\n89 98\n167 179\n33 35\n79 91\n164 174\n32 34\n165 178\n130 141\n4 15\n79 84\n54 64\n",
+        "stdout": "4 36\n54 64\n72 121\n128 141\n149 153\n157 179\n181 195"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nd = list(map(int, sys.stdin.read().split()))\nn = d[0]\niv = sorted((d[1 + 2 * i], d[2 + 2 * i]) for i in range(n))\nout = []\nfor s, e in iv:\n    if out and s <= out[-1][1]:\n        out[-1][1] = max(out[-1][1], e)\n    else:\n        out.append([s, e])\nprint(\"\\n\".join(f\"{s} {e}\" for s, e in out))\n"
+    }
+  },
+  {
+    "id": "code-005",
+    "title": "Department Payroll Report (GROUP BY)",
+    "statement": "You are given the rows of a table employees(name, dept, salary). Produce the result of:\n\nSELECT dept, COUNT(*), SUM(salary), MAX(salary) FROM employees GROUP BY dept ORDER BY SUM(salary) DESC, dept ASC;",
+    "inputFormat": "Line 1: n. Next n lines: name dept salary (name and dept are single words).",
+    "outputFormat": "One line per department: dept count sum max.",
+    "constraints": "1 ≤ n ≤ 10^5; 1 ≤ salary ≤ 10^7",
+    "tags": [
+      "sql",
+      "hashing"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "backend",
+      "data-analyst",
+      "data-scientist-ml"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "5\nasha eng 50000\nravi eng 70000\nmeera hr 40000\nkaran sales 45000\nneha sales 30000\n",
+        "stdout": "eng 2 120000 70000\nsales 2 75000 45000\nhr 1 40000 40000"
+      },
+      {
+        "stdin": "3\na ops 100\nb ops 200\nc ops 300\n",
+        "stdout": "ops 3 600 300"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\nsolo eng 1\n",
+        "stdout": "eng 1 1 1"
+      },
+      {
+        "stdin": "4\na x 10\nb y 10\nc z 10\nd y 1\n",
+        "stdout": "y 2 11 10\nx 1 10 10\nz 1 10 10"
+      },
+      {
+        "stdin": "3\na b 10000000\nc b 10000000\nd b 10000000\n",
+        "stdout": "b 3 30000000 10000000"
+      },
+      {
+        "stdin": "4\np qa 500\nq dev 250\nr dev 250\ns ml 499\n",
+        "stdout": "dev 2 500 250\nqa 1 500 500\nml 1 499 499"
+      },
+      {
+        "stdin": "2\nann data 7\nben Data 7\n",
+        "stdout": "Data 1 7 7\ndata 1 7 7"
+      },
+      {
+        "stdin": "6\nu1 eng 300\nu2 hr 300\nu3 eng 100\nu4 fin 400\nu5 hr 100\nu6 fin 1\n",
+        "stdout": "fin 2 401 400\neng 2 400 300\nhr 2 400 300"
+      },
+      {
+        "stdin": "5\na eng 5\nb eng 5\nc eng 5\nd eng 5\ne eng 5\n",
+        "stdout": "eng 5 25 5"
+      },
+      {
+        "stdin": "50\ne0 sales 197\ne1 hr 141\ne2 hr 80\ne3 ops 865\ne4 eng 520\ne5 data 856\ne6 data 39\ne7 ops 898\ne8 data 135\ne9 data 386\ne10 hr 167\ne11 hr 852\ne12 data 829\ne13 hr 739\ne14 sales 45\ne15 sales 374\ne16 hr 993\ne17 sales 626\ne18 ops 771\ne19 sales 240\ne20 data 245\ne21 ops 989\ne22 sales 926\ne23 hr 377\ne24 data 452\ne25 sales 788\ne26 ops 797\ne27 sales 515\ne28 data 429\ne29 hr 837\ne30 hr 821\ne31 data 142\ne32 ops 54\ne33 sales 896\ne34 ops 568\ne35 eng 729\ne36 data 872\ne37 eng 292\ne38 eng 782\ne39 hr 280\ne40 sales 928\ne41 data 151\ne42 sales 94\ne43 hr 837\ne44 sales 906\ne45 ops 953\ne46 eng 425\ne47 eng 406\ne48 data 383\ne49 hr 396\n",
+        "stdout": "sales 12 6535 928\nhr 12 6520 993\nops 8 5895 989\ndata 12 4919 872\neng 6 3154 782"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nlines = sys.stdin.read().split(\"\\n\")\nn = int(lines[0])\nagg = {}\nfor line in lines[1:1 + n]:\n    _, dept, sal = line.split()\n    sal = int(sal)\n    c, s, m = agg.get(dept, (0, 0, 0))\n    agg[dept] = (c + 1, s + sal, max(m, sal))\nfor dept, (c, s, m) in sorted(agg.items(), key=lambda kv: (-kv[1][1], kv[0])):\n    print(dept, c, s, m)\n"
+    }
+  },
+  {
+    "id": "code-006",
+    "title": "Top Customers (JOIN + HAVING)",
+    "statement": "Given tables customers(id, name) and orders(order_id, customer_id, amount), produce the result of:\n\nSELECT c.name, SUM(o.amount) AS total FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING SUM(o.amount) >= T ORDER BY total DESC, c.name ASC;\n\nOrders whose customer_id does not exist are ignored (inner join).",
+    "inputFormat": "Line 1: m k T. Next m lines: id name. Next k lines: order_id customer_id amount.",
+    "outputFormat": "One line per row: name total. Print EMPTY if the result has no rows.",
+    "constraints": "1 ≤ m ≤ 10^4; 0 ≤ k ≤ 10^5; 0 ≤ T ≤ 10^12; 1 ≤ amount ≤ 10^6; customer names are unique single words",
+    "tags": [
+      "sql",
+      "hashing",
+      "sorting-searching"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "data-analyst",
+      "backend",
+      "fullstack"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "3 5 500\n1 asha\n2 ravi\n3 meera\n101 1 300\n102 2 900\n103 1 250\n104 3 100\n105 3 200\n",
+        "stdout": "ravi 900\nasha 550"
+      },
+      {
+        "stdin": "2 1 1000\n1 x\n2 y\n10 1 999\n",
+        "stdout": "EMPTY"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "2 0 0\n1 a\n2 b\n",
+        "stdout": "EMPTY"
+      },
+      {
+        "stdin": "2 3 0\n1 zed\n2 amy\n1 1 5\n2 2 5\n3 9 1000\n",
+        "stdout": "amy 5\nzed 5"
+      },
+      {
+        "stdin": "1 3 30\n7 solo\n1 7 10\n2 7 10\n3 7 10\n",
+        "stdout": "solo 30"
+      },
+      {
+        "stdin": "3 3 1\n1 c\n2 b\n3 a\n1 1 50\n2 2 50\n3 3 50\n",
+        "stdout": "a 50\nb 50\nc 50"
+      },
+      {
+        "stdin": "2 2 2000001\n1 p\n2 q\n1 1 1000000\n2 1 1000000\n",
+        "stdout": "EMPTY"
+      },
+      {
+        "stdin": "3 4 100\n1 u\n2 v\n3 w\n1 4 500\n2 5 500\n3 2 100\n4 3 99\n",
+        "stdout": "v 100"
+      },
+      {
+        "stdin": "4 6 0\n1 d\n2 c\n3 b\n4 a\n1 1 3\n2 2 3\n3 2 1\n4 3 4\n5 4 2\n6 4 2\n",
+        "stdout": "a 4\nb 4\nc 4\nd 3"
+      },
+      {
+        "stdin": "20 80 400\n1 cust01\n2 cust02\n3 cust03\n4 cust04\n5 cust05\n6 cust06\n7 cust07\n8 cust08\n9 cust09\n10 cust10\n11 cust11\n12 cust12\n13 cust13\n14 cust14\n15 cust15\n16 cust16\n17 cust17\n18 cust18\n19 cust19\n20 cust20\n1 3 96\n2 8 8\n3 11 26\n4 23 167\n5 11 38\n6 5 10\n7 10 121\n8 23 36\n9 25 181\n10 16 115\n11 20 2\n12 3 5\n13 9 56\n14 5 141\n15 24 156\n16 17 109\n17 4 199\n18 10 61\n19 10 32\n20 2 62\n21 14 164\n22 20 118\n23 3 29\n24 16 153\n25 18 5\n26 21 132\n27 19 62\n28 23 37\n29 10 110\n30 1 158\n31 12 62\n32 19 107\n33 6 171\n34 22 22\n35 17 93\n36 3 135\n37 18 130\n38 17 142\n39 1 100\n40 16 12\n41 21 100\n42 12 65\n43 24 5\n44 12 18\n45 12 62\n46 24 169\n47 21 27\n48 25 149\n49 24 194\n50 11 35\n51 2 91\n52 18 87\n53 21 45\n54 25 176\n55 15 179\n56 16 162\n57 6 35\n58 3 184\n59 25 118\n60 2 76\n61 7 12\n62 7 11\n63 11 80\n64 17 102\n65 18 122\n66 9 10\n67 25 166\n68 7 74\n69 12 200\n70 2 168\n71 11 70\n72 4 95\n73 14 103\n74 24 113\n75 13 87\n76 6 128\n77 23 128\n78 12 133\n79 9 22\n80 24 109\n",
+        "stdout": "cust12 540\ncust03 449\ncust17 446\ncust16 442"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nlines = sys.stdin.read().split(\"\\n\")\nm, k, T = map(int, lines[0].split())\nnames = {}\nfor line in lines[1:1 + m]:\n    cid, name = line.split()\n    names[cid] = name\ntotal = {}\nfor line in lines[1 + m:1 + m + k]:\n    _, cid, amt = line.split()\n    if cid in names:\n        total[cid] = total.get(cid, 0) + int(amt)\nrows = sorted(((names[c], t) for c, t in total.items() if t >= T), key=lambda r: (-r[1], r[0]))\nprint(\"\\n\".join(f\"{n} {t}\" for n, t in rows) if rows else \"EMPTY\")\n"
+    }
+  },
+  {
+    "id": "code-007",
+    "title": "Access Log Summary",
+    "statement": "Given n web-server log lines \"METHOD PATH STATUS LATENCY_MS\", print: the count of 2xx, 3xx, 4xx and 5xx responses (always four lines, even if zero); the slowest request's path and latency (the earliest line wins ties); and the error rate = floor(100 × (number of responses with status ≥ 400) / n).",
+    "inputFormat": "Line 1: n. Next n lines: METHOD PATH STATUS LATENCY_MS.",
+    "outputFormat": "Six lines: \"2xx a\", \"3xx b\", \"4xx c\", \"5xx d\", \"slowest PATH LATENCY\", \"error_rate P\".",
+    "constraints": "1 ≤ n ≤ 10^5; 200 ≤ STATUS ≤ 599; 0 ≤ LATENCY ≤ 10^6",
+    "tags": [
+      "strings",
+      "hashing"
+    ],
+    "difficulty": 1,
+    "roles": [
+      "devops-cloud",
+      "backend",
+      "qa-automation"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "5\nGET /api/users 200 120\nPOST /api/login 401 80\nGET /api/report 500 950\nGET /health 200 5\nGET /old 301 10\n",
+        "stdout": "2xx 2\n3xx 1\n4xx 1\n5xx 1\nslowest /api/report 950\nerror_rate 40"
+      },
+      {
+        "stdin": "3\nGET /a 200 10\nGET /b 200 30\nGET /c 404 30\n",
+        "stdout": "2xx 2\n3xx 0\n4xx 1\n5xx 0\nslowest /b 30\nerror_rate 33"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\nGET / 200 0\n",
+        "stdout": "2xx 1\n3xx 0\n4xx 0\n5xx 0\nslowest / 0\nerror_rate 0"
+      },
+      {
+        "stdin": "2\nGET /x 503 7\nPUT /y 599 7\n",
+        "stdout": "2xx 0\n3xx 0\n4xx 0\n5xx 2\nslowest /x 7\nerror_rate 100"
+      },
+      {
+        "stdin": "3\nGET /a 399 1\nGET /b 400 2\nGET /c 499 3\n",
+        "stdout": "2xx 0\n3xx 1\n4xx 2\n5xx 0\nslowest /c 3\nerror_rate 66"
+      },
+      {
+        "stdin": "3\nGET /p 200 1000000\nGET /q 200 1000000\nGET /r 200 999999\n",
+        "stdout": "2xx 3\n3xx 0\n4xx 0\n5xx 0\nslowest /p 1000000\nerror_rate 0"
+      },
+      {
+        "stdin": "7\nGET /a 200 1\nGET /a 200 1\nGET /a 500 1\nGET /a 200 1\nGET /a 200 1\nGET /a 200 1\nGET /a 200 1\n",
+        "stdout": "2xx 6\n3xx 0\n4xx 0\n5xx 1\nslowest /a 1\nerror_rate 14"
+      },
+      {
+        "stdin": "4\nDELETE /u/1 204 50\nPATCH /u/1 304 60\nGET /u 302 70\nHEAD /u 206 65\n",
+        "stdout": "2xx 2\n3xx 2\n4xx 0\n5xx 0\nslowest /u 70\nerror_rate 0"
+      },
+      {
+        "stdin": "3\nGET /a 450 9\nGET /b 550 8\nGET /c 250 10\n",
+        "stdout": "2xx 1\n3xx 0\n4xx 1\n5xx 1\nslowest /c 10\nerror_rate 66"
+      },
+      {
+        "stdin": "60\nGET /api/v2/r3 429 1204\nPOST /api/v1/r2 301 2708\nPOST /api/v2/r8 429 2940\nPOST /api/v1/r8 301 1832\nGET /api/v3/r6 429 1782\nPOST /api/v3/r1 200 2750\nPOST /api/v2/r9 502 2783\nGET /api/v1/r3 502 2489\nPOST /api/v1/r3 200 967\nPOST /api/v2/r7 429 133\nGET /api/v3/r8 301 1524\nPOST /api/v1/r3 429 1504\nPOST /api/v2/r5 201 465\nGET /api/v3/r3 404 2121\nPOST /api/v3/r2 301 1067\nPOST /api/v1/r5 500 2012\nGET /api/v1/r3 502 304\nPOST /api/v1/r8 200 2794\nPOST /api/v3/r6 500 266\nPOST /api/v2/r3 500 2907\nGET /api/v2/r9 201 498\nGET /api/v1/r4 502 2024\nGET /api/v2/r9 429 1512\nPOST /api/v3/r3 429 354\nGET /api/v2/r7 500 2945\nPOST /api/v3/r7 502 1678\nGET /api/v1/r6 500 304\nPOST /api/v2/r9 301 526\nGET /api/v1/r7 429 227\nGET /api/v3/r3 301 675\nGET /api/v2/r4 301 2126\nPOST /api/v1/r5 201 2602\nPOST /api/v1/r5 429 2186\nGET /api/v3/r3 429 2379\nGET /api/v1/r6 502 2309\nGET /api/v1/r2 200 2628\nPOST /api/v3/r4 502 2344\nPOST /api/v3/r1 404 2569\nPOST /api/v3/r5 404 1004\nPOST /api/v2/r8 200 2821\nGET /api/v1/r8 404 1984\nPOST /api/v1/r6 429 589\nPOST /api/v3/r6 500 1415\nPOST /api/v1/r6 429 2301\nGET /api/v2/r4 404 502\nPOST /api/v2/r4 201 397\nGET /api/v2/r7 502 2521\nPOST /api/v1/r3 502 1342\nPOST /api/v1/r3 404 2109\nPOST /api/v2/r5 404 95\nGET /api/v2/r9 404 987\nGET /api/v3/r6 200 208\nPOST /api/v2/r8 301 2199\nGET /api/v1/r7 201 1084\nPOST /api/v2/r6 200 1641\nGET /api/v3/r9 201 1485\nPOST /api/v1/r7 429 1845\nPOST /api/v3/r2 201 397\nPOST /api/v2/r6 429 1498\nGET /api/v1/r9 404 2049\n",
+        "stdout": "2xx 14\n3xx 8\n4xx 23\n5xx 15\nslowest /api/v2/r7 2945\nerror_rate 63"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nlines = sys.stdin.read().split(\"\\n\")\nn = int(lines[0])\nbuckets = {2: 0, 3: 0, 4: 0, 5: 0}\nslow_path, slow = None, -1\nerrors = 0\nfor line in lines[1:1 + n]:\n    _, path, status, lat = line.split()\n    status, lat = int(status), int(lat)\n    buckets[status // 100] += 1\n    if status >= 400:\n        errors += 1\n    if lat > slow:\n        slow_path, slow = path, lat\nfor b in (2, 3, 4, 5):\n    print(f\"{b}xx {buckets[b]}\")\nprint(f\"slowest {slow_path} {slow}\")\nprint(f\"error_rate {errors * 100 // n}\")\n"
+    }
+  },
+  {
+    "id": "code-008",
+    "title": "Rolling Sales Average",
+    "statement": "Daily sales for n days are given. For every window of k consecutive days (in order), print the floor of the window's average. If k > n, print INSUFFICIENT.",
+    "inputFormat": "Line 1: n k. Line 2: n non-negative integers.",
+    "outputFormat": "The averages, space-separated on one line, or INSUFFICIENT.",
+    "constraints": "1 ≤ n ≤ 10^5; 1 ≤ k ≤ 10^5; 0 ≤ sales ≤ 10^6",
+    "tags": [
+      "arrays",
+      "two-pointers"
+    ],
+    "difficulty": 1,
+    "roles": [
+      "data-analyst",
+      "data-scientist-ml"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "5 3\n10 20 30 40 50\n",
+        "stdout": "20 30 40"
+      },
+      {
+        "stdin": "4 2\n1 2 3 4\n",
+        "stdout": "1 2 3"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1 1\n7\n",
+        "stdout": "7"
+      },
+      {
+        "stdin": "3 5\n1 2 3\n",
+        "stdout": "INSUFFICIENT"
+      },
+      {
+        "stdin": "3 3\n0 0 1\n",
+        "stdout": "0"
+      },
+      {
+        "stdin": "4 1\n9 8 7 6\n",
+        "stdout": "9 8 7 6"
+      },
+      {
+        "stdin": "2 2\n1000000 999999\n",
+        "stdout": "999999"
+      },
+      {
+        "stdin": "6 4\n5 5 5 5 5 5\n",
+        "stdout": "5 5 5"
+      },
+      {
+        "stdin": "5 5\n1 1 1 1 2\n",
+        "stdout": "1"
+      },
+      {
+        "stdin": "80 7\n41 46 39 140 730 341 823 485 531 467 152 620 914 527 143 335 953 627 326 166 402 631 757 862 306 607 344 519 848 521 545 501 725 576 306 486 835 17 377 339 689 112 426 597 315 815 920 742 893 704 644 27 611 485 271 990 671 801 995 794 592 591 233 738 52 597 491 174 536 644 738 634 793 861 389 151 841 697 248 32\n",
+        "stdout": "308 372 441 502 504 488 570 528 479 451 520 588 546 439 421 491 551 538 492 533 558 575 606 572 527 555 571 605 574 522 567 492 474 419 435 407 399 365 407 470 553 561 672 712 719 677 648 586 519 533 528 550 689 715 730 776 668 677 570 513 470 410 403 461 461 544 572 625 656 601 629 623 568 459"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nd = list(map(int, sys.stdin.read().split()))\nn, k = d[0], d[1]\na = d[2:2 + n]\nif k > n:\n    print(\"INSUFFICIENT\")\nelse:\n    s = sum(a[:k])\n    out = [s // k]\n    for i in range(k, n):\n        s += a[i] - a[i - k]\n        out.append(s // k)\n    print(\" \".join(map(str, out)))\n"
+    }
+  },
+  {
+    "id": "code-009",
+    "title": "Top K Frequent Words",
+    "statement": "Given an integer k and a block of text, find the k most frequent words. A word is a maximal run of letters a–z after converting the text to lowercase; every other character is a separator. Sort by count (descending), then alphabetically. If there are fewer than k distinct words, print all of them.",
+    "inputFormat": "Line 1: k. The remaining lines are the text.",
+    "outputFormat": "Up to k lines: word count.",
+    "constraints": "1 ≤ k ≤ 1000; text size ≤ 10^6 characters; the text contains at least one word",
+    "tags": [
+      "hashing",
+      "strings",
+      "sorting-searching"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "data-scientist-ml",
+      "frontend",
+      "data-analyst"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "2\nthe cat and the hat and the bat\n",
+        "stdout": "the 3\nand 2"
+      },
+      {
+        "stdin": "3\nGo go GO! stop. Go?\n",
+        "stdout": "go 4\nstop 1"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\nhello\n",
+        "stdout": "hello 1"
+      },
+      {
+        "stdin": "5\nb a c\n",
+        "stdout": "a 1\nb 1\nc 1"
+      },
+      {
+        "stdin": "2\nit's a dog's life, isn't it?\n",
+        "stdout": "it 2\ns 2"
+      },
+      {
+        "stdin": "3\nx1y2z3 x y z\n",
+        "stdout": "x 2\ny 2\nz 2"
+      },
+      {
+        "stdin": "2\nApple apple APPLE banana Banana cherry\n",
+        "stdout": "apple 3\nbanana 2"
+      },
+      {
+        "stdin": "1\n---word---\n",
+        "stdout": "word 1"
+      },
+      {
+        "stdin": "3\nline one\nline two\nline three\n",
+        "stdout": "line 3\none 1\nthree 1"
+      },
+      {
+        "stdin": "4\nmodel test data Data! epoch batch train batch test batch MODEL, Data! data train MODEL, test MODEL, epoch Data! MODEL, batch epoch train Data! MODEL, epoch MODEL, epoch loss Data! test test loss MODEL, loss test loss loss test Data! epoch Data! epoch MODEL, loss loss model MODEL, batch batch epoch train loss data loss model epoch Data! loss Data! test test MODEL, loss MODEL, loss train model test test data MODEL, test test data model batch epoch Data! model train data MODEL, train batch Data! Data! test loss epoch loss data model test MODEL, data train batch train data batch Data! train loss data data loss model epoch loss Data! MODEL, MODEL, Data! train MODEL, Data! loss test model epoch train Data! loss train data epoch loss test train batch batch MODEL, epoch model batch model train train Data! epoch test data loss batch test Data! loss epoch loss data loss epoch test data model Data! loss train batch MODEL, loss model loss epoch test test train Data! train Data! epoch batch MODEL, Data! MODEL, test test model MODEL, Data! MODEL, epoch model model data MODEL, MODEL, test MODEL, train train epoch MODEL, Data! model test Data! model MODEL, Data! data Data! train MODEL, batch Data! data MODEL, Data! loss data batch loss data test model data batch epoch model MODEL, data model Data! data loss batch train train batch epoch batch Data! batch batch model MODEL, train epoch model train MODEL, batch MODEL, train test data data loss Data! MODEL, batch MODEL, batch test test Data! epoch train loss test model data batch data test test model model data Data! data test data batch Data! test MODEL, test data train MODEL, loss test epoch epoch test loss train MODEL, test batch loss loss data MODEL, train batch MODEL,\n",
+        "stdout": "data 68\nmodel 67\ntest 39\nloss 36"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys, re\nfrom collections import Counter\ndata = sys.stdin.read()\nfirst, _, text = data.partition(\"\\n\")\nk = int(first)\ncounts = Counter(re.findall(r\"[a-z]+\", text.lower()))\nfor w, c in sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:k]:\n    print(w, c)\n"
+    }
+  },
+  {
+    "id": "code-010",
+    "title": "API Rate Limiter",
+    "statement": "Simulate a sliding-window rate limiter. A request from a user at time t is ALLOWED if that user has fewer than L allowed requests with timestamps in (t − W, t]; otherwise it is DENIED. Denied requests do not count towards the limit. Timestamps are non-decreasing.",
+    "inputFormat": "Line 1: n L W. Next n lines: t user.",
+    "outputFormat": "n lines, each ALLOW or DENY.",
+    "constraints": "1 ≤ n ≤ 10^5; 1 ≤ L ≤ 10^5; 1 ≤ W ≤ 10^9; 0 ≤ t ≤ 10^9",
+    "tags": [
+      "stacks-queues",
+      "hashing"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "devops-cloud",
+      "backend",
+      "fullstack"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "5 2 10\n1 alice\n2 alice\n3 alice\n11 alice\n12 bob\n",
+        "stdout": "ALLOW\nALLOW\nDENY\nALLOW\nALLOW"
+      },
+      {
+        "stdin": "4 1 5\n0 u\n4 u\n5 u\n5 v\n",
+        "stdout": "ALLOW\nDENY\nALLOW\nALLOW"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1 1 1\n0 a\n",
+        "stdout": "ALLOW"
+      },
+      {
+        "stdin": "3 3 100\n7 a\n7 a\n7 a\n",
+        "stdout": "ALLOW\nALLOW\nALLOW"
+      },
+      {
+        "stdin": "4 3 100\n7 a\n7 a\n7 a\n7 a\n",
+        "stdout": "ALLOW\nALLOW\nALLOW\nDENY"
+      },
+      {
+        "stdin": "4 1 1\n0 a\n1 a\n1 a\n2 a\n",
+        "stdout": "ALLOW\nALLOW\nDENY\nALLOW"
+      },
+      {
+        "stdin": "6 2 3\n1 a\n1 b\n2 a\n2 b\n3 a\n4 a\n",
+        "stdout": "ALLOW\nALLOW\nALLOW\nALLOW\nDENY\nALLOW"
+      },
+      {
+        "stdin": "3 1 1000000000\n0 x\n999999999 x\n1000000000 x\n",
+        "stdout": "ALLOW\nDENY\nALLOW"
+      },
+      {
+        "stdin": "5 2 2\n0 a\n0 a\n1 a\n2 a\n2 a\n",
+        "stdout": "ALLOW\nALLOW\nDENY\nALLOW\nALLOW"
+      },
+      {
+        "stdin": "80 3 10\n0 p\n2 r\n3 p\n3 r\n3 q\n4 p\n5 r\n5 r\n8 r\n9 p\n9 q\n11 p\n12 r\n12 q\n13 q\n13 q\n13 q\n13 r\n14 r\n15 q\n15 q\n16 q\n17 q\n19 r\n19 q\n19 q\n20 p\n21 r\n21 q\n22 q\n23 p\n24 q\n24 q\n24 q\n24 p\n26 r\n26 p\n26 r\n26 p\n28 p\n29 q\n30 r\n30 r\n31 r\n33 r\n33 q\n34 q\n34 p\n35 p\n35 q\n35 p\n37 q\n38 r\n38 p\n41 q\n41 r\n42 r\n42 r\n43 q\n44 q\n45 q\n46 r\n46 r\n48 r\n48 q\n50 q\n51 p\n51 r\n53 q\n54 p\n54 p\n54 r\n55 r\n55 q\n58 p\n58 r\n58 r\n59 p\n59 r\n60 p\n",
+        "stdout": "ALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nDENY\nDENY\nDENY\nALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nDENY\nDENY\nALLOW\nDENY\nDENY\nDENY\nDENY\nDENY\nALLOW\nALLOW\nDENY\nALLOW\nDENY\nDENY\nALLOW\nALLOW\nALLOW\nDENY\nDENY\nALLOW\nALLOW\nDENY\nALLOW\nDENY\nDENY\nALLOW\nALLOW\nDENY\nDENY\nDENY\nALLOW\nALLOW\nALLOW\nALLOW\nDENY\nALLOW\nDENY\nALLOW\nDENY\nALLOW\nALLOW\nALLOW\nDENY\nALLOW\nALLOW\nDENY\nDENY\nDENY\nALLOW\nDENY\nDENY\nALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nALLOW\nDENY\nALLOW\nDENY\nALLOW\nDENY\nDENY\nDENY\nDENY"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nfrom collections import deque, defaultdict\nlines = sys.stdin.read().split(\"\\n\")\nn, L, W = map(int, lines[0].split())\nwin = defaultdict(deque)\nout = []\nfor line in lines[1:1 + n]:\n    t, user = line.split()\n    t = int(t)\n    q = win[user]\n    while q and q[0] <= t - W:\n        q.popleft()\n    if len(q) < L:\n        q.append(t)\n        out.append(\"ALLOW\")\n    else:\n        out.append(\"DENY\")\nprint(\"\\n\".join(out))\n"
+    }
+  },
+  {
+    "id": "code-011",
+    "title": "Sort Release Versions",
+    "statement": "Sort n version strings (numeric components separated by dots) in ascending order. Compare component by component as integers; missing components count as 0, so 1.0 equals 1.0.0 and 1.01 equals 1.1. Equal versions keep their input order. Print each version exactly as given.",
+    "inputFormat": "Line 1: n. Next n lines: a version string.",
+    "outputFormat": "The n versions in sorted order, one per line.",
+    "constraints": "1 ≤ n ≤ 10^5; 1–5 components; each component 0 ≤ x ≤ 10^9 (may have leading zeros)",
+    "tags": [
+      "sorting-searching",
+      "strings"
+    ],
+    "difficulty": 2,
+    "roles": [
+      "devops-cloud",
+      "qa-automation",
+      "frontend"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "4\n1.10.0\n1.2.0\n1.2\n0.9.9\n",
+        "stdout": "0.9.9\n1.2.0\n1.2\n1.10.0"
+      },
+      {
+        "stdin": "3\n2.0\n2.0.0\n1.9\n",
+        "stdout": "1.9\n2.0\n2.0.0"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\n3\n",
+        "stdout": "3"
+      },
+      {
+        "stdin": "3\n1.01\n1.1\n1.001\n",
+        "stdout": "1.01\n1.1\n1.001"
+      },
+      {
+        "stdin": "3\n10.0\n9.0\n1.0\n",
+        "stdout": "1.0\n9.0\n10.0"
+      },
+      {
+        "stdin": "4\n0.0.0\n0\n0.0.1\n0.0.0.1\n",
+        "stdout": "0.0.0\n0\n0.0.0.1\n0.0.1"
+      },
+      {
+        "stdin": "2\n1000000000.1\n999999999.9\n",
+        "stdout": "999999999.9\n1000000000.1"
+      },
+      {
+        "stdin": "4\n1.2.3.4.5\n1.2.3.4\n1.2.3.4.0\n1.2.3.4.6\n",
+        "stdout": "1.2.3.4\n1.2.3.4.0\n1.2.3.4.5\n1.2.3.4.6"
+      },
+      {
+        "stdin": "3\n7\n07\n7.0\n",
+        "stdout": "7\n07\n7.0"
+      },
+      {
+        "stdin": "40\n10\n12\n6\n10.3\n11\n0.3\n5.0.9.10\n10.7.0.0\n0.0.8.11\n8.4.0\n12.2.1.1\n3.3\n5.4.12\n1.5.6.7\n11.3\n10.1.10\n1\n6.6.8.7\n10\n11\n1.7\n10.12.5.9\n8\n3\n11.9\n4.0.1.10\n8.9.10\n2\n0.3.9\n12.11\n1.4.2.9\n9.6\n6.12.11\n12.11\n8\n0.1.6\n1.5\n12.5.0.10\n12.7.7\n5.8\n",
+        "stdout": "0.0.8.11\n0.1.6\n0.3\n0.3.9\n1\n1.4.2.9\n1.5\n1.5.6.7\n1.7\n2\n3\n3.3\n4.0.1.10\n5.0.9.10\n5.4.12\n5.8\n6\n6.6.8.7\n6.12.11\n8\n8\n8.4.0\n8.9.10\n9.6\n10\n10\n10.1.10\n10.3\n10.7.0.0\n10.12.5.9\n11\n11\n11.3\n11.9\n12\n12.2.1.1\n12.5.0.10\n12.7.7\n12.11\n12.11"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nlines = sys.stdin.read().split(\"\\n\")\nn = int(lines[0])\ndef key(v):\n    parts = [int(p) for p in v.split(\".\")]\n    while len(parts) > 1 and parts[-1] == 0:\n        parts.pop()\n    return parts\nprint(\"\\n\".join(sorted(lines[1:1 + n], key=key)))\n"
+    }
+  },
+  {
+    "id": "code-012",
+    "title": "Password Policy Checker",
+    "statement": "Validate n passwords. Check these rules in order and report the first one that fails: LENGTH (8 to 20 characters), CHARSET (only letters, digits and !@#$%^&*), UPPER (at least one uppercase letter), LOWER (at least one lowercase letter), DIGIT (at least one digit), SPECIAL (at least one of !@#$%^&*), REPEAT (no character appears 3 or more times in a row).",
+    "inputFormat": "Line 1: n. Next n lines: one password each (no spaces).",
+    "outputFormat": "For each password: VALID or \"INVALID RULE\".",
+    "constraints": "1 ≤ n ≤ 10^4; password length ≤ 100",
+    "tags": [
+      "strings"
+    ],
+    "difficulty": 1,
+    "roles": [
+      "qa-automation",
+      "frontend",
+      "fullstack"
+    ],
+    "marks": 10,
+    "sampleTests": [
+      {
+        "stdin": "3\nQuasar@2026\nshort1A!\npassword\n",
+        "stdout": "VALID\nVALID\nINVALID UPPER"
+      },
+      {
+        "stdin": "2\nAbcdefg1!\nAAAbcdef1!\n",
+        "stdout": "VALID\nINVALID REPEAT"
+      }
+    ],
+    "hiddenTests": [
+      {
+        "stdin": "1\nAb1!\n",
+        "stdout": "INVALID LENGTH"
+      },
+      {
+        "stdin": "1\nAbcdefgh1!Abcdefgh1!x\n",
+        "stdout": "INVALID LENGTH"
+      },
+      {
+        "stdin": "1\nAbcdefgh1!Abcdefgh1!\n",
+        "stdout": "VALID"
+      },
+      {
+        "stdin": "2\nAbcdef1_x\nAbcdéf1!x\n",
+        "stdout": "INVALID CHARSET\nINVALID CHARSET"
+      },
+      {
+        "stdin": "3\nabcdefg1!\nABCDEFG1!\nAbcdefgh!\n",
+        "stdout": "INVALID UPPER\nINVALID LOWER\nINVALID DIGIT"
+      },
+      {
+        "stdin": "2\nAbcdefgh1\nAb1!Ab1!\n",
+        "stdout": "INVALID SPECIAL\nVALID"
+      },
+      {
+        "stdin": "3\nAb1!!!xyz\nAb1!!xyzz\nAaaa1!bcd\n",
+        "stdout": "INVALID REPEAT\nVALID\nINVALID REPEAT"
+      },
+      {
+        "stdin": "6\nP@ssw0rd\nPASSWORD\n12345678\nGoodPass#99\nBadPass1?\nZz9&Zz9&Zz9&\n",
+        "stdout": "VALID\nINVALID LOWER\nINVALID UPPER\nVALID\nINVALID CHARSET\nVALID"
+      }
+    ],
+    "referenceSolution": {
+      "language": "python3",
+      "code": "import sys\nlines = sys.stdin.read().split(\"\\n\")\nn = int(lines[0])\nSPECIAL = set(\"!@#$%^&*\")\nout = []\nfor p in lines[1:1 + n]:\n    p = p.strip()\n    rules = [\n        (\"LENGTH\", 8 <= len(p) <= 20),\n        (\"CHARSET\", all((c.isascii() and c.isalnum()) or c in SPECIAL for c in p)),\n        (\"UPPER\", any(\"A\" <= c <= \"Z\" for c in p)),\n        (\"LOWER\", any(\"a\" <= c <= \"z\" for c in p)),\n        (\"DIGIT\", any(\"0\" <= c <= \"9\" for c in p)),\n        (\"SPECIAL\", any(c in SPECIAL for c in p)),\n        (\"REPEAT\", not any(p[i] == p[i + 1] == p[i + 2] for i in range(len(p) - 2))),\n    ]\n    failed = next((name for name, ok in rules if not ok), None)\n    out.append(\"VALID\" if failed is None else \"INVALID \" + failed)\nprint(\"\\n\".join(out))\n"
+    }
+  }
+]
