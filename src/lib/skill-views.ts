@@ -1,10 +1,11 @@
 // Read models for skill pages: a student's skills grouped by category, with explanations.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Explanation, SkillState } from "@/lib/engines/verification";
 import { SKILL_CATEGORIES } from "@/lib/static-data";
 
 export type SkillView = {
-  slug: string; name: string; category: string; state: string; confidence: number | null; origin: string | null;
-  verified_at: string | null; expires_at: string | null; expiring_soon: boolean; explanation: unknown;
+  slug: string; name: string; category: string; state: SkillState; confidence: number | null; origin: string | null;
+  verified_at: string | null; expires_at: string | null; expiring_soon: boolean; explanation: Explanation | null;
 };
 
 /** Reads through the caller's RLS client, so callers only ever see rows they may see. */
@@ -15,7 +16,7 @@ export async function loadSkills(db: SupabaseClient, studentId: string): Promise
   if (error) throw new Error(`student_skills: ${error.message}`);
   return data.map(({ skills, confidence, ...r }) => {
     const k = skills as unknown as { slug: string; name: string; category: string };
-    return { ...r, slug: k.slug, name: k.name, category: k.category, confidence: confidence === null ? null : Number(confidence) };
+    return { ...(r as Omit<SkillView, "slug" | "name" | "category" | "confidence">), slug: k.slug, name: k.name, category: k.category, confidence: confidence === null ? null : Number(confidence) };
   });
 }
 

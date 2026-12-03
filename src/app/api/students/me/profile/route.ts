@@ -1,10 +1,10 @@
 import { z } from "zod";
+import { BRANCHES } from "@/types/roles";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
 import { getStaticData } from "@/lib/static-data";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const BRANCHES = ["CSE", "IT", "DS", "AIML", "EXTC", "EEE", "MECH", "CIVIL", "CHEM"] as const;
 const roleSlugs = getStaticData().roles.map((r) => r.slug);
 
 const Body = z.object({

@@ -61,3 +61,26 @@
 
 **MANUAL**
 - None new. (Rahul's skills verify on stage after Link GitHub → Sync all.)
+
+## Phase 7 — JD extraction, roles, gap analysis, explainable matching
+**Status:** done
+
+**Built**
+- `src/lib/engines/matching.ts` (pure, no LLM): `requirementFromRole`, `requirementFromJd` (seeded and LLM `extracted` share the `[{slug, weight, required}]` shape), `guessRoleSlug`, `match()` (score = verified weight / total weight × 100; matched with confidence + top evidence; unproven = claimed/expired; missing = no row; one-sentence explanation), `risingBoost` (6-month least-squares relative growth, clamped 0..0.5), `prioritySkills`.
+- `src/lib/agents/jd-extractor.ts`: one `generateJSON` call → `normalizeJd` (must 1.0 / nice 0.5, unknown names in `unmapped`, branch names → branch codes) → `suggestRule` (Phase 8 grammar: cgpa / active_backlogs / branch clauses; never applied).
+- `src/lib/placement.ts`: `upcomingDriveJds` (RLS), `pastHires` (service role, aggregate offers per completed drive, college-scoped), `marketTrends`, `fetchAll` (1000-row paging).
+- Routes: `POST /api/officer/jds` (JSON or multipart PDF; officer/college_admin; audited), `GET /api/officer/jds/:id/batch-match` (per batch × branch: students, score ≥ 70, avg, top-5 missing; top 50 students; RLS so dept_coord sees own dept), `GET /api/students/me/gap?role=`, `GET /api/students/me/targets?role=`, `GET /api/students/me/priority-skills?role=`.
+- `BRANCHES` moved to `src/types/roles.ts` (shared by the profile form and JD normalization).
+
+**Decisions / deviations**
+- Target ordering: upcoming drives for the student's role → other upcoming drives → companies that hired for that role in past (completed) drives; best score first within each tier; max 8. `companies.history` has no per-role data, so "hired for that role" uses completed drives' JDs + offer counts.
+- `?role=` defaults to the student's `target_role`, else `sde`; unknown slugs → 400.
+- Batch-match covers current students only (`outcome is null`) and loads only the JD's skills (two paged queries, matched in memory).
+- Priority "past hires" share is weighted by offers per completed drive of that role.
+
+**Tests**
+- typecheck ✅, lint ✅, test:unit ✅ 21/21 (match weighting, unproven vs missing, explanation text, JD normalization + rule draft, extractJd with a fake LLM, priority factors), test:rls ✅ ALL PASS, test:api ✅ 83/83 (11 new: gap, targets → Nimbus first with gap list, priority skills, batch-match CSE row in ~1.7 s, dept_coord CSE-only, cross-college 404s, live JD extraction), test:connectors ✅ 35/35.
+- Live LLM calls this phase: 1 (JD extraction; cached in llm_cache afterwards).
+
+**MANUAL**
+- None new.

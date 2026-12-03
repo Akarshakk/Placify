@@ -281,6 +281,42 @@ async function main() {
     check("officer sees Rahul's skills with explanations", offSkills.status === 200 && offSkills.body.data.student.id === rahulId
       && offSkills.body.data.groups.length > 0, offSkills.body);
     check("officer@wit cannot see Rahul's skills → 404", (await api("officer@wit.demo", "GET", `/api/officer/students/${rahulId}/skills`)).status === 404);
+    // ── Phase 7: gap, targets, priority skills, JD extraction, batch match
+    const gap = await api("rahul@sie.demo", "GET", "/api/students/me/gap?role=backend");
+    check("gap: matched/unproven/missing + explanation", gap.status === 200 && typeof gap.body.data.score === "number"
+      && Array.isArray(gap.body.data.unproven) && Array.isArray(gap.body.data.missing) && /^Matches \d+ of \d+/.test(gap.body.data.explanation), gap.body);
+    check("gap: unknown role → 400", (await api("rahul@sie.demo", "GET", "/api/students/me/gap?role=astronaut")).status === 400);
+    const targets = await api("rahul@sie.demo", "GET", "/api/students/me/targets");
+    const t0 = targets.body.data?.targets?.[0];
+    check("targets: Nimbus (upcoming backend drive) first, with gap list", targets.status === 200 && t0?.company.name === "Nimbus Systems"
+      && Array.isArray(t0.match.missing) && targets.body.data.targets.length <= 8, targets.body.data?.targets?.map((t: { company: { name: string } }) => t.company.name));
+    const prio = await api("rahul@sie.demo", "GET", "/api/students/me/priority-skills");
+    check("priority skills ranked with reasons, none verified", prio.status === 200 && prio.body.data.items.length > 0
+      && prio.body.data.items.every((i: { state: string; reason: string }) => i.state !== "verified" && i.reason.length > 0)
+      && prio.body.data.items[0].priority >= prio.body.data.items[prio.body.data.items.length - 1].priority, prio.body);
+    check("student cannot post JDs → 403", (await api("rahul@sie.demo", "POST", "/api/officer/jds", {})).status === 403);
+    const nimbusJd = (await admin.from("drives").select("jd_id").eq("college_id", sieId).eq("title", "Nimbus Systems – Backend Developer").single()).data!;
+    const t1 = Date.now();
+    const bm = await api("officer@sie.demo", "GET", `/api/officer/jds/${nimbusJd.jd_id}/batch-match`);
+    const ms = Date.now() - t1;
+    check(`batch-match returns a CSE row (${ms} ms)`, bm.status === 200 && bm.body.data.groups.some((g: { branch: string }) => g.branch === "CSE")
+      && bm.body.data.topStudents.length > 0 && bm.body.data.topStudents.length <= 50, bm.body.data?.groups);
+    check("batch-match under 3 s", ms < 3000, ms);
+    const coordBm = await api("coord.cse@sie.demo", "GET", `/api/officer/jds/${nimbusJd.jd_id}/batch-match`);
+    check("dept_coord batch-match only sees CSE", coordBm.status === 200 && coordBm.body.data.groups.every((g: { branch: string }) => g.branch === "CSE"), coordBm.body.data?.groups);
+    check("officer@wit batch-match on SIE JD → 404", (await api("officer@wit.demo", "GET", `/api/officer/jds/${nimbusJd.jd_id}/batch-match`)).status === 404);
+    const jdText = "Nimbus Systems is hiring a Backend Developer (2027 batch). Must have: Java, Spring Boot, SQL and REST APIs. "
+      + "Good to have: Docker, Redis and Kafka, plus exposure to Quantum Basket Weaving. Eligibility: B.E. Computer Engineering or IT, "
+      + "minimum CGPA 7.0, no active backlogs. CTC 9.5 LPA, Pune. Rounds: online test, technical interview, HR interview.";
+    const jdRes = await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: nimbus.id, role: "Backend Developer", text: jdText });
+    if (jdRes.body.data?.jd?.id) cleanup.push(() => admin.from("jds").delete().eq("id", jdRes.body.data.jd.id));
+    const ex = jdRes.body.data?.jd?.extracted;
+    check("JD extraction (1 live LLM call): skills normalized + suggested rule", jdRes.status === 201
+      && ex.skills.some((x: { slug: string; weight: number }) => x.slug === "java" && x.weight === 1)
+      && ex.skills.some((x: { slug: string; weight: number }) => x.slug === "docker" && x.weight === 0.5)
+      && jdRes.body.data.suggestedRule.all.some((c: { field: string }) => c.field === "cgpa"), jdRes.body);
+    check("JD for another college's company → 404",
+      (await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: witCo.id, role: "Backend Developer", text: jdText })).status === 404);
     check("cron expire without secret → 401", (await api(null, "POST", "/api/cron/expire")).status === 401);
     if (env.CRON_SECRET) {
       const exp = await fetch(`${base}/api/cron/expire`, { method: "POST", headers: { "x-cron-secret": env.CRON_SECRET } });
