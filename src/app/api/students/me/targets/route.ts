@@ -10,9 +10,8 @@ import { resolveRole } from "@/lib/student-role";
  */
 export const GET = withHandler(async (req: Request) => {
   const ctx = await getCollegeContext("student");
-  const role = await resolveRole(req, ctx);
-  const skills = await loadSkills(ctx.db, ctx.userId);
-  const upcoming = await upcomingDriveJds(ctx.db);
+  const [role, skills, upcoming, hires] = await Promise.all([resolveRole(req, ctx), loadSkills(ctx.db, ctx.userId),
+    upcomingDriveJds(ctx.db, ctx.collegeId), pastHires(ctx.collegeId)]);
   const seen = new Set(upcoming.map((d) => d.companyId));
 
   const items = upcoming.map((d) => ({
@@ -24,7 +23,7 @@ export const GET = withHandler(async (req: Request) => {
     match: match(skills, d.requirement),
   }));
   // Past hires for this role: one entry per company (its most recent JD for the role).
-  const past = (await pastHires(ctx.collegeId)).filter((d) => d.requirement.roleSlug === role && d.hires > 0 && !seen.has(d.companyId))
+  const past = hires.filter((d) => d.requirement.roleSlug === role && d.hires > 0 && !seen.has(d.companyId))
     .sort((a, b) => (b.driveDate ?? "").localeCompare(a.driveDate ?? ""));
   for (const d of past) {
     if (seen.has(d.companyId)) continue;

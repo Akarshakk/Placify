@@ -10,7 +10,7 @@ export const GET = withHandler(async (req: Request) => {
   const role = await resolveRole(req, ctx);
   const requirement = requirementFromRole(role);
   const [skills, upcoming, past, trends] = await Promise.all([
-    loadSkills(ctx.db, ctx.userId), upcomingDriveJds(ctx.db), pastHires(ctx.collegeId), marketTrends(requirement.skills.map((s) => s.slug)),
+    loadSkills(ctx.db, ctx.userId), upcomingDriveJds(ctx.db, ctx.collegeId), pastHires(ctx.collegeId), marketTrends(requirement.skills.map((s) => s.slug)),
   ]);
   const items = prioritySkills({ role: requirement, studentSkills: skills, upcoming: upcoming.map((d) => d.requirement), trends,
     pastHires: past.filter((d) => d.requirement.roleSlug === role).map((d) => ({ requirement: d.requirement, hires: d.hires })) });

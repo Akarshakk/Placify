@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
+import { forgetCollege } from "@/lib/cache";
 import { RoundSchema } from "@/lib/drives";
 
 const Body = z.object({ company_id: z.uuid(), jd_id: z.uuid().optional(), title: z.string().trim().min(3).max(200),
@@ -20,5 +21,6 @@ export const POST = withHandler(async (req: Request) => {
     .select("id, title, status, drive_date, rounds, company_id, jd_id").single();
   if (error) throw new AppError(500, "Could not create drive", error.message);
   await auditUser(ctx, "drive_created", "drives", data.id, { title: data.title });
+  forgetCollege(ctx.collegeId);
   return ok(data, 201);
 });

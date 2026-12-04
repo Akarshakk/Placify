@@ -7,6 +7,7 @@ import { evaluate, ruleBatches, ruleJdIds, ruleLeaves, ruleUsesSkills, type Clau
 import { requirementFromJd, requirementFromRole, type Requirement, type StudentSkill } from "@/lib/engines/matching";
 import { notify } from "@/lib/notify";
 import { fetchAll } from "@/lib/placement";
+import { forgetCollege } from "@/lib/cache";
 import { skillIdMap } from "@/lib/skills";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -63,6 +64,7 @@ const latestBy = (rows: DecisionRow[], pred: (d: DecisionRow) => boolean = () =>
  */
 export async function evaluateDrive(db: SupabaseClient, collegeId: string, driveId: string, actorId: string) {
   const t0 = Date.now();
+  forgetCollege(collegeId); // publish/evaluate change what students see
   const { data: drive } = await db.from("drives").select("id, title, active_rule_id").eq("id", driveId).maybeSingle();
   if (!drive) throw new AppError(404, "Drive not found");
   if (!drive.active_rule_id) throw new AppError(409, "This drive has no eligibility rule yet");

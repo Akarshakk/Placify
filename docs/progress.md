@@ -486,3 +486,48 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 - test:api run 2: 219/219, hero guard PASS, and **zero diff** in row counts across 20 tables, coordinator depts, and Rahul's/tester's sources.
 - A run interrupted with Ctrl-C after 45 s: teardown ran, exit 130, zero diff.
 - typecheck ✅, lint ✅, unit 98/98 ✅, rls ✅.
+
+## STEP 3 — Flaky network
+**Status:** done
+
+**Built**
+- `src/lib/supabase/fetch.ts` — `resilientFetch`, used by every server-side Supabase client:
+  - `createAdminClient`, `createUserClient` (bearer + cookie), `src/proxy.ts`, and test:api's clients.
+  - Requests safe to repeat get an 8 s AbortController timeout per attempt and up to 3 retries with jittered exponential backoff (~250 ms / 500 ms / 1 s) on network errors, timeouts and 502/503/504. Safe to repeat means GET/HEAD, PostgREST upserts (`Prefer: resolution=merge-duplicates`) and read-only RPCs (`verify_audit_chain`).
+  - Plain inserts, updates, deletes and write RPCs get one attempt and no timeout, so a write is never duplicated.
+  - The teammate's browser clients are untouched.
+  - 4 unit tests cover this.
+- `src/lib/cache.ts` — a 15-line in-process TTL cache with keys `<college_id>:<what>`; failures aren't cached.
+  - Cached: the student drive list (30 s), `upcomingDriveJds` (30 s) and `pastHires` (60 s), all per college.
+  - Student drive RLS is college-wide, so every student of a college gets the same list.
+  - `forgetCollege()` runs on every officer drive write (create, patch, complete, rules) and in `evaluateDrive` (publish/evaluate), so officers' changes show at once.
+  - `ponytail:` in-process only; a write made on another instance shows up after the TTL.
+  - skills and roles were already in memory (`skillIdMap`, `getStaticData`).
+- Parallel queries:
+  - `/students/me/targets`: role, skills, upcoming and past hires now load in one `Promise.all` (was 4 sequential awaits).
+  - `/students/me/drives`: offers + appeals load in parallel.
+  - `/api/me` and `priority-skills` were already parallel; skills and the mock report are a single query each.
+- reset:demo / seed: when `SUPABASE_DB_URL` is set (postgres.js over the pooler):
+  - **One transaction** holds `admin_reset_demo()`, audit triggers off, all 26 tables, the drive→rule links, the hero proof restore, triggers back on, and both SEED audit rows.
+  - Each 2,000-row chunk is one statement: `insert … select … from jsonb_populate_recordset(null::table, $1)`. Rows are grouped by key set so missing keys keep column DEFAULTs.
+  - A dropped connection rolls everything back and the whole load is retried (max 3 attempts), so a half-seeded demo can't happen.
+  - Existing auth users are reused (unchanged). The summary counts are one SQL query instead of 45 REST count calls.
+  - Each step logs its time when it's over 300 ms.
+  - Without `SUPABASE_DB_URL` the old REST path still runs.
+
+**Timings**
+| | before | after |
+|---|---|---|
+| reset:demo, good network | 36.1 s (REST inserts ≈ 25 s, 60+ calls) | **28.0 s** (bulk load 21.2 s, one transaction) |
+| reset:demo, teammate's flaky network | 220 s | not measured here: one connection plus retries instead of ~100 REST calls that each could stall |
+| GET /students/me/targets (Rahul, 3 calls) | 1655 / 1347 / 1316 ms | 956 / 659 / 619 ms |
+| GET /students/me/priority-skills | 956 / 1095 / 996 ms | 766 / 739 / 774 ms |
+| GET /students/me/drives | 1091 / 1127 / 930 ms | 985 / 841 / 1150 ms (noisy; auth dominates) |
+
+- The rest of the per-request time is the Supabase Auth round trip in `getAuthContext`.
+- The biggest remaining seed step is `student_skills` (3,009 rows of ~1 KB explanations, ≈ 7.8 s): it's upload-bound.
+
+**Tests:** typecheck ✅, lint ✅, unit 102/102 ✅, rls ✅, test:api 219/219 ✅ on the bulk-loaded data (audit chain verifies, hero guard PASS).
+
+**MANUAL**
+- Set `SUPABASE_DB_URL` (Supabase → Connect → Session pooler URI) in `.env.local` to get the fast reset.

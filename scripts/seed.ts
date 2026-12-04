@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { config } from "dotenv";
 import { fakerEN_IN as faker } from "@faker-js/faker";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import postgres from "postgres";
 import { getStaticData } from "@/lib/static-data";
 import { randomUUID } from "node:crypto";
 import { evaluate as evaluateRule, type Clause, type Rule } from "@/lib/engines/eligibility";
@@ -699,6 +700,67 @@ async function insertAll(db: SupabaseClient, log: (m: string) => void) {
   }
 }
 
+/**
+ * The fast path (SUPABASE_DB_URL set): wipe + every insert + hero proof + SEED audit rows in ONE transaction over the
+ * pooler. Each chunk is one statement: json_populate_recordset casts the JSON to the table's column types, and rows
+ * are grouped by key set, so a missing key still gets the column DEFAULT. A dropped connection rolls the whole
+ * transaction back and it's retried (up to 3 attempts), so a flaky network never leaves a half-seeded demo.
+ */
+async function sqlLoad(dbUrl: string, heroProof: { sources: Row[]; evidence: Row[] }, heroId: string, seedAudit: [string, Row][], log: (m: string) => void) {
+  const insert = async (tx: postgres.TransactionSql, table: string, rows: Row[]) => {
+    const groups = new Map<string, Row[]>();
+    for (const r of rows) {
+      const k = Object.keys(r).filter((c) => r[c] !== undefined).sort().join(",");
+      groups.set(k, [...(groups.get(k) ?? []), r]);
+    }
+    for (const [k, rs] of groups) {
+      const cols = k.split(",");
+      for (let i = 0; i < rs.length; i += 2000) {
+        const chunk = tx.json(rs.slice(i, i + 2000) as postgres.JSONValue);
+        await tx`insert into ${tx("public." + table)} ${tx(cols)} select ${tx(cols)} from jsonb_populate_recordset(null::${tx("public." + table)}, ${chunk})`;
+      }
+    }
+  };
+  for (let attempt = 1; ; attempt++) {
+    const sql = postgres(dbUrl, { max: 1, connect_timeout: 10, idle_timeout: 5, prepare: false, onnotice: () => {} });
+    const t = Date.now();
+    try {
+      await sql.begin(async (tx) => {
+        await tx`select public.admin_reset_demo()`;
+        await tx`select public.admin_set_audit_triggers(false)`;
+        await tx`delete from public.market_trends where source = 'seed'`;
+        for (const table of INSERT_ORDER) {
+          const t1 = Date.now();
+          const rows = T[table] ?? [];
+          await insert(tx, table, table === "drives" ? rows.map((r) => ({ ...r, active_rule_id: null })) : rows);
+          if (table === "eligibility_rules") {
+            const links = tx.json(T.drives.filter((d) => d.active_rule_id).map((d) => ({ id: d.id, active_rule_id: d.active_rule_id })) as postgres.JSONValue);
+            await tx`update public.drives d set active_rule_id = x.active_rule_id from jsonb_to_recordset(${links}) as x(id uuid, active_rule_id uuid) where d.id = x.id`;
+          }
+          if (Date.now() - t1 > 300) log(`  ${table}: ${rows.length} rows in ${Date.now() - t1} ms`);
+        }
+        if (heroProof.sources.length) {
+          await tx`delete from public.sources where student_id = ${heroId} and type in ${tx(heroProof.sources.map((x) => x.type as string))}`;
+          await insert(tx, "sources", heroProof.sources);
+          await insert(tx, "evidence", heroProof.evidence);
+        }
+        await tx`select public.admin_set_audit_triggers(true)`;
+        for (const [college, payload] of seedAudit) {
+          await tx`select public.log_audit(${college}::uuid, null, 'system', 'SEED', 'demo', ${payload.code as string}, ${tx.json(payload.body as postgres.JSONValue)})`;
+        }
+      });
+      log(`bulk SQL load: wipe + ${INSERT_ORDER.reduce((a, t2) => a + (T[t2]?.length ?? 0), 0)} rows in one transaction, ${((Date.now() - t) / 1000).toFixed(1)}s (attempt ${attempt})`);
+      return sql;
+    } catch (e) {
+      await sql.end({ timeout: 1 }).catch(() => {});
+      const transient = /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|CONNECT_TIMEOUT|CONNECTION_(CLOSED|ENDED|DESTROYED)|terminat/i.test(String((e as { code?: string }).code ?? "") + String(e));
+      if (!transient || attempt >= 3) throw e;
+      log(`bulk SQL load failed (${(e as Error).message}); rolled back, retrying (${attempt}/3)…`);
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
+}
+
 const AUTH_CONCURRENCY = 10;
 
 /** Columns per table from the generated Insert types: required = NOT NULL without default; nullable = accepts null. */
@@ -884,23 +946,43 @@ export async function runSeed() {
 
   // Rahul's real proof (sources he verified live + their evidence) survives re-seeds; restored after the insert below.
   const heroProof = await snapshotHeroProof(db, g.hero.id);
-  await cleanDemo(db, log);
-  const { error: offErr } = await db.rpc("admin_set_audit_triggers", { p_enabled: false });
-  if (offErr) throw new Error(`admin_set_audit_triggers: ${offErr.message}`);
-  try {
+  log(`hero proof snapshot: ${heroProof.sources.length} sources, ${heroProof.evidence.length} evidence`);
+  const seedAudit = [g.A, g.B].map((c) => [c.id, { code: c.code, body: { message: "demo data seeded", faker_seed: 2026,
+    counts: Object.fromEntries(TENANT_TABLES.filter((t) => t !== "audit_log").map((t) => [t, (T[t] ?? []).filter((r) => r.college_id === c.id).length])) } }] as [string, Row]);
+  let sql: postgres.Sql | null = null;
+  if (env.SUPABASE_DB_URL) {
     const tAuth = Date.now();
     const a = await syncAuthUsers(db, env.DEMO_PASSWORD, log);
-    log(`auth users synced in ${((Date.now() - tAuth) / 1000).toFixed(1)}s (concurrency ${AUTH_CONCURRENCY}): ` +
-      `${a.kept} kept, ${a.deleted} stale deleted, ${a.created} created, ${a.refreshed} refreshed`);
-    await insertAll(db, log);
-  } finally {
-    // ponytail: a crash between disable and here would leave row auditing off; this finally (and admin_reset_demo) re-enables it.
-    const { error } = await db.rpc("admin_set_audit_triggers", { p_enabled: true });
-    if (error) console.error(`!! failed to re-enable audit triggers: ${error.message}`);
+    log(`auth users synced in ${((Date.now() - tAuth) / 1000).toFixed(1)}s: ${a.kept} kept, ${a.deleted} stale deleted, ${a.created} created, ${a.refreshed} refreshed`);
+    sql = await sqlLoad(env.SUPABASE_DB_URL, heroProof, g.hero.id, seedAudit, log);
+  } else await restLoad();
+
+  async function restLoad() {
+    log("SUPABASE_DB_URL not set: slow path over the REST API (set it for the bulk SQL load)");
+    await cleanDemo(db, log);
+    const { error: offErr } = await db.rpc("admin_set_audit_triggers", { p_enabled: false });
+    if (offErr) throw new Error(`admin_set_audit_triggers: ${offErr.message}`);
+    try {
+      const tAuth = Date.now();
+      const a = await syncAuthUsers(db, env.DEMO_PASSWORD, log);
+      log(`auth users synced in ${((Date.now() - tAuth) / 1000).toFixed(1)}s (concurrency ${AUTH_CONCURRENCY}): ` +
+        `${a.kept} kept, ${a.deleted} stale deleted, ${a.created} created, ${a.refreshed} refreshed`);
+      await insertAll(db, log);
+    } finally {
+      // ponytail: a crash between disable and here would leave row auditing off; this finally (and admin_reset_demo) re-enables it.
+      const { error } = await db.rpc("admin_set_audit_triggers", { p_enabled: true });
+      if (error) console.error(`!! failed to re-enable audit triggers: ${error.message}`);
+    }
+
+    if (heroProof.sources.length) await restoreHeroProof(db, g.hero.id, heroProof);
+    for (const [college, payload] of seedAudit) {
+      const { error } = await db.rpc("log_audit", { p_college: college, p_actor: null, p_actor_type: "system", p_action: "SEED", p_entity: "demo",
+        p_entity_id: payload.code, p_payload: payload.body });
+      if (error) throw new Error(`log_audit: ${error.message}`);
+    }
   }
 
   if (heroProof.sources.length) {
-    await restoreHeroProof(db, g.hero.id, heroProof);
     const { recomputeStudentSkills } = await import("@/lib/skills");
     const rc = await recomputeStudentSkills(g.hero.id, { reason: "re-seed: restored owner-verified sources" });
     log(`hero proof restored: ${heroProof.sources.map((s) => s.type).join(", ")} + ${heroProof.evidence.length} evidence rows → ` +
@@ -911,22 +993,27 @@ export async function runSeed() {
   await generatePath(g.hero.id, "backend", { id: null, type: "system" });
   log("hero learning path regenerated (backend)");
 
-  for (const c of [g.A, g.B]) {
-    const payload = Object.fromEntries(TENANT_TABLES.filter((t) => t !== "audit_log").map((t) => [t, (T[t] ?? []).filter((r) => r.college_id === c.id).length]));
-    const { error } = await db.rpc("log_audit", { p_college: c.id, p_actor: null, p_actor_type: "system", p_action: "SEED", p_entity: "demo",
-      p_entity_id: c.code, p_payload: { message: "demo data seeded", faker_seed: 2026, counts: payload } });
-    if (error) throw new Error(`log_audit: ${error.message}`);
-  }
-
-  // Summary: counts per table per college, read back from the DB.
-  const count = async (table: string, college: string) =>
-    (await db.from(table).select("*", { count: "exact", head: true }).eq("college_id", college)).count ?? 0;
+  // Summary: counts per table per college, read back from the DB (one SQL query on the fast path).
   const summary: Record<string, { [k: string]: number }> = {};
-  await Promise.all(TENANT_TABLES.map(async (t) => {
-    summary[t] = { [g.A.code]: await count(t, g.A.id), [g.B.code]: await count(t, g.B.id) };
-  }));
-  const globals = await Promise.all(["universities", "recruiters", "market_trends"].map(async (t) =>
-    [t, (await db.from(t).select("*", { count: "exact", head: true })).count ?? 0] as const));
+  let globals: (readonly [string, number])[];
+  if (sql) {
+    const q = TENANT_TABLES.map((t) => `select '${t}' t, college_id::text c, count(*)::int n from public.${t} group by 2`)
+      .concat(["universities", "recruiters", "market_trends"].map((t) => `select '${t}', null, count(*)::int from public.${t}`)).join(" union all ");
+    const rows = await sql.unsafe<{ t: string; c: string | null; n: number }[]>(q);
+    await sql.end({ timeout: 5 });
+    const code = new Map([[g.A.id, g.A.code], [g.B.id, g.B.code]]);
+    for (const t of TENANT_TABLES) summary[t] = { [g.A.code]: 0, [g.B.code]: 0 };
+    for (const r of rows) if (r.c && code.has(r.c) && summary[r.t]) summary[r.t][code.get(r.c)!] = r.n;
+    globals = rows.filter((r) => r.c === null && !TENANT_TABLES.includes(r.t)).map((r) => [r.t, r.n] as const);
+  } else {
+    const count = async (table: string, college: string) =>
+      (await db.from(table).select("*", { count: "exact", head: true }).eq("college_id", college)).count ?? 0;
+    await Promise.all(TENANT_TABLES.map(async (t) => {
+      summary[t] = { [g.A.code]: await count(t, g.A.id), [g.B.code]: await count(t, g.B.id) };
+    }));
+    globals = await Promise.all(["universities", "recruiters", "market_trends"].map(async (t) =>
+      [t, (await db.from(t).select("*", { count: "exact", head: true })).count ?? 0] as const));
+  }
   console.log("\nRows per college:");
   console.table(Object.fromEntries(TENANT_TABLES.map((t) => [t, summary[t]])));
   console.log("Global:", Object.fromEntries(globals), "| auth users:", authUsers.length);

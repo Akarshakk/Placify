@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
+import { forgetCollege } from "@/lib/cache";
 import { RuleSchema } from "@/lib/engines/eligibility";
 
 const Body = z.object({ rule: RuleSchema });
@@ -36,5 +37,6 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   const { error: dErr } = await ctx.db.from("drives").update({ active_rule_id: created.id }).eq("id", drive.id);
   if (dErr) throw new AppError(500, "Could not activate rule", dErr.message);
   await auditUser(ctx, "eligibility_rule_created", "drives", drive.id, { rule_id: created.id, version, previous_rule_id: drive.active_rule_id });
+  forgetCollege(ctx.collegeId);
   return ok({ rule: created, active: true }, 201);
 });

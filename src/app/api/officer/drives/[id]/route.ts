@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
+import { forgetCollege } from "@/lib/cache";
 import { loadDrive, RoundSchema } from "@/lib/drives";
 
 const Body = z.object({ jd_id: z.uuid().nullable(), title: z.string().trim().min(3).max(200), drive_date: z.iso.datetime({ offset: true }),
@@ -19,5 +20,6 @@ export const PATCH = withHandler(async (req: Request, { params }: RouteContext<"
   const { data, error } = await ctx.db.from("drives").update(body).eq("id", drive.id).select("id, title, status, drive_date, rounds, jd_id").single();
   if (error) throw new AppError(500, "Could not update drive", error.message);
   await auditUser(ctx, "drive_updated", "drives", drive.id, { fields: Object.keys(body) });
+  forgetCollege(ctx.collegeId);
   return ok(data);
 });

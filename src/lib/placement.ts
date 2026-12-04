@@ -1,5 +1,6 @@
 // Data loaders for matching: upcoming drives' JDs, past hires per role, market trends.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cached } from "@/lib/cache";
 import { requirementFromJd, type Requirement } from "@/lib/engines/matching";
 import { skillIdMap } from "@/lib/skills";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,8 +18,14 @@ const toDriveJd = (d: DriveRow): DriveJd | null => d.jds && ({
   jdId: d.jds.id, requirement: requirementFromJd(d.jds),
 });
 
-/** Open/scheduled drives in the future that have a JD (via the caller's RLS client: own college only). */
-export async function upcomingDriveJds(db: SupabaseClient): Promise<DriveJd[]> {
+/**
+ * Open/scheduled drives in the future that have a JD (via the caller's RLS client: own college only).
+ * Cached 30 s per college: students' drive RLS is college-wide, so every student of a college sees the same list.
+ */
+export function upcomingDriveJds(db: SupabaseClient, collegeId: string): Promise<DriveJd[]> {
+  return cached(`${collegeId}:upcomingDriveJds`, 30_000, () => loadUpcoming(db));
+}
+async function loadUpcoming(db: SupabaseClient): Promise<DriveJd[]> {
   const { data, error } = await db.from("drives").select(DRIVE_SELECT).in("status", ["published", "open", "scheduled"])
     .gte("drive_date", new Date().toISOString()).order("drive_date").returns<DriveRow[]>();
   if (error) throw new Error(`drives: ${error.message}`);
@@ -29,7 +36,10 @@ export async function upcomingDriveJds(db: SupabaseClient): Promise<DriveJd[]> {
  * Completed drives of a college with their offer counts. Aggregates only, so it runs with the service role
  * (students can't read other students' offers) and is always scoped to `collegeId`.
  */
-export async function pastHires(collegeId: string): Promise<(DriveJd & { hires: number })[]> {
+export function pastHires(collegeId: string): Promise<(DriveJd & { hires: number })[]> {
+  return cached(`${collegeId}:pastHires`, 60_000, () => loadPastHires(collegeId));
+}
+async function loadPastHires(collegeId: string): Promise<(DriveJd & { hires: number })[]> {
   const db = createAdminClient();
   const { data: drives, error } = await db.from("drives").select(DRIVE_SELECT).eq("college_id", collegeId).eq("status", "completed").returns<DriveRow[]>();
   if (error) throw new Error(`drives: ${error.message}`);

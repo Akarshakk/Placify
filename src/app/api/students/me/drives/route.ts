@@ -1,5 +1,6 @@
 import { AppError, getCollegeContext, ok, withHandler } from "@/lib/api";
 import { PUBLISHED, reasonTexts } from "@/lib/eligibility";
+import { cached } from "@/lib/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Decision = { id: string; drive_id: string; rule_version: number; eligible: boolean; failed_clauses: unknown; inputs: Record<string, unknown> | null; created_at: string };
@@ -10,10 +11,14 @@ type Decision = { id: string; drive_id: string; rule_version: number; eligible: 
  */
 export const GET = withHandler(async () => {
   const ctx = await getCollegeContext("student");
-  const { data: drives, error } = await ctx.db.from("drives")
-    .select("id, title, drive_date, status, rounds, active_rule_id, companies(id, name), jds(role, ctc_lpa)")
-    .in("status", [...PUBLISHED, "scheduled"]).or(`drive_date.is.null,drive_date.gte.${new Date().toISOString()}`).order("drive_date");
-  if (error) throw new AppError(500, "Could not load drives", error.message);
+  // Same list for every student of the college (drive RLS is college-wide), so it's cached 30 s per college.
+  const drives = await cached(`${ctx.collegeId}:studentDrives`, 30_000, async () => {
+    const { data, error } = await ctx.db.from("drives")
+      .select("id, title, drive_date, status, rounds, active_rule_id, companies(id, name), jds(role, ctc_lpa)")
+      .in("status", [...PUBLISHED, "scheduled"]).or(`drive_date.is.null,drive_date.gte.${new Date().toISOString()}`).order("drive_date");
+    if (error) throw new AppError(500, "Could not load drives", error.message);
+    return data;
+  });
   const ids = drives.map((d) => d.id);
   const [{ data: decisions }, { data: apps }] = await Promise.all([
     ctx.db.from("eligibility_decisions").select("id, drive_id, rule_version, eligible, failed_clauses, inputs, created_at")
@@ -22,17 +27,15 @@ export const GET = withHandler(async () => {
   ]);
   // Offers aren't readable by students under RLS; my own applications' offers via the service role.
   const appIds = (apps ?? []).map((a) => a.id);
-  const { data: offers } = appIds.length
-    ? await createAdminClient().from("offers").select("id, application_id, ctc_lpa, accepted, created_at").in("application_id", appIds)
-    : { data: [] };
+  const decisionIds = (decisions ?? []).map((d) => d.id);
+  const [{ data: offers }, { data: appeals }] = await Promise.all([
+    appIds.length ? createAdminClient().from("offers").select("id, application_id, ctc_lpa, accepted, created_at").in("application_id", appIds) : { data: [] },
+    decisionIds.length ? ctx.db.from("appeals").select("id, decision_id, status, comment, created_at, resolved_at").in("decision_id", decisionIds).order("created_at") : { data: [] },
+  ]);
   // LATEST decision per drive (newest first; first one wins): an approved appeal's override decision supersedes the original.
   const latest = new Map<string, Decision>();
   for (const d of decisions ?? []) if (!latest.has(d.drive_id)) latest.set(d.drive_id, d);
   const driveOf = new Map((decisions ?? []).map((d) => [d.id, d.drive_id]));
-  const decisionIds = [...driveOf.keys()];
-  const { data: appeals } = decisionIds.length
-    ? await ctx.db.from("appeals").select("id, decision_id, status, comment, created_at, resolved_at").in("decision_id", decisionIds).order("created_at")
-    : { data: [] };
 
   return ok(drives.map((d) => {
     const dec = latest.get(d.id);

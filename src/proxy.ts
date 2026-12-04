@@ -3,10 +3,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { resilientFetch } from "@/lib/supabase/fetch";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    global: { fetch: resilientFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet, cacheHeaders) => {

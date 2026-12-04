@@ -39,6 +39,7 @@ async function ensureServer(base: string): Promise<ChildProcess | null> {
 async function main() {
   const { env } = await import("@/lib/env");
   const { createClient } = await import("@supabase/supabase-js");
+  const { resilientFetch } = await import("@/lib/supabase/fetch");
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const { proposeAction } = await import("@/lib/approvals");
   const admin = createAdminClient();
@@ -48,7 +49,7 @@ async function main() {
   const tokens = new Map<string, string>();
   const login = async (email: string) => {
     if (!tokens.has(email)) {
-      const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+      const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: resilientFetch } });
       const { data, error } = await sb.auth.signInWithPassword({ email, password: env.DEMO_PASSWORD });
       if (error || !data.session) throw new Error(`login ${email}: ${error?.message}`);
       tokens.set(email, data.session.access_token);
@@ -625,7 +626,7 @@ async function main() {
     const pendingRisk = ((await api("officer@sie.demo", "GET", "/api/approvals?status=pending")).body.data ?? []).filter((a: { type: string; created_at: string }) => a.type === "risk_flag" && a.created_at >= p12Start);
     check("exactly one risk_flag approval per run", pendingRisk.length === 1, pendingRisk.length);
     const testerDb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      { global: { headers: { Authorization: `Bearer ${await login(TESTER)}` } }, auth: { persistSession: false } });
+      { global: { headers: { Authorization: `Bearer ${await login(TESTER)}` }, fetch: resilientFetch }, auth: { persistSession: false } });
     const ownBefore = await testerDb.from("risk_scores").select("id");
     const storedTester = (await admin.from("risk_scores").select("id").eq("student_id", testerId).gte("created_at", p12Start)).data ?? [];
     check("RLS: student can't see their score before officer approval", !ownBefore.error && ownBefore.data?.length === 0 && storedTester.length === 1, { rls: ownBefore.data, stored: storedTester.length });
