@@ -39,7 +39,10 @@ export async function resumeData(ctx: Ctx, opts: ResumeOpts = {}): Promise<Resum
 
 export const resumeTex = async (ctx: Ctx, opts: ResumeOpts = {}) => toLatex(await resumeData(ctx, opts));
 
-/** Same layout as the LaTeX template, drawn with pdfkit (no LaTeX needed). */
+/**
+ * Same layout as the LaTeX template, drawn with pdfkit (no LaTeX needed).
+ * ponytail: built-in Helvetica (WinAnsi) only; names outside Latin-1 (e.g. Devanagari) won't render. Embed a Noto TTF with doc.font(path) if that matters.
+ */
 export async function resumePdf(ctx: Ctx, opts: ResumeOpts = {}): Promise<Buffer> {
   const d = await resumeData(ctx, opts);
   const doc = new PDFDocument({ size: "A4", margins: { top: 45, bottom: 45, left: 45, right: 45 }, info: { Title: `${d.header.name} — resume`, Author: d.header.name } });
