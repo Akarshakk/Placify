@@ -3,9 +3,16 @@ import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/a
 import { auditUser } from "@/lib/audit";
 import { forgetCollege } from "@/lib/cache";
 import { loadDrive, RoundSchema } from "@/lib/drives";
+import { driveDetail } from "@/lib/officer-views";
 
 const Body = z.object({ jd_id: z.uuid().nullable(), title: z.string().trim().min(3).max(200), drive_date: z.iso.datetime({ offset: true }),
   rounds: z.array(RoundSchema).min(1).max(10) }).partial().refine((b) => Object.keys(b).length > 0, { message: "nothing to update" });
+
+/** Drive detail: company, JD, rule versions (active flagged), counts, applicants (stage, match score, eligibility reasons, offer), best match first. */
+export const GET = withHandler(async (_req: Request, { params }: RouteContext<"/api/officer/drives/[id]">) => {
+  const ctx = await getCollegeContext("officer", "college_admin", "dept_coord");
+  return ok(await driveDetail(ctx, (await params).id));
+});
 
 /** Edit a drive that isn't completed. Status changes go through /publish and /complete. */
 export const PATCH = withHandler(async (req: Request, { params }: RouteContext<"/api/officer/drives/[id]">) => {

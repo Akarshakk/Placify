@@ -1,0 +1,53 @@
+// Account creation for self-signup and invites: Supabase Auth user (via a confirmation / invite link that we mail
+// ourselves) + server-set app_metadata {role, college_id, university_id} + profile row. Rolls the auth user back on failure.
+import { AppError } from "@/lib/api";
+import type { Role } from "@/types/roles";
+import { env } from "@/lib/env";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export type NewAccount = { email: string; password?: string; role: Role; collegeId: string | null; universityId: string | null; fullName: string; dept?: string | null };
+
+export async function createAccount(a: NewAccount): Promise<{ userId: string; link: string; rollback: () => Promise<void> }> {
+  const admin = createAdminClient();
+  const email = a.email.toLowerCase();
+  // generateLink hands back the EXISTING user for a known email (no error), and the rollback below would then delete
+  // someone's account: refuse any email that already has a profile before touching Auth.
+  if (await profileByEmail(email)) throw new AppError(409, "An account with this email already exists");
+  const redirectTo = `${env.APP_URL.replace(/\/$/, "")}/login`;
+  const { data, error } = a.password
+    ? await admin.auth.admin.generateLink({ type: "signup", email, password: a.password, options: { redirectTo } })
+    : await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo } });
+  if (error || !data.user) {
+    if (/already|registered|exists/i.test(error?.message ?? "")) throw new AppError(409, "An account with this email already exists");
+    throw new AppError(502, "Could not create the account", error?.message);
+  }
+  const userId = data.user.id;
+  const rollback = async () => { await admin.auth.admin.deleteUser(userId); }; // cascades to profiles → students/recruiters
+  try {
+    const { error: mErr } = await admin.auth.admin.updateUserById(userId, { app_metadata: { role: a.role, college_id: a.collegeId, university_id: a.universityId } });
+    if (mErr) throw new AppError(502, "Could not set the account role", mErr.message);
+    const { error: pErr } = await admin.from("profiles").insert({ id: userId, role: a.role, college_id: a.collegeId, university_id: a.universityId,
+      dept: a.dept ?? null, full_name: a.fullName, email });
+    if (pErr) throw new AppError(500, "Could not create the profile", pErr.message);
+  } catch (e) {
+    await rollback();
+    throw e;
+  }
+  return { userId, link: data.properties.action_link, rollback };
+}
+
+/** Existing profile for an email (any role), via the service role. */
+export async function profileByEmail(email: string) {
+  const { data } = await createAdminClient().from("profiles").select("id, role, college_id").eq("email", email.toLowerCase()).maybeSingle();
+  return data as { id: string; role: Role; college_id: string | null } | null;
+}
+
+/** Fixed-window limit on any key (e.g. "signup:<ip>"); 429 when over. Fails open if the counter itself errors. */
+// ponytail: fail-open keeps signup up when the DB hiccups; flip to fail-closed if abuse shows up.
+export async function limit(key: string, max: number, windowSec: number) {
+  const { data, error } = await createAdminClient().rpc("hit_rate_limit", { p_key: key, p_window_sec: windowSec });
+  if (!error && (data as number) > max) throw new AppError(429, `Too many attempts; try again in ${Math.ceil(windowSec / 60)} minutes`);
+}
+
+export const clientIp = (req: Request) =>
+  req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";

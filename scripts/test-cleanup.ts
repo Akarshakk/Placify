@@ -38,11 +38,14 @@ async function dropTestDrives(db: SupabaseClient) {
   const decs = (await must(db.from("eligibility_decisions").select("id").in("drive_id", ids), "decisions")).map((d) => d.id as string);
   await must(db.from("approvals").delete().in("payload->>drive_id", ids), "approvals");
   if (apps.length) {
-    await must(db.from("recruiter_feedback").delete().in("application_id", apps), "recruiter_feedback");
-    await must(db.from("offers").delete().in("application_id", apps), "offers");
-    await must(db.from("applications").delete().in("id", apps), "applications");
+    for (let i = 0; i < apps.length; i += 200) {
+      const ids = apps.slice(i, i + 200);
+      await must(db.from("recruiter_feedback").delete().in("application_id", ids), "recruiter_feedback");
+      await must(db.from("offers").delete().in("application_id", ids), "offers");
+      await must(db.from("applications").delete().in("id", ids), "applications");
+    }
   }
-  if (decs.length) await must(db.from("appeals").delete().in("decision_id", decs), "appeals");
+  for (let i = 0; i < decs.length; i += 200) await must(db.from("appeals").delete().in("decision_id", decs.slice(i, i + 200)), "appeals"); // keep URLs short
   await must(db.from("recruiter_access").delete().in("drive_id", ids), "recruiter_access");
   await must(db.from("drives").update({ active_rule_id: null }).in("id", ids), "drives");
   await must(db.from("eligibility_decisions").delete().in("drive_id", ids), "decisions");
@@ -72,6 +75,21 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
   await must(db.from("questions").delete().eq("content->>question", "The average of 4, 6 and 8 is?"), "questions");
   await must(db.from("workshops").delete().like("title", "[TEST]%"), "workshops");
   await must(db.from("approvals").delete().eq("proposed_by", "test-api"), "approvals");
+  // STEP 4 test accounts ("qtest.*": signups, invited staff and recruiters), their mail and the signup rate-limit counters.
+  const qtest: string[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`listUsers: ${error.message}`);
+    qtest.push(...data.users.filter((u) => u.email?.startsWith("qtest.")).map((u) => u.id));
+    if (data.users.length < 1000) break;
+  }
+  for (const id of qtest) {
+    const { error } = await db.auth.admin.deleteUser(id); // cascades to profiles → students / recruiters → recruiter_access
+    if (error) throw new Error(`deleteUser ${id}: ${error.message}`);
+  }
+  log.push(`qtest accounts: ${qtest.length}`);
+  await must(db.from("outbox").delete().like("to_email", "qtest.%"), "outbox");
+  await must(db.from("rate_limits").delete().like("key", "signup:%"), "rate_limits");
 
   // Demo accounts back to their known state.
   for (const [email, dept] of [["coord.cse@sie.demo", "CSE"], ["coord.test@sie.demo", "TEST"]] as const) {

@@ -359,8 +359,8 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   add("universities", { id: universityId, name: "Mumbai Technical University (Demo)", created_at: ONBOARD });
   const A: College = { id: uuid(), code: "SIE", domain: "sie.demo", name: "Sanghvi Institute of Engineering (Demo)" };
   const B: College = { id: uuid(), code: "WIT", domain: "wit.demo", name: "Western Institute of Technology (Demo)" };
-  add("colleges", { id: A.id, university_id: universityId, name: A.name, code: A.code, tier: 1, created_at: ONBOARD });
-  add("colleges", { id: B.id, university_id: universityId, name: B.name, code: B.code, tier: 2, created_at: ONBOARD });
+  add("colleges", { id: A.id, university_id: universityId, name: A.name, code: A.code, tier: 1, created_at: ONBOARD, email_domains: [A.domain], invite_code: "SIE-2027" });
+  add("colleges", { id: B.id, university_id: universityId, name: B.name, code: B.code, tier: 2, created_at: ONBOARD, email_domains: [B.domain], invite_code: "WIT-2027" });
 
   const staff = (email: string, role: string, c: College | null, dept: string | null, who: string) => {
     const id = uuid();
@@ -726,6 +726,7 @@ async function sqlLoad(dbUrl: string, heroProof: { sources: Row[]; evidence: Row
     const t = Date.now();
     try {
       await sql.begin(async (tx) => {
+        await tx`delete from public.outbox where true`; // references colleges; not in admin_reset_demo (added in 0014)
         await tx`select public.admin_reset_demo()`;
         await tx`select public.admin_set_audit_triggers(false)`;
         await tx`delete from public.market_trends where source = 'seed'`;
@@ -830,6 +831,7 @@ async function restoreHeroProof(db: SupabaseClient, heroId: string, proof: { sou
 
 /** Wipe tenant data + audit log (SQL; demo auth users are synced separately). */
 async function cleanDemo(db: SupabaseClient, log: (m: string) => void) {
+  await db.from("outbox").delete().not("id", "is", null); // references colleges; not in admin_reset_demo (added in 0014)
   const { error } = await db.rpc("admin_reset_demo");
   if (error) throw new Error(`admin_reset_demo: ${error.message} (are migrations 0006/0007 applied?)`);
   log("cleaned demo data");

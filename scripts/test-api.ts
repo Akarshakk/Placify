@@ -74,7 +74,7 @@ async function main() {
     startedAt: new Date().toISOString(),
     tester: {
       id: testerId,
-      student: (await admin.from("students").select("outcome, ctc_lpa, mentor_id, gender, category, fairness_consent, target_role").eq("id", testerId).single()).data!,
+      student: (await admin.from("students").select("outcome, ctc_lpa, mentor_id, gender, category, fairness_consent, target_role, academics_verified").eq("id", testerId).single()).data!,
       sources: (await admin.from("sources").select("*").eq("student_id", testerId)).data ?? [],
       evidence: (await admin.from("evidence").select("*").eq("student_id", testerId)).data ?? [],
       skills: (await admin.from("student_skills").select("*").eq("student_id", testerId)).data ?? [],
@@ -720,6 +720,105 @@ async function main() {
     check("officer acknowledges with a note; selections unchanged", ack.status === 200 && ack.body.data.result?.acknowledged === true
       && ack.body.data.result.changedSelections === false
       && JSON.stringify((await admin.from("applications").select("id, stage").eq("drive_id", kavach.id).order("id")).data) === kApps, ack.body);
+
+    // ── STEP 4: signup, invites, academics verify, officer read routes, feature flags. Test accounts are "qtest.*" (deleted in teardown).
+    const tag = Date.now().toString(36);
+    const qmail = (who: string, domain = "sie.demo") => `qtest.${who}.${tag}@${domain}`;
+    const anon = async (path: string, body?: unknown) => {
+      const res = await fetch(`${base}${path}`, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.99.${tag.length}.1` },
+        body: body === undefined ? undefined : JSON.stringify(body) });
+      return { status: res.status, body: await res.json().catch(() => ({ ok: false })) } as Res;
+    };
+    const feat = await anon("/api/meta/features");
+    check("GET /api/meta/features (public): codeRunner / mail / liveJobs", feat.status === 200 && ["judge0", "local-dev", "none"].includes(feat.body.data?.codeRunner)
+      && ["resend", "outbox"].includes(feat.body.data.mail) && typeof feat.body.data.liveJobs === "boolean", feat.body);
+    const su = { password: "Quasar-test-2026", full_name: "Q Test Student", roll_no: `QT-${tag}`, branch: "cse", batch: 2028 };
+    const s1 = await anon("/api/auth/signup", { ...su, email: qmail("dom") });
+    const s1User = s1.body.data?.user_id ? (await admin.auth.admin.getUserById(s1.body.data.user_id)).data.user : null;
+    const s1Row = s1User ? (await admin.from("students").select("college_id, branch, batch, roll_no, academics_verified").eq("id", s1User.id).single()).data : null;
+    check("signup by college email domain → 201 student at SIE (app_metadata + profile + students row)", s1.status === 201 && s1.body.data.college.code === "SIE"
+      && s1User?.app_metadata.role === "student" && s1User.app_metadata.college_id === sieId && s1Row?.college_id === sieId && s1Row.branch === "CSE"
+      && s1Row.academics_verified === false, s1.body);
+    const s1Mail = (await admin.from("outbox").select("subject, html, provider").eq("to_email", qmail("dom"))).data ?? [];
+    check("signup mails a confirmation link (outbox fallback) and audits student_signup", s1Mail.length === 1 && /href="http/.test(s1Mail[0].html)
+      && !!(await admin.from("audit_log").select("id").eq("action", "student_signup").eq("entity_id", s1User?.id ?? "").maybeSingle()).data, s1Mail);
+    const s1Login = await createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } })
+      .auth.signInWithPassword({ email: qmail("dom"), password: su.password });
+    check("can't sign in before confirming the email", !!s1Login.error && !s1Login.data.session, s1Login.error?.message);
+    const s2 = await anon("/api/auth/signup", { ...su, roll_no: `QT2-${tag}`, email: qmail("code", "quasar-test.invalid"), invite_code: "wit-2027" });
+    check("signup with an invite code (any email domain) → WIT", s2.status === 201 && s2.body.data.college.code === "WIT", s2.body);
+    check("signup can't choose a role (extra key → 400)", (await anon("/api/auth/signup", { ...su, roll_no: `QT3-${tag}`, email: qmail("role"), role: "officer" })).status === 400);
+    check("bad invite code → 400; unknown domain without code → 400",
+      (await anon("/api/auth/signup", { ...su, email: qmail("bad"), invite_code: "NOPE-1" })).status === 400
+      && (await anon("/api/auth/signup", { ...su, email: qmail("x", "quasar-test.invalid") })).status === 400);
+    check("duplicate email → 409", (await anon("/api/auth/signup", { ...su, roll_no: `QT4-${tag}`, email: qmail("dom") })).status === 409);
+    const dupRoll = await anon("/api/auth/signup", { ...su, email: qmail("roll") });
+    check("duplicate roll number in the college → 409, no orphan account", dupRoll.status === 409
+      && !(await admin.from("profiles").select("id").eq("email", qmail("roll")).maybeSingle()).data, dupRoll.body);
+
+    const inv = await api("admin@sie.demo", "POST", "/api/admin/users/invite", { email: qmail("officer"), full_name: "Q Test Officer", role: "officer" });
+    const invUser = inv.body.data?.user_id ? (await admin.auth.admin.getUserById(inv.body.data.user_id)).data.user : null;
+    check("college_admin invites an officer into own college (+ outbox mail)", inv.status === 201 && invUser?.app_metadata.role === "officer"
+      && invUser.app_metadata.college_id === sieId && inv.body.data.mail.provider === "outbox", inv.body);
+    check("college_admin can't invite a college_admin → 403; officer can't invite → 403; dept_coord needs dept → 400",
+      (await api("admin@sie.demo", "POST", "/api/admin/users/invite", { email: qmail("ca"), full_name: "Q Admin", role: "college_admin" })).status === 403
+      && (await api("officer@sie.demo", "POST", "/api/admin/users/invite", { email: qmail("o2"), full_name: "Q Two", role: "officer" })).status === 403
+      && (await api("admin@sie.demo", "POST", "/api/admin/users/invite", { email: qmail("dc"), full_name: "Q Coord", role: "dept_coord" })).status === 400);
+    const witId = (await admin.from("colleges").select("id").eq("code", "WIT").single()).data!.id;
+    const uInv = await api("univ@mtu.demo", "POST", "/api/admin/users/invite", { email: qmail("cadmin"), full_name: "Q College Admin", role: "college_admin", college_id: witId });
+    check("univ_admin invites a college_admin into WIT; univ_admin → officer 403", uInv.status === 201 && uInv.body.data.college_id === witId
+      && (await api("univ@mtu.demo", "POST", "/api/admin/users/invite", { email: qmail("uo"), full_name: "Q Officer", role: "officer", college_id: witId })).status === 403, uInv.body);
+
+    const nimbusRow = (await admin.from("drives").select("id, company_id").eq("college_id", sieId).eq("title", "Nimbus Systems – Backend Developer").single()).data!;
+    const rInv = await api("officer@sie.demo", "POST", "/api/officer/recruiters/invite", { email: qmail("rec"), company_id: nimbusRow.company_id, drive_ids: [nimbusRow.id] });
+    const rAccess = rInv.body.data?.recruiter_id ? (await admin.from("recruiter_access").select("drive_id, approved_by").eq("recruiter_id", rInv.body.data.recruiter_id)).data ?? [] : [];
+    check("officer invites a recruiter: account + recruiters row + drive access + mail", rInv.status === 201 && rInv.body.data.created === true
+      && rAccess.length === 1 && rAccess[0].drive_id === nimbusRow.id
+      && !!(await admin.from("recruiters").select("id").eq("id", rInv.body.data.recruiter_id).eq("company_id", nimbusRow.company_id).maybeSingle()).data, rInv.body);
+    check("re-inviting the same recruiter reuses the account", (await api("officer@sie.demo", "POST", "/api/officer/recruiters/invite",
+      { email: qmail("rec"), company_id: nimbusRow.company_id, drive_ids: [nimbusRow.id] })).body.data?.created === false);
+    const otherDrive = (await admin.from("drives").select("id").eq("college_id", sieId).neq("company_id", nimbusRow.company_id).limit(1).single()).data!;
+    check("drive of another company → 400; dept_coord → 403; existing non-recruiter email → 409",
+      (await api("officer@sie.demo", "POST", "/api/officer/recruiters/invite", { email: qmail("rec2"), company_id: nimbusRow.company_id, drive_ids: [otherDrive.id] })).status === 400
+      && (await api(COORD, "POST", "/api/officer/recruiters/invite", { email: qmail("rec3"), company_id: nimbusRow.company_id })).status === 403
+      && (await api("officer@sie.demo", "POST", "/api/officer/recruiters/invite", { email: "rahul@sie.demo", company_id: nimbusRow.company_id })).status === 409);
+
+    const av = await api("officer@sie.demo", "PATCH", `/api/officer/students/${testerId}/academics-verify`, {});
+    check("officer verifies a student's academics (+ audit)", av.status === 200 && av.body.data.academics_verified === true
+      && (await admin.from("students").select("academics_verified").eq("id", testerId).single()).data?.academics_verified === true, av.body);
+    check("academics-verify: other dept coord → 404, student → 403, WIT officer → 404",
+      (await api(COORD, "PATCH", `/api/officer/students/${testerId}/academics-verify`, {})).status === 404
+      && (await api(TESTER, "PATCH", `/api/officer/students/${testerId}/academics-verify`, {})).status === 403
+      && (await api("officer@wit.demo", "PATCH", `/api/officer/students/${testerId}/academics-verify`, {})).status === 404);
+
+    const dl = await api("officer@sie.demo", "GET", "/api/officer/drives");
+    const dlK = dl.body.data?.find((d: { title: string }) => d.title === "Kavach Fintech – Analyst");
+    check("GET /api/officer/drives: every drive with eligible/applied/shortlisted/offers counts", dl.status === 200 && dl.body.data.length >= 16
+      && dl.body.data.every((d: { counts: Record<string, number> }) => ["eligible", "applied", "shortlisted", "offers"].every((k) => typeof d.counts[k] === "number"))
+      && dlK?.counts.applied === 90 && dlK.counts.shortlisted === 39, dlK);
+    check("officer@wit sees no SIE drives", !((await api("officer@wit.demo", "GET", "/api/officer/drives")).body.data ?? []).some((d: { id: string }) => d.id === dlK?.id));
+    const dd = await api("officer@sie.demo", "GET", `/api/officer/drives/${dlK?.id}`);
+    check("GET /api/officer/drives/:id: rule versions (one active), applicants with stage + match score + reasons, best match first", dd.status === 200
+      && dd.body.data.rule_versions.filter((r: { active: boolean }) => r.active).length === 1 && dd.body.data.applicants.length === 90
+      && dd.body.data.applicants.every((a: { stage: string; match: { score: number }; eligibility: unknown }) => !!a.stage && typeof a.match?.score === "number" && "eligibility" in a)
+      && dd.body.data.applicants[0].match.score >= dd.body.data.applicants.at(-1).match.score && !("extracted" in (dd.body.data.jds ?? {})), dd.body.data?.applicants?.[0]);
+    check("drive detail: WIT officer → 404, student → 403", (await api("officer@wit.demo", "GET", `/api/officer/drives/${dlK?.id}`)).status === 404
+      && (await api(TESTER, "GET", `/api/officer/drives/${dlK?.id}`)).status === 403);
+    const cos = await api("officer@sie.demo", "GET", "/api/officer/companies");
+    const nim = cos.body.data?.find((c: { id: string }) => c.id === nimbusRow.company_id);
+    check("GET /api/officer/companies: history summary per company", cos.status === 200 && cos.body.data.length >= 10 && nim?.summary.drives >= 1
+      && cos.body.data.some((c: { summary: { hires: number; avg_ctc_lpa: number | null } }) => c.summary.hires > 0 && c.summary.avg_ctc_lpa! > 0), nim);
+    const st = await api("officer@sie.demo", "GET", "/api/officer/students?batch=2027&branch=cse&page=2&page_size=10");
+    check("GET /api/officer/students: filters + pagination", st.status === 200 && st.body.data.page === 2 && st.body.data.items.length === 10 && st.body.data.total > 20
+      && st.body.data.items.every((x: { batch: number; branch: string }) => x.batch === 2027 && x.branch === "CSE"), st.body.data?.total);
+    const rahulName = (await admin.from("students").select("full_name").eq("id", rahulId).single()).data!.full_name as string;
+    const sq = await api("officer@sie.demo", "GET", `/api/officer/students?q=${encodeURIComponent(rahulName.split(" ")[0])}`);
+    check("students search by name finds Rahul", sq.body.data?.items.some((x: { id: string }) => x.id === rahulId), sq.body.data?.total);
+    check("students: TEST dept coord sees none, student → 403", (await api(COORD, "GET", "/api/officer/students")).body.data?.total === 0
+      && (await api(TESTER, "GET", "/api/officer/students")).status === 403);
+    let limited = false;
+    for (let i = 0; i < 12 && !limited; i++) limited = (await anon("/api/auth/signup", { email: "not-an-email" })).status === 429;
+    check("signup is rate-limited per IP → 429", limited);
 
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();

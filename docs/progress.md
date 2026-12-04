@@ -531,3 +531,63 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 
 **MANUAL**
 - Set `SUPABASE_DB_URL` (Supabase → Connect → Session pooler URI) in `.env.local` to get the fast reset.
+
+## STEP 4 — Missing routes
+**Status:** done
+
+**Migration `0014_signup_outbox.sql`** (applied)
+- `colleges.email_domains text[]` + `colleges.invite_code text unique`, set for SIE `{sie.demo}` / `SIE-2027` and WIT `{wit.demo}` / `WIT-2027`. The seed writes the same values.
+- `students.academics_verified bool default false`.
+- `outbox`: the Phase 16 schema plus `error`. Service-role only, because bodies hold sign-in links.
+- `rate_limits(key, window_start, count)` + `hit_rate_limit(key, window_sec)`: an atomic upsert, service role only. This is the design the hardening phase plans, so it can reuse it.
+- The seed and reset clear `outbox` before `admin_reset_demo()`, since outbox references colleges; applied migrations stay untouched.
+
+**Helpers**
+- `src/lib/mail.ts`:
+  - `sendMail({to, subject, html, collegeId})` uses Resend when `RESEND_API_KEY` + `MAIL_FROM` are set, else provider `outbox` (recorded + `console.info`).
+  - Every mail lands in `outbox`, with sent/failed status.
+  - `linkMail()` builds an escaped one-button body.
+- `src/lib/accounts.ts`:
+  - `createAccount()` uses an Auth `generateLink` (signup with password, or invite) — no Supabase mail; we send the link ourselves. It then sets server-side `app_metadata {role, college_id, university_id}` and the profile row, and rolls the auth user back on any failure.
+  - It refuses an email that already has a profile *before* touching Auth. Without that, `generateLink` returns the existing user and the rollback would delete someone's account; the API tests caught this.
+  - Also `limit()` (fixed window, 429, fail-open with a `ponytail:` note) and `clientIp()`.
+- `src/lib/officer-views.ts`: list/detail/companies read models via ctx.db (RLS). A dept_coord's counts are their department's.
+
+**Routes** (all through withHandler/parseBody/getCollegeContext, all writes audited)
+- `POST /api/auth/signup` — public:
+  - Rate-limited to 10 per 10 min per IP. `.strict()`, so any extra key such as `role` is a 400.
+  - The college comes from the invite code, else the email domain. Always role student.
+  - Creates the profile + students row, audits `student_signup`, and mails a confirmation link. The account can't sign in until the link is opened.
+  - Errors: 409 duplicate email or roll number; 400 bad code or non-college domain.
+- `POST /api/admin/users/invite`:
+  - college_admin → officer or dept_coord (dept required) in their own college.
+  - univ_admin → college_admin in a college of their university.
+  - Anything else is a 403. Invite link by mail; audits `user_invited`.
+- `POST /api/officer/recruiters/invite { email, company_id, drive_ids, full_name? }` (officer/college_admin):
+  - Creates a recruiter account + recruiters row + recruiter_access (approved by the officer) and mails it.
+  - A recruiter already at the same company just gets the extra drives (`created:false`). Another company's drive → 400; an existing non-recruiter email → 409.
+- `PATCH /api/officer/students/:id/academics-verify { verified? = true }` (officer/college_admin/dept_coord own dept; others 404). Audits `academics_verified` / `academics_unverified`.
+- `GET /api/officer/drives`: drives with `counts {eligible (latest decision), applied, shortlisted, offers}`.
+- `GET /api/officer/drives/:id`:
+  - company, JD (without `extracted`), `rule_versions` (active flagged), counts
+  - `applicants` with stage, `match {score, explanation, missing, unproven}`, `eligibility {eligible, rule_version, reasons}` and offer, best match first
+- `GET /api/officer/companies`: companies + `summary {drives, completed, upcoming, last_drive_date, hires, avg_ctc_lpa, max_ctc_lpa}`.
+- `GET /api/officer/students?batch&branch&q&page&page_size`: paginated (`items, page, page_size, total, pages`); q searches name/roll, sanitized.
+- `GET /api/meta/features` (public) → `{ codeRunner: 'judge0'|'local-dev'|'none', mail: 'resend'|'outbox', liveJobs }`.
+- Only added routes or added methods on existing paths (`GET` beside `POST /officer/drives` and `PATCH /officer/drives/:id`); nothing renamed.
+
+**Tests:** test:api 245/245 (+26), covering:
+- signup by domain and by code; no login before confirmation; role injection; bad code or domain; duplicate email or roll with no orphan account; 429
+- each role's invite rules; recruiter invite, re-invite, wrong company, 403, 409
+- academics-verify across roles and tenants
+- drive list counts (Kavach Analyst: 90 applied / 39 shortlisted), detail shape and ordering, tenant 404
+- companies; students filters, pagination, search and dept scope; features
+- Test accounts are `qtest.*@sie.demo` or `@quasar-test.invalid` (never deliverable). `test:cleanup` / teardown delete them (cascading to recruiter_access), their outbox mail and the signup counters.
+- typecheck ✅, lint ✅, unit 102/102 ✅, rls ✅. Hero guard PASS.
+- Teardown deletes now go in 200-id chunks (a long `in(...)` list hit "request headers too large").
+
+**Timing note:** reset:demo on this run took 62.9 s: the same 8 MB bulk load ran 55.5 s instead of 21 s because the link was degraded (a bare `psql select 1` took 1.5–3.4 s). On a normal link it's 28 s.
+
+**MANUAL**
+- To send real mail: set `RESEND_API_KEY` + `MAIL_FROM` with a verified sender domain. Until then every mail is in `public.outbox`.
+- In Supabase Auth → URL configuration, add `${APP_URL}/login` to the redirect allow-list so confirmation and invite links land on the app.

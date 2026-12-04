@@ -3,9 +3,16 @@ import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/a
 import { auditUser } from "@/lib/audit";
 import { forgetCollege } from "@/lib/cache";
 import { RoundSchema } from "@/lib/drives";
+import { listDrives } from "@/lib/officer-views";
 
 const Body = z.object({ company_id: z.uuid(), jd_id: z.uuid().optional(), title: z.string().trim().min(3).max(200),
   drive_date: z.iso.datetime({ offset: true }), rounds: z.array(RoundSchema).min(1).max(10) });
+
+/** My college's drives, newest first, each with counts: eligible (latest decision), applied, shortlisted, offers. */
+export const GET = withHandler(async () => {
+  const ctx = await getCollegeContext("officer", "college_admin", "dept_coord");
+  return ok(await listDrives(ctx));
+});
 
 /** Create a drive as a draft. Add an eligibility rule (POST /:id/rules), then publish. */
 export const POST = withHandler(async (req: Request) => {

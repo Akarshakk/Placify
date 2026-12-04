@@ -268,7 +268,9 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          email_domains: string[]
           id: string
+          invite_code: string | null
           name: string
           tier: number | null
           university_id: string
@@ -277,7 +279,9 @@ export type Database = {
         Insert: {
           code: string
           created_at?: string
+          email_domains?: string[]
           id?: string
+          invite_code?: string | null
           name: string
           tier?: number | null
           university_id: string
@@ -285,7 +289,9 @@ export type Database = {
         Update: {
           code?: string
           created_at?: string
+          email_domains?: string[]
           id?: string
+          invite_code?: string | null
           name?: string
           tier?: number | null
           university_id?: string
@@ -1083,6 +1089,64 @@ export type Database = {
           },
         ]
       }
+      outbox: {
+        Row: {
+          college_id: string | null
+          created_at: string
+          error: string | null
+          html: string
+          id: string
+          provider: string
+          provider_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string
+          to_email: string
+        }
+        ComputedFields: never
+        Insert: {
+          college_id?: string | null
+          created_at?: string
+          error?: string | null
+          html: string
+          id?: string
+          provider?: string
+          provider_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject: string
+          to_email: string
+        }
+        Update: {
+          college_id?: string | null
+          created_at?: string
+          error?: string | null
+          html?: string
+          id?: string
+          provider?: string
+          provider_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          to_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outbox_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outbox_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "v_university_rollup"
+            referencedColumns: ["college_id"]
+          },
+        ]
+      }
       path_tasks: {
         Row: {
           college_id: string
@@ -1448,6 +1512,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          key: string
+          window_start: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
       }
       recruiter_access: {
         Row: {
@@ -1997,6 +2080,7 @@ export type Database = {
       }
       students: {
         Row: {
+          academics_verified: boolean
           active_backlogs: number
           batch: number | null
           branch: string | null
@@ -2021,6 +2105,7 @@ export type Database = {
         }
         ComputedFields: "is_minor"
         Insert: {
+          academics_verified?: boolean
           active_backlogs?: number
           batch?: number | null
           branch?: string | null
@@ -2043,6 +2128,7 @@ export type Database = {
           target_role?: string | null
         }
         Update: {
+          academics_verified?: boolean
           active_backlogs?: number
           batch?: number | null
           branch?: string | null
@@ -2214,6 +2300,10 @@ export type Database = {
       auth_university: { Args: Record<PropertyKey, never>; Returns: string }
       can_read_evidence_file: { Args: { p_name: string }; Returns: boolean }
       expire_skills: { Args: Record<PropertyKey, never>; Returns: Json }
+      hit_rate_limit: {
+        Args: { p_key: string; p_window_sec: number }
+        Returns: number
+      }
       is_minor: {
         Args: {
           s: Omit<
