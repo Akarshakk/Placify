@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
+import { fairnessCheck } from "@/lib/fairness";
 import { notify } from "@/lib/notify";
 
 const Body = z.object({ ctc_lpa: z.number().positive().max(200) });
@@ -11,7 +12,7 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   const { ctc_lpa } = await parseBody(req, Body);
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) throw new AppError(404, "Application not found");
-  const { data: app } = await ctx.db.from("applications").select("id, stage, student_id, drives(title, status)").eq("id", id).maybeSingle();
+  const { data: app } = await ctx.db.from("applications").select("id, stage, student_id, drive_id, drives(title, status)").eq("id", id).maybeSingle();
   if (!app) throw new AppError(404, "Application not found");
   if (["withdrawn", "rejected", "offer"].includes(app.stage)) throw new AppError(409, `Application is ${app.stage}`);
   const drive = app.drives as unknown as { title: string; status: string } | null;
@@ -22,5 +23,6 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   await notify([app.student_id], { title: "You have an offer!", body: `${drive?.title ?? "A company"} has offered ₹${ctc_lpa} LPA. Accept or decline from your drives page.`,
     link: `/offers/${offer.id}` });
   await auditUser(ctx, "offer_made", "applications", id, { offer_id: offer.id, ctc_lpa });
-  return ok(offer, 201);
+  const fairness = await fairnessCheck(app.drive_id as string).catch((e) => (console.error("[fairness] check failed", e), null));
+  return ok({ ...offer, fairness }, 201);
 });

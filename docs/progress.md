@@ -399,3 +399,48 @@
 **MANUAL**
 - **Kaggle CSV:** download a job-postings dataset (e.g. "LinkedIn Job Postings" or "Naukri jobs"), then run `npm run import:jobs -- path/to/file.csv` (add `--dry` first to check the detected columns).
 - **Adzuna (optional):** create a free app at developer.adzuna.com, set `ADZUNA_APP_ID` + `ADZUNA_APP_KEY`, then `POST /api/officer/market/refresh`.
+
+## Phase 14 — Fairness check (four-fifths impact ratios)
+**Status:** done
+
+**Built**
+- `src/lib/engines/fairness.ts` (pure):
+  - `impactTable` gives per-group n / selected / rate / impactRatio = rate ÷ best rate.
+  - Suppression: n < 10 or < 2% of the pool ("insufficient data"), never flagged.
+  - Flagged when the ratio is < 0.8, with a two-sided Fisher exact p-value.
+  - Gender×category is reported only when every cell has n ≥ 10. Only consenting students count for gender/category, and consent coverage is reported.
+  - `METHODOLOGY` text: 29 CFR 1607.4(D), NYC LL 144, EU AI Act; consent, aggregate-only, never a model input; a flag is a prompt for review. It's returned with every result.
+  - `flagKeys` gives stable flag ids.
+- `src/lib/fairness.ts` (replaces the Phase 9 stub):
+  - Bulk loads applications, decisions, offers, students and college tiers.
+  - Stages:
+    - eligible: pool = latest decision per student. Branch is skipped here because it's an explicit rule criterion.
+    - shortlisted: pool = non-withdrawn applicants.
+    - offered: pool = those who reached the shortlist.
+  - `fairnessSummary`: worst ratio per attribute per drive + flag counts.
+  - `universityFairness`: college-tier comparison (shortlisted/offered) + per-college counts, aggregates only.
+  - `fairnessCheck` (the hook) proposes ONE `fairness_review {drive_id, flags, flagKeys, newFlags, methodology}`, only when a flag appears that no earlier review of that drive raised. It runs fail-soft after the shortlist executor **and after an offer is recorded** (the offer response now also carries `fairness`, an added field).
+  - `executeFairnessReview` (registered) audits the officer's acknowledgement note and changes no selections.
+- Routes:
+  - `GET /api/officer/fairness?drive_id` (officer/college_admin)
+  - `GET /api/officer/fairness/summary`
+  - `GET /api/university/fairness` (univ_admin)
+- Seed: the "Kavach Fintech – Analyst" drive now shortlists women at ~0.5× the men's rate inside each category (shortlist share 0.43), with no withdrawals on that drive. The random draw is kept, so every other dataset is unchanged; `ml/training_data.csv` and `docs/demo-logins.md` are byte-identical.
+  - Result: M 30/58, F 9/32 → **gender impact ratio 0.54** (flagged); category min/max 0.90 (not flagged).
+
+**Decisions / deviations**
+- Branch and tier use every student. Only gender/category, the sensitive attributes, are consent-gated.
+- dept_coord gets 403: fairness spans branches, so it's for officers/admins.
+- A fairness review is acknowledge-only. A note is expected; it isn't enforced, because an executor runs after the decision is stored.
+
+**Tests:** typecheck ✅, lint ✅, test:unit ✅ 98/98 (+6: ratios + p-value, suppression, consent gating, intersectional rule, fair vs unfair + keys, Fisher exact), test:rls ✅, test:api ✅ 219/219.
+- The 12 new API checks cover:
+  - Kavach Analyst: gender F flagged at 0.54 with a p-value, category not flagged, methodology + consent coverage.
+  - The fair drive (Kavach – Software Engineer) has no gender/category flags.
+  - Role/tenant isolation, summary, university tier view with no student rows.
+  - The hook proposes one review, then none on a re-run. Acknowledging leaves applications identical.
+- The Phase 9 cleanup now also removes fairness reviews raised by the shortlist/offer hooks.
+- Live LLM calls: 0.
+
+**MANUAL**
+- None.

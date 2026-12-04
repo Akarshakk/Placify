@@ -540,16 +540,16 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
       { ...p, status: "completed", rules: [[R.cgpa(minCgpa), R.maxBacklogs(p.ctc >= 9 ? 0 : 1), b27]] });
     const pool = final.filter((s) => !special.has(s) && !placedNow.has(s.id) && s.cgpa >= minCgpa && s.backlogs <= (p.ctc >= 9 ? 0 : 1));
     const applicants = p.fairness ? pool.filter((s) => s.gender).slice(0, 90) : pool.filter(() => chance(0.45));
-    // Fairness demo: every category is shortlisted at the same rate (~44%); inside each category women are
-    // shortlisted at ~0.55× the men's rate → gender impact ratio ≈ 0.67 (< 0.8, flagged); category min/max ≈ 0.86 (fine).
+    // Fairness demo: every category is shortlisted at the same rate (~43%); inside each category women are
+    // shortlisted at ~0.5× the men's rate → gender impact ratio ≈ 0.54 (< 0.8, flagged); category min/max ≈ 0.90 (fine).
     const shortlisted = new Set<string>();
     if (p.fairness) {
       for (const cat of ["GEN", "OBC", "SC", "ST", "EWS"]) {
         const group = applicants.filter((s) => s.category === cat).sort((a, b) => b.ability - a.ability);
         const men = group.filter((s) => s.gender === "M");
         const women = group.filter((s) => s.gender === "F");
-        const total = Math.round(0.44 * group.length);
-        const nWomen = Math.round((0.55 * total * women.length) / (men.length + 0.55 * women.length || 1));
+        const total = Math.round(0.43 * group.length);
+        const nWomen = Math.round((0.5 * total * women.length) / (men.length + 0.5 * women.length || 1));
         [...women.slice(0, nWomen), ...men.slice(0, total - nWomen)].forEach((s) => shortlisted.add(s.id));
       }
       // [shortlisted, applicants] per gender and per category, for the log.
@@ -564,7 +564,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     for (const s of applicants) {
       // stage = furthest stage reached; "rejected" = not shortlisted at screening.
       let stage = "rejected";
-      if (chance(0.03)) stage = "withdrawn";
+      if (chance(0.03) && !p.fairness) stage = "withdrawn"; // draw kept for the RNG sequence; the fairness drive has no withdrawals
       else if (shortlisted.has(s.id)) {
         stage = "shortlisted";
         if (chance(sigmoid(0.3 + 1.0 * s.ability))) {

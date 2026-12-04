@@ -363,7 +363,8 @@ async function main() {
       await admin.from("applications").delete().eq("drive_id", nimbusDrive.id).not("id", "in", `(${nimbusApps.map((a) => a.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
       if (nimbusApps.length) await admin.from("applications").upsert(nimbusApps, { onConflict: "id" }); // explicit stage_history → trigger doesn't append
       await admin.from("students").update(testerRow).eq("id", testerId);
-      await admin.from("approvals").delete().eq("type", "shortlist").gte("created_at", p9Start);
+      await admin.from("approvals").delete().in("type", ["shortlist", "fairness_review"]).gte("created_at", p9Start);
+      await admin.from("notifications").delete().gte("created_at", p9Start).eq("title", "Approval needed: fairness review");
       for (const id of testDrives) {
         await admin.from("drives").update({ active_rule_id: null }).eq("id", id);
         await admin.from("eligibility_decisions").delete().eq("drive_id", id);
@@ -611,6 +612,47 @@ async function main() {
     check("new workshop: live after_pct + delta", wsLive?.after_source === "live" && typeof wsLive.after_pct === "number" && wsLive.delta === 0, wsLive);
     check("officer@wit doesn't see SIE workshops", !((await api("officer@wit.demo", "GET", "/api/officer/workshops")).body.data ?? []).some((w: { title: string }) => w.title.startsWith("SQL Bootcamp")));
     if (!(await import("@/lib/env")).integrations.adzuna) check("Adzuna refresh without keys → 503", (await api("officer@sie.demo", "POST", "/api/officer/market/refresh")).status === 503);
+
+    // ── Phase 14: fairness (four-fifths)
+    const p14Start = new Date().toISOString();
+    cleanup.push(async () => {
+      await admin.from("approvals").delete().eq("type", "fairness_review").gte("created_at", p14Start);
+      await admin.from("notifications").delete().gte("created_at", p14Start).eq("title", "Approval needed: fairness review");
+    });
+    const kavach = (await admin.from("drives").select("id").eq("college_id", sieId).eq("title", "Kavach Fintech – Analyst").single()).data!;
+    const fk = await api("officer@sie.demo", "GET", `/api/officer/fairness?drive_id=${kavach.id}`);
+    const fkShort = fk.body.data?.stages?.find((x: { stage: string }) => x.stage === "shortlisted");
+    const fkAttr = (a: string) => fkShort?.attributes.find((x: { attribute: string }) => x.attribute === a);
+    const fkF = fkAttr("gender")?.groups.find((g: { group: string }) => g.group === "F");
+    check("Kavach Fintech – Analyst: gender flagged, ratio ≈ 0.54, with p-value", fk.status === 200 && fkF?.flagged === true
+      && Math.abs(fkF.impactRatio - 0.54) <= 0.02 && typeof fkF.pValue === "number", fkAttr("gender"));
+    check("Kavach Fintech – Analyst: category not flagged", fkAttr("category")?.flagged.length === 0 && fkAttr("category").worstRatio >= 0.8, fkAttr("category"));
+    check("fairness result carries methodology + consent coverage", /1607\.4\(D\)/.test(fk.body.data?.methodology) && fkShort?.consentCoverage > 0);
+    const fairDrive = (await admin.from("drives").select("id").eq("college_id", sieId).eq("title", "Kavach Fintech – Software Engineer").single()).data!;
+    const ff = await api("officer@sie.demo", "GET", `/api/officer/fairness?drive_id=${fairDrive.id}`);
+    const ffGC = (ff.body.data?.flags ?? []).filter((x: { attribute: string }) => x.attribute === "gender" || x.attribute === "category");
+    check("a fair drive (Kavach – Software Engineer): no gender/category flags", ff.status === 200 && ffGC.length === 0, ff.body.data?.flags);
+    check("dept_coord / student can't run fairness → 403", (await api("coord.cse@sie.demo", "GET", `/api/officer/fairness?drive_id=${kavach.id}`)).status === 403
+      && (await api(TESTER, "GET", "/api/officer/fairness/summary")).status === 403);
+    check("officer@wit fairness on SIE drive → 404", (await api("officer@wit.demo", "GET", `/api/officer/fairness?drive_id=${kavach.id}`)).status === 404);
+    const fsum = await api("officer@sie.demo", "GET", "/api/officer/fairness/summary");
+    const fsumK = fsum.body.data?.drives?.find((x: { drive: { id: string } }) => x.drive.id === kavach.id);
+    check("summary: worst gender ratio per drive + flag counts", fsum.status === 200 && Math.abs(fsumK?.worstRatio.gender - 0.54) <= 0.02 && fsumK.flags > 0, fsumK);
+    const uf = await api("univ@mtu.demo", "GET", "/api/university/fairness");
+    check("university fairness: tier comparison + per-college counts, no student rows", uf.status === 200 && uf.body.data.tiers.shortlisted.groups.length > 0
+      && uf.body.data.colleges.length === 2 && !/"id":"|student_id/.test(JSON.stringify(uf.body.data)), uf.body.data?.tiers?.shortlisted);
+    check("officer → /api/university/fairness 403", (await api("officer@sie.demo", "GET", "/api/university/fairness")).status === 403);
+    const { fairnessCheck } = await import("@/lib/fairness");
+    const hook = await fairnessCheck(kavach.id);
+    const review = hook?.proposed ? (await admin.from("approvals").select("*").eq("id", hook.proposed).single()).data : null;
+    check("hook: new flags → one fairness_review approval with methodology", !!review && review.status === "pending" && review.payload.newFlags.includes("shortlisted:gender:F")
+      && /four-fifths/i.test(review.payload.methodology), hook);
+    check("hook again: no new flags → no second review", (await fairnessCheck(kavach.id))?.proposed === null);
+    const kApps = JSON.stringify((await admin.from("applications").select("id, stage").eq("drive_id", kavach.id).order("id")).data);
+    const ack = await api("officer@sie.demo", "POST", `/api/approvals/${review?.id}/decide`, { decision: "approved", note: "Reviewed with the recruiter; panel briefed." });
+    check("officer acknowledges with a note; selections unchanged", ack.status === 200 && ack.body.data.result?.acknowledged === true
+      && ack.body.data.result.changedSelections === false
+      && JSON.stringify((await admin.from("applications").select("id, stage").eq("drive_id", kavach.id).order("id")).data) === kApps, ack.body);
 
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();

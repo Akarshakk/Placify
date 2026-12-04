@@ -91,6 +91,7 @@ export async function executeShortlist(approval: Approval, ctx: AuthContext) {
     link: "/drives" });
   await auditUser(ctx, "shortlist_applied", "drives", payload.drive_id, { approval_id: approval.id, edited: !!approval.payload_override,
     shortlisted: movedIds.length, skipped: wanted.filter((id) => !movedIds.includes(id)) });
-  const fairness = await fairnessCheck(payload.drive_id);
+  // Fail-soft: the shortlist is already applied; a fairness-check error must not turn that into a 500.
+  const fairness = await fairnessCheck(payload.drive_id).catch((e) => (console.error("[fairness] check failed", e), null));
   return { shortlisted: movedIds.length, skipped: wanted.length - movedIds.length, studentIds: movedIds, fairness };
 }
