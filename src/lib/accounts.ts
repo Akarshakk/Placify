@@ -13,7 +13,8 @@ export async function createAccount(a: NewAccount): Promise<{ userId: string; li
   // generateLink hands back the EXISTING user for a known email (no error), and the rollback below would then delete
   // someone's account: refuse any email that already has a profile before touching Auth.
   if (await profileByEmail(email)) throw new AppError(409, "An account with this email already exists");
-  const redirectTo = `${env.APP_URL.replace(/\/$/, "")}/login`;
+  // Self-signups land back on log-in with a "confirmed" note; invites keep the plain log-in page.
+  const redirectTo = `${env.APP_URL.replace(/\/$/, "")}/login${a.password ? "?confirmed=1" : ""}`;
   const { data, error } = a.password
     ? await admin.auth.admin.generateLink({ type: "signup", email, password: a.password, options: { redirectTo } })
     : await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo } });

@@ -6,7 +6,7 @@ import { createContext, Suspense, useContext, type ReactNode } from "react";
 import { useApi } from "@/components/api-client";
 import { Logo } from "@/components/brand";
 import { Alert, BadgeCheck, Briefcase, Building, FileText, Home, Layers, Scale, ShieldCheck, Target, User, UserCheck } from "@/components/icons";
-import { LogoutButton, Notifications } from "@/components/student/shell";
+import { LogoutButton, Notifications, SidebarToggle, useSidebar } from "@/components/student/shell";
 import { initials } from "@/components/student/labels";
 import type { Me } from "@/components/student/types";
 import { ui } from "@/components/student/ui";
@@ -28,7 +28,7 @@ const NAV = [
   { href: "/officer/risk", label: "At-risk students", icon: Alert, ready: true },
   { href: "/officer/fairness", label: "Fairness", icon: Layers, ready: true, deciders: true },
   { href: "/officer/audit", label: "Audit log", icon: ShieldCheck, ready: true, deciders: true },
-  { href: "/officer/reports", label: "Reports", icon: FileText, ready: false },
+  { href: "/officer/reports", label: "Reports", icon: FileText, ready: true },
 ];
 
 type Ctx = { me: Me | null; failed: boolean; reloadMe: () => void };
@@ -59,12 +59,14 @@ export default function OfficerShell({ children }: { children: ReactNode }) {
   const name = me?.profile.full_name ?? me?.profile.email ?? "";
   const sub = me ? [ROLE_LABEL[me.role] ?? me.role, me.profile.dept].filter(Boolean).join(", ") : "";
   const deciders = !me || me.role !== "dept_coord";
+  const side = useSidebar();
 
   return (
-    <div className={s.shell}>
+    <div className={side.shellClass}>
       <aside className={s.side}>
         <div className={s.brand}>
           <Logo tone="light" sub={false} />
+          <SidebarToggle collapsed={side.collapsed} onToggle={side.toggle} />
           <div className={s.mobileActions}>
             {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} staff />}
             <LogoutButton className={s.iconBtn} />
@@ -134,7 +136,7 @@ function NavList({ path, deciders }: { path: string | null; deciders: boolean })
         return (
           <li key={href}>
             {ready ? (
-              <Link href={href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
+              <Link href={href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined} title={label}>
                 <Icon size={20} />
                 <span>{label}</span>
               </Link>

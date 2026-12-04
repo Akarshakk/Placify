@@ -1,8 +1,8 @@
 "use client";
 // Supabase password sign-in in the browser (same as the /dev harness), then GET /api/me to route by role.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { api, errorText } from "@/components/api-client";
 import type { Me } from "@/components/student/types";
 import { PREVIEW } from "@/components/preview/flag";
@@ -26,6 +26,14 @@ export default function LoginForm() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const confirmed = useSearchParams().has("confirmed");
+
+  // The confirmation link lands here with one-time tokens in the URL fragment: drop them from the address bar.
+  useEffect(() => {
+    if (window.location.hash.includes("access_token") || window.location.hash.includes("error")) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,7 +52,13 @@ export default function LoginForm() {
       const supabase = supabaseBrowser();
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) {
-        setError(authError.message === "Invalid login credentials" ? "That email and password don't match an account." : authError.message);
+        setError(
+          authError.message === "Invalid login credentials"
+            ? "That email and password don't match an account."
+            : /not confirmed/i.test(authError.message)
+              ? "Confirm your email first: open the link we sent when you signed up."
+              : authError.message,
+        );
         return;
       }
       const me = await api<Me>("/api/me");
@@ -78,6 +92,11 @@ export default function LoginForm() {
         {error && (
           <p className={s.error} role="alert">
             {error}
+          </p>
+        )}
+        {confirmed && !error && !notice && (
+          <p className={s.info} role="status">
+            Your email is confirmed. Log in with the email and password you signed up with.
           </p>
         )}
         {notice && (

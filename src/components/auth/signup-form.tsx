@@ -1,44 +1,98 @@
 "use client";
-// The backend has no self sign-up yet: accounts (with their role and college) are created by the seed script,
-// because role and college live in app_metadata, which only the service role can write. This form validates and explains.
+// Student self-signup (POST /api/auth/signup). The college comes from the email's domain, or from an invite code
+// the placement office hands out (needed for a personal address such as Gmail). The account works once the
+// emailed confirmation link is opened.
 import Link from "next/link";
 import { useState } from "react";
+import { api, errorText } from "@/components/api-client";
+import { Check, Eye, EyeOff, Lock } from "@/components/icons";
+import { PASSWORD_RULES, passwordProblems } from "@/lib/password";
 import s from "./auth.module.css";
 
-// The two seeded demo colleges (scripts/seed.ts); there is no public colleges endpoint.
-const COLLEGES = [
-  { id: "sie", name: "Sanghvi Institute of Engineering" },
-  { id: "wit", name: "Western Institute of Technology" },
-];
-
-type Fields = "full_name" | "college_id" | "email" | "password";
+type Fields = "full_name" | "email" | "invite_code" | "roll_no" | "branch" | "batch" | "password";
 type Errors = Partial<Record<Fields, string>>;
+type Done = { email: string; college: string; confirmation: "emailed" | "outbox" | "failed" };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BRANCHES = ["CSE", "IT", "DS", "EXTC", "MECH"];
+const firstBatch = new Date().getUTCMonth() >= 6 ? new Date().getUTCFullYear() + 1 : new Date().getUTCFullYear();
+const BATCHES = [0, 1, 2, 3].map((i) => String(firstBatch + i));
 
 function validate(f: Record<Fields, string>): Errors {
   const e: Errors = {};
   if (f.full_name.trim().length < 2) e.full_name = "Enter your full name";
-  if (!f.college_id) e.college_id = "Choose your college from the list";
   if (!EMAIL.test(f.email.trim())) e.email = "Enter a valid email address";
-  if (f.password.length < 8) e.password = "Use at least 8 characters";
+  if (f.invite_code.trim() && f.invite_code.trim().length < 3) e.invite_code = "Check the code with your placement office";
+  if (!f.roll_no.trim()) e.roll_no = "Enter your roll number";
+  if (!f.branch) e.branch = "Choose your branch";
+  if (!f.batch) e.batch = "Choose the year you graduate";
+  if (passwordProblems(f.password).length) e.password = "Meet every rule below";
   return e;
 }
 
 export default function SignupForm() {
-  const [form, setForm] = useState<Record<Fields, string>>({ full_name: "", college_id: "", email: "", password: "" });
+  const [form, setForm] = useState<Record<Fields, string>>({ full_name: "", email: "", invite_code: "", roll_no: "", branch: "", batch: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<Done | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const set = (k: Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
-    setNotice(Object.keys(found).length ? null : "Self sign-up isn't available in this build yet. Log in with a demo student account instead.");
+    setFailure(null);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      const r = await api<{ college: { name: string }; confirmation: Done["confirmation"] }>("/api/auth/signup", {
+        method: "POST",
+        body: {
+          full_name: form.full_name.trim(),
+          email: form.email.trim(),
+          ...(form.invite_code.trim() ? { invite_code: form.invite_code.trim() } : {}),
+          roll_no: form.roll_no.trim(),
+          branch: form.branch,
+          batch: Number(form.batch),
+          password: form.password,
+        },
+      });
+      setDone({ email: form.email.trim(), college: r.college.name, confirmation: r.confirmation });
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
+
+  if (done)
+    return (
+      <>
+        <h1 className={s.title}>Confirm your email</h1>
+        {done.confirmation === "emailed" ? (
+          <p className={s.lede}>
+            We sent a link to <strong>{done.email}</strong>. Open it to finish joining {done.college}, then log in with your email and password. Check your spam
+            folder if it hasn&apos;t arrived in a few minutes.
+          </p>
+        ) : done.confirmation === "failed" ? (
+          <p className={s.lede}>
+            Your account at {done.college} is ready, but the confirmation email to <strong>{done.email}</strong> couldn&apos;t be sent. Ask your placement
+            office to send the link again, then log in with your email and password.
+          </p>
+        ) : (
+          <p className={s.lede}>
+            Your account at {done.college} is ready, but this server isn&apos;t set up to send email yet, so the confirmation link for{" "}
+            <strong>{done.email}</strong> was saved instead of sent. Ask your placement office for it, then log in with your email and password.
+          </p>
+        )}
+        <p className={s.switch}>
+          <Link href="/login">Go to log in</Link>
+        </p>
+      </>
+    );
 
   return (
     <>
@@ -51,45 +105,98 @@ export default function SignupForm() {
             Check the highlighted fields.
           </p>
         )}
-        {notice && (
-          <p className={s.info} role="status">
-            {notice} <Link href="/login">Go to log in</Link>
+        {failure && (
+          <p className={s.error} role="alert">
+            {failure}
           </p>
         )}
 
         <Field id="full_name" label="Full name" error={errors.full_name}>
-          <input id="full_name" className={s.input} autoComplete="name" required value={form.full_name}
-            onChange={set("full_name")} aria-invalid={!!errors.full_name} />
+          <input id="full_name" className={s.input} autoComplete="name" required value={form.full_name} onChange={set("full_name")} aria-invalid={!!errors.full_name} />
         </Field>
 
-        <Field id="college_id" label="College" error={errors.college_id}>
-          <select id="college_id" className={s.input} required value={form.college_id} onChange={set("college_id")}
-            aria-invalid={!!errors.college_id}>
-            <option value="">Select your college</option>
-            {COLLEGES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <Field id="email" label="Email" hint="Your college email. A personal address works too, with your college's invite code." error={errors.email}>
+          <input id="email" className={s.input} type="email" autoComplete="email" required value={form.email} onChange={set("email")} aria-invalid={!!errors.email} />
         </Field>
 
-        <Field id="email" label="College email" error={errors.email}>
-          <input id="email" className={s.input} type="email" autoComplete="email" required value={form.email}
-            onChange={set("email")} aria-invalid={!!errors.email} />
+        <Field id="invite_code" label="College invite code" hint="From your placement office. Not needed with a college email." error={errors.invite_code}>
+          <input id="invite_code" className={s.input} autoComplete="off" value={form.invite_code} onChange={set("invite_code")} aria-invalid={!!errors.invite_code} />
         </Field>
 
-        <Field id="password" label="Password" hint="At least 8 characters." error={errors.password}>
-          <input id="password" className={s.input} type="password" autoComplete="new-password" required minLength={8}
-            value={form.password} onChange={set("password")} aria-invalid={!!errors.password} />
+        <Field id="roll_no" label="Roll number" error={errors.roll_no}>
+          <input id="roll_no" className={s.input} autoComplete="off" required value={form.roll_no} onChange={set("roll_no")} aria-invalid={!!errors.roll_no} />
         </Field>
 
-        <button className={s.submit} type="submit">
-          Create account
+        <div className={s.pair}>
+          <Field id="branch" label="Branch" error={errors.branch}>
+            <select id="branch" className={s.input} required value={form.branch} onChange={set("branch")} aria-invalid={!!errors.branch}>
+              <option value="">Choose</option>
+              {BRANCHES.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id="batch" label="Graduating in" error={errors.batch}>
+            <select id="batch" className={s.input} required value={form.batch} onChange={set("batch")} aria-invalid={!!errors.batch}>
+              <option value="">Choose</option>
+              {BATCHES.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <Field id="password" label="Password" error={errors.password}>
+          <div className={s.pwWrap}>
+            <Lock size={18} className={s.pwLock} />
+            <input
+              id="password"
+              className={`${s.input} ${s.pwInput}`}
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="Create a secure password"
+              required
+              value={form.password}
+              onChange={set("password")}
+              aria-invalid={!!errors.password}
+              aria-describedby="password-rules"
+            />
+            <button
+              type="button"
+              className={s.pwToggle}
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+            </button>
+          </div>
+          <ul id="password-rules" className={s.rules} aria-label="Password rules">
+            {PASSWORD_RULES.map((r) => {
+              const met = r.test(form.password);
+              return (
+                <li key={r.id} className={met ? s.ruleMet : undefined}>
+                  <span className={s.ruleMark} aria-hidden="true">
+                    {met && <Check size={11} />}
+                  </span>
+                  {r.label}
+                  <span className={s.srOnly}>{met ? ", done" : ", not yet"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Field>
+
+        <button className={s.submit} type="submit" disabled={busy}>
+          {busy ? "Creating your account…" : "Create account"}
         </button>
         <p className={s.fine}>
-          We only read sources you choose to connect, and you can withdraw consent at any time. Officers and
-          recruiters get their accounts from the placement cell.
+          We only read sources you choose to connect, and you can withdraw consent at any time. Officers and recruiters get their accounts from the placement
+          cell.
         </p>
       </form>
 
@@ -100,9 +207,7 @@ export default function SignupForm() {
   );
 }
 
-function Field({ id, label, hint, error, children }: {
-  id: string; label: string; hint?: string; error?: string; children: React.ReactNode;
-}) {
+function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className={s.field}>
       <label className={s.label} htmlFor={id}>

@@ -155,6 +155,26 @@ export const LogOut = (p: IconProps) => (
   </Svg>
 );
 
+export const PanelLeft = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
+    <path d="M9.5 4.5v15" />
+  </Svg>
+);
+
+export const Eye = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+export const EyeOff = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M10.6 6.1A9.6 9.6 0 0112 6c6 0 9.5 6 9.5 6a16.6 16.6 0 01-2.7 3.4M6.6 7.6C4 9.3 2.5 12 2.5 12s3.5 6 9.5 6a9.1 9.1 0 004.4-1.1M9.9 9.9a3 3 0 004.2 4.2M3.5 3.5l17 17" />
+  </Svg>
+);
+
 export const Close = (p: IconProps) => (
   <Svg {...p}>
     <path d="M6 6l12 12M18 6L6 18" />

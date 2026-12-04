@@ -213,3 +213,96 @@
   font-size: 13px;
   color: #b3261e;
 }
+
+/* two fields side by side (branch + year) */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* password with lock icon, show/hide and a live rule checklist */
+.pwWrap {
+  position: relative;
+}
+.pwLock {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  translate: 0 -50%;
+  color: #8a94a6;
+  pointer-events: none;
+}
+.pwInput {
+  padding-left: 42px;
+  padding-right: 48px;
+}
+.pwToggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #8a94a6;
+}
+.pwToggle:hover {
+  color: var(--navy);
+}
+.rules {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px 14px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #7c8699;
+}
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.15s ease;
+}
+.ruleMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #aab3c2;
+  border-radius: 50%;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.ruleMark svg {
+  stroke-width: 3;
+}
+.ruleMet {
+  color: var(--verified, #1f7a4d);
+}
+.ruleMet .ruleMark {
+  border-color: var(--verified, #1f7a4d);
+  background: var(--verified, #1f7a4d);
+  color: #fff;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rules li,
+  .ruleMark {
+    transition: none;
+  }
+}

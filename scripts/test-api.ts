@@ -739,7 +739,7 @@ async function main() {
     };
     const feat = await anon("/api/meta/features");
     check("GET /api/meta/features (public): codeRunner / mail / liveJobs", feat.status === 200 && ["judge0", "local-dev", "none"].includes(feat.body.data?.codeRunner)
-      && ["resend", "outbox"].includes(feat.body.data.mail) && typeof feat.body.data.liveJobs === "boolean", feat.body);
+      && ["resend", "smtp", "outbox"].includes(feat.body.data.mail) && typeof feat.body.data.liveJobs === "boolean", feat.body);
     const su = { password: "Quasar-test-2026", full_name: "Q Test Student", roll_no: `QT-${tag}`, branch: "cse", batch: 2028 };
     const s1 = await anon("/api/auth/signup", { ...su, email: qmail("dom") });
     const s1User = s1.body.data?.user_id ? (await admin.auth.admin.getUserById(s1.body.data.user_id)).data.user : null;

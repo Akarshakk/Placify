@@ -131,6 +131,52 @@ a.link:hover {
   gap: 2px;
 }
 
+/* ---------- collapsed sidebar (desktop) ---------- */
+.shell {
+  transition: grid-template-columns 0.2s ease;
+}
+.sideToggle {
+  margin-left: auto;
+}
+.collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+.collapsed .side {
+  padding-inline: 12px;
+}
+.collapsed .brand {
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 22px;
+}
+/* the logo keeps its mark, drops the wordmark */
+.collapsed .brand > a > span {
+  display: none;
+}
+.collapsed .sideToggle {
+  margin-left: 0;
+}
+.collapsed .link {
+  justify-content: center;
+  padding-inline: 0;
+}
+/* labels stay readable by screen readers; the link's title shows them on hover */
+.collapsed .link > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.collapsed .me {
+  flex-direction: column;
+  padding-inline: 0;
+}
+.collapsed .meText {
+  display: none;
+}
+
 /* notifications panel */
 .notes {
   position: fixed;
@@ -290,6 +336,29 @@ a.link:hover {
   }
   .mobileActions {
     display: flex;
+  }
+  .sideToggle {
+    display: none;
+  }
+  /* on phones the sidebar is a top bar: ignore the desktop collapse */
+  .collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collapsed .brand {
+    flex-direction: row;
+    padding: 0 4px 12px;
+  }
+  .collapsed .brand > a > span {
+    display: inline;
+  }
+  .collapsed .link {
+    padding: 8px 10px;
+  }
+  .collapsed .link > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
   .content {
     padding: 28px 20px 56px;

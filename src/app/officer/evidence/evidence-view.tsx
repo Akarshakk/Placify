@@ -7,9 +7,40 @@ import { External } from "@/components/icons";
 import { kit, SidePanel, Tabs } from "@/components/officer/kit";
 import type { Attestation } from "@/components/officer/types";
 import { skillName } from "@/components/student/labels";
+import skillsJson from "../../../../data/skills.json";
 import { fmtDate, Loader, Notice, PageHeader, ui } from "@/components/student/ui";
 
 type Status = "pending" | "accepted" | "rejected";
+
+// Skills with their aliases, to suggest what a document shows from its title ("CCNA - Introduction to Networks" → Computer Networks).
+const TAXONOMY = (skillsJson as { slug: string; name: string; aliases?: string[] }[]).map((s) => ({
+  slug: s.slug,
+  name: s.name,
+  terms: [s.name, ...(s.aliases ?? [])].map((a) => a.toLowerCase()),
+}));
+const stem = (w: string) => w.replace(/(ing|ings|ed|es|s)$/, "");
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9+#.]+/)
+    .filter((w) => w.length >= 2);
+
+/** Skills whose name or an alias appears in the title (whole words, light stemming), best matches first. */
+function suggestFromTitle(title: string) {
+  const tw = words(title);
+  const stems = new Set(tw.filter((w) => w.length >= 4).map(stem));
+  const hay = ` ${tw.join(" ")} `;
+  return TAXONOMY.filter((s) =>
+    s.terms.some((term) => {
+      const t = words(term);
+      if (!t.length) return false;
+      if (t.length === 1 && t[0].length < 4) return hay.includes(` ${t[0]} `); // short aliases (sql, aws) must match exactly
+      return hay.includes(` ${t.join(" ")} `) || (t.length === 1 && stems.has(stem(t[0])));
+    }),
+  )
+    .slice(0, 6)
+    .map((s) => s.slug);
+}
 const STATUS_LABEL: Record<Status, string> = { pending: "Waiting", accepted: "Accepted", rejected: "Rejected" };
 
 export default function EvidenceView() {
@@ -99,7 +130,30 @@ export default function EvidenceView() {
 
 function EvidenceDetail({ e, onDone }: { e: Attestation; onDone: (msg: string) => void }) {
   const claimed = e.meta?.claimed_skills ?? [];
+  const [suggested] = useState(() => suggestFromTitle(e.title).filter((k) => !claimed.includes(k)));
+  const [added, setAdded] = useState<string[]>([]);
   const [skills, setSkills] = useState<Set<string>>(new Set(claimed));
+  const [search, setSearch] = useState("");
+  const listed = [...claimed, ...suggested, ...added.filter((k) => !claimed.includes(k) && !suggested.includes(k))];
+  const origin = (k: string) => (claimed.includes(k) ? "Named by the student" : suggested.includes(k) ? "Suggested from the title" : "Added by you");
+  const term = search.trim().toLowerCase();
+  const matches = term
+    ? TAXONOMY.filter((s) => !listed.includes(s.slug) && s.terms.some((t) => t.includes(term)))
+        .slice(0, 6)
+        .map((s) => s.slug)
+    : [];
+  const toggle = (k: string) =>
+    setSkills((x) => {
+      const n = new Set(x);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const add = (k: string) => {
+    setAdded((a) => [...a, k]);
+    setSkills((x) => new Set(x).add(k));
+    setSearch("");
+  };
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -140,33 +194,59 @@ function EvidenceDetail({ e, onDone }: { e: Attestation; onDone: (msg: string) =
       </dl>
 
       <h3 className={kit.panelSub}>Skills it shows</h3>
-      {claimed.length ? (
+      {pending && (
+        <p className={kit.muted} style={{ fontSize: 13.5, marginBottom: 10 }}>
+          {claimed.length ? "Untick any the document doesn't really show." : "The student didn't name any skills."}
+          {suggested.length ? " Suggestions come from the document's title: tick the ones it proves." : ""} Add others below.
+        </p>
+      )}
+      {listed.length > 0 && (
         <ul className={kit.pick}>
-          {claimed.map((k) => (
+          {listed.map((k) => (
             <li key={k} className={skills.has(k) ? undefined : kit.pickOff}>
               <label>
-                <input
-                  type="checkbox"
-                  className={kit.check}
-                  checked={skills.has(k)}
-                  disabled={!pending}
-                  onChange={() =>
-                    setSkills((x) => {
-                      const n = new Set(x);
-                      if (n.has(k)) n.delete(k);
-                      else n.add(k);
-                      return n;
-                    })
-                  }
-                />
+                <input type="checkbox" className={kit.check} checked={skills.has(k)} disabled={!pending} onChange={() => toggle(k)} />
                 <span className={kit.pickName}>{skillName(k)}</span>
-                <span />
+                <span className={kit.muted} style={{ fontSize: 12.5 }}>
+                  {origin(k)}
+                </span>
               </label>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className={kit.muted}>The student didn&apos;t name any skills.</p>
+      )}
+      {!pending && !listed.length && <p className={kit.muted}>No skills were named.</p>}
+      {pending && (
+        <div style={{ marginTop: 12 }}>
+          <label className={ui.label} htmlFor="att-skill">
+            Add a skill
+          </label>
+          <input
+            id="att-skill"
+            type="search"
+            className={kit.search}
+            style={{ width: "100%", marginTop: 6 }}
+            placeholder="Search skills, e.g. networking, SQL"
+            value={search}
+            onChange={(ev) => setSearch(ev.target.value)}
+            autoComplete="off"
+          />
+          {term && (
+            <div className={ui.row} style={{ marginTop: 8, gap: 6 }}>
+              {matches.length ? (
+                matches.map((k) => (
+                  <button key={k} type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => add(k)}>
+                    + {skillName(k)}
+                  </button>
+                ))
+              ) : (
+                <span className={kit.muted} style={{ fontSize: 13.5 }}>
+                  No skill matches &ldquo;{search.trim()}&rdquo;.
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {pending && (

@@ -210,3 +210,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* reports */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.kpi {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  background: var(--white);
+}
+.kpiLabel {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.kpiValue {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.kpiSub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}

@@ -3,11 +3,14 @@ import { AppError, ok, parseBody, withHandler } from "@/lib/api";
 import { clientIp, createAccount, limit } from "@/lib/accounts";
 import { audit } from "@/lib/audit";
 import { linkMail, sendMail } from "@/lib/mail";
+import { passwordProblems } from "@/lib/password";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // strict(): any extra key (e.g. "role") is a 400. Self-signup only ever creates students.
 const Body = z.object({
-  email: z.email().max(200), password: z.string().min(8).max(72), full_name: z.string().trim().min(2).max(100),
+  email: z.email().max(200),
+  password: z.string().max(72).refine((p) => passwordProblems(p).length === 0, { message: "Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and a special character" }),
+  full_name: z.string().trim().min(2).max(100),
   invite_code: z.string().trim().min(3).max(40).optional(), roll_no: z.string().trim().min(1).max(30),
   branch: z.string().trim().min(2).max(12).transform((s) => s.toUpperCase()), batch: z.number().int().min(2000).max(2100),
 }).strict();
@@ -37,7 +40,7 @@ export const POST = withHandler(async (req: Request) => {
   }
   await audit({ collegeId: college.id, actorId: acc.userId, actorType: "user", action: "student_signup", entity: "students", entityId: acc.userId,
     payload: { via: body.invite_code ? "invite_code" : "email_domain", roll_no: body.roll_no, branch: body.branch, batch: body.batch } });
-  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: college.id, subject: `Confirm your Quasar account (${college.name})`,
+  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: college.id, subject: `Confirm your CampusSync account (${college.name})`,
     html: linkMail([`Hi ${body.full_name},`, `Confirm your email to finish signing up for placements at ${college.name}.`], "Confirm my email", acc.link) });
-  return ok({ user_id: acc.userId, role: "student", college: { code: college.code, name: college.name }, confirmation: mail.provider === "resend" ? "emailed" : "outbox" }, 201);
+  return ok({ user_id: acc.userId, role: "student", college: { code: college.code, name: college.name }, confirmation: mail.status === "sent" ? "emailed" : mail.provider === "outbox" ? "outbox" : "failed" }, 201);
 });

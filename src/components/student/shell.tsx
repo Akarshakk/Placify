@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, Suspense, useContext, useState, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { api, errorText, useApi } from "@/components/api-client";
 import { supabaseBrowser } from "@/components/auth/supabase-browser";
 import { Logo } from "@/components/brand";
-import { Bell, Briefcase, Clipboard, Close, Compass, FileText, Home, Layers, LogOut, Route, ShieldCheck, User } from "@/components/icons";
+import { Bell, Briefcase, Clipboard, Close, Compass, FileText, Home, Layers, LogOut, PanelLeft, Route, ShieldCheck, User } from "@/components/icons";
 import { PREVIEW } from "@/components/preview/flag";
 import PreviewBar from "@/components/preview/preview-bar";
 import { initials } from "./labels";
@@ -48,17 +48,52 @@ export function MeGate({ children }: { children: ReactNode }) {
   );
 }
 
+// Collapsible sidebar (desktop only), remembered per browser and shared by the student and officer workspaces.
+const SIDEBAR_KEY = "campussync.sidebar";
+const sidebarListeners = new Set<() => void>();
+function subscribeSidebar(cb: () => void) {
+  sidebarListeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    sidebarListeners.delete(cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+export function useSidebar() {
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    () => localStorage.getItem(SIDEBAR_KEY) === "collapsed",
+    () => false,
+  );
+  const toggle = () => {
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "open" : "collapsed");
+    sidebarListeners.forEach((l) => l());
+  };
+  return { collapsed, toggle, shellClass: `${s.shell} ${collapsed ? s.collapsed : ""}` };
+}
+
+export function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const label = collapsed ? "Expand the sidebar" : "Collapse the sidebar";
+  return (
+    <button type="button" className={`${s.iconBtn} ${s.sideToggle}`} onClick={onToggle} aria-label={label} aria-expanded={!collapsed} title={label}>
+      <PanelLeft size={19} />
+    </button>
+  );
+}
+
 export default function StudentShell({ children }: { children: ReactNode }) {
   const { data: me, error, reload } = useApi<Me>("/api/me");
   const failed = !!error && error.status !== 401;
   const name = me?.student?.full_name ?? me?.profile.full_name ?? "";
   const sub = me?.student ? [me.student.branch, me.student.batch].filter(Boolean).join(" ") : me?.college?.name ?? "";
+  const side = useSidebar();
 
   return (
-    <div className={s.shell}>
+    <div className={side.shellClass}>
       <aside className={s.side}>
         <div className={s.brand}>
           <Logo tone="light" sub={false} />
+          <SidebarToggle collapsed={side.collapsed} onToggle={side.toggle} />
           <div className={s.mobileActions}>
             {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} />}
             <LogoutButton className={s.iconBtn} />
@@ -130,7 +165,7 @@ function NavList({ path }: { path: string | null }) {
         return (
           <li key={href}>
             {ready ? (
-              <Link href={href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
+              <Link href={href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined} title={label}>
                 <Icon size={20} />
                 <span>{label}</span>
               </Link>

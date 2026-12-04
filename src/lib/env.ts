@@ -18,6 +18,11 @@ const schema = z.object({
   JUDGE0_KEY: optional,
   RESEND_API_KEY: optional,
   MAIL_FROM: optional,
+  // SMTP, e.g. a Gmail account with an App Password (used when Resend isn't configured).
+  SMTP_HOST: z.string().min(1).default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().default(465),
+  SMTP_USER: optional,
+  SMTP_PASS: optional,
   ADZUNA_APP_ID: optional,
   ADZUNA_APP_KEY: optional,
   HERO_GITHUB_USERNAME: optional,
@@ -57,5 +62,6 @@ export const integrations = {
   githubOAuth: all(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET),
   judge0: all(env.JUDGE0_URL, env.JUDGE0_KEY),
   resend: all(env.RESEND_API_KEY, env.MAIL_FROM),
+  smtp: all(env.SMTP_USER, env.SMTP_PASS),
   adzuna: all(env.ADZUNA_APP_ID, env.ADZUNA_APP_KEY),
 };
