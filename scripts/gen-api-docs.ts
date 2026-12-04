@@ -12,7 +12,7 @@ const EXAMPLES = process.env.API_EXAMPLES ?? ".api-examples.json";
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 const STAFF = ["officer", "college_admin", "dept_coord"];
 
-type Route = { path: string; method: string; doc: string; auth: string; roles: string[]; schemas: string[]; file: string };
+type Route = { path: string; method: string; doc: string; auth: string; roles: string[]; schemas: string[]; file: string; download: string[] | null };
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -49,7 +49,7 @@ function parse(file: string): Route[] {
     const before = src.slice(i ? exports[i - 1].index! : 0, start);
     const doc = (before.match(/\/\*\*([\s\S]*?)\*\/\s*$/)?.[1] ?? "").split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim()).filter(Boolean).join(" ");
     // Auth inside the handler, else in a file-level helper the handler calls (e.g. a shared load()).
-    const authIn = /getCollegeContext\(|getAuthContext\(|requireRole\(/.test(body) ? body : src;
+    const authIn = /getCollegeContext\(|getAuthContext\(|requireRole\(|getRecruiterContext\(/.test(body) ? body : src;
     const cc = authIn.match(/getCollegeContext\(([^)]*)\)/);
     const rr = authIn.match(/requireRole\(ctx,\s*([^)]*)\)/);
     const list = (s?: string) => (s ?? "").split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean);
@@ -57,12 +57,15 @@ function parse(file: string): Route[] {
     let auth: string;
     if (cc) { roles = list(cc[1]); auth = roles.length ? roles.join(", ") : "any college-scoped user"; }
     else if (rr) { roles = list(rr[1]); auth = roles.join(", "); }
+    else if (/getRecruiterContext\(/.test(authIn)) { roles = ["recruiter"]; auth = "recruiter (with a recruiters row)"; }
     else if (/cronAuth|CRON_SECRET|requireCron/.test(src)) auth = "cron: `Authorization: Bearer $CRON_SECRET`";
     else if (/getAuthContext\(\)/.test(authIn)) auth = "any signed-in user";
     else auth = "public (no auth)";
     if (cc && rr) roles = list(rr[1]);
     const used = [...schemas.keys()].filter((k) => new RegExp(`\\b${k}\\b`).test(body)).map((k) => schemas.get(k)!);
-    return { path, method: m[1], doc, auth, roles, schemas: used, file };
+    const types = [...new Set([...src.matchAll(/"((?:application|text)\/[\w.+-]+)/g)].map((t) => t[1]))];
+    const file_ = /new Response\(/.test(body) ? (types.length ? types : ["see source"]) : null;
+    return { path, method: m[1], doc, auth, roles, schemas: used, file, download: file_ };
   });
 }
 
@@ -145,11 +148,12 @@ for (const g of ORDER) {
   for (const r of rs) {
     p(`### \`${r.method} ${r.path}\``, "", `**Auth:** ${r.auth}  `, `**Source:** \`${r.file}\``, "");
     if (r.doc) p(r.doc, "");
+    if (r.download) p(`**Response**: a file or page, not the JSON envelope (\`${r.download.join("`, `")}\`). Errors still use the JSON error envelope.`, "");
     if (r.schemas.length) p("**Request schema**", "", "```ts", ...r.schemas, "```", "");
     const ex = exampleFor(r);
     if (ex) {
       if (ex.request !== undefined) p(`**Example request**${ex.as ? ` (as \`${ex.as}\`)` : ""}`, "", "```json", scrub(typeof ex.request === "string" ? JSON.stringify(ex.request) : JSON.stringify(ex.request, null, 2)), "```", "");
-      p(`**Example response** (${ex.status})`, "", "```json", show(ex.response)!, "```", "");
+      p(`**Example response** (${ex.status}${r.download ? ", headers of the recorded download" : ""})`, "", "```json", show(ex.response)!, "```", "");
     } else p("_No recorded example (not exercised by test:api with a successful response)._", "");
   }
 }
@@ -159,7 +163,8 @@ p("## Approval types and payloads", "",
   "`POST /api/approvals/:id/decide { decision: \"approved\" | \"rejected\", note?, payloadOverride? }`. On approval the type's executor runs",
   "(`src/lib/executors.ts`); `payloadOverride` (if given) is what executes, so the officer can edit before approving. Every proposal and decision is audited.", "",
   "| type | proposed by | payload | on approve |", "|---|---|---|---|",
-  "| `shortlist` | `shortlist-agent` (`POST /api/officer/drives/:id/propose-shortlist`); Phase 17: `recruiter:<id>` | `{ drive_id, drive, requirement, applicants, method, filters, students: [{ id, name, score, reasons[] }], warnings?: { noLongerEligible } }` | moves the listed students (override: `students`) to `shortlisted`, notifies them, then runs the fairness hook |",
+  "| `shortlist` | `shortlist-agent` (`POST /api/officer/drives/:id/propose-shortlist`) | `{ drive_id, drive, requirement, applicants, method, filters, students: [{ id, name, score, reasons[] }], warnings?: { noLongerEligible } }` | moves the listed students (override: `students`) to `shortlisted`, notifies them, then runs the fairness hook |",
+  "| `shortlist` | `recruiter:<recruiter id>` (`POST /api/recruiter/drives/:id/shortlist`) | `{ drive_id, drive, method: \"selected by the recruiter\", note, students: [{ id, name, reasons[] }] }` | same executor as above: nothing changes until an officer approves |",
   "| `risk_flag` | `risk-agent` (`POST /api/officer/risk/run`) | `{ batch, forecast, interval, students, highRisk: [{ student_id, name, branch, prob, reasons[] }], model_version, note, method }` | stamps + gently notifies only the listed students (override: `highRisk`); students can read their score only after this |",
   "| `fairness_review` | `fairness-agent` (after a shortlist or an offer, only for NEW flags) | `{ drive_id, drive, flags: [{ stage, attribute, group, n, rate, impactRatio, pValue }], flagKeys, newFlags, methodology }` | acknowledge-only: audits the officer's note; never changes selections |",
   "| `eligibility_override` | seeded / coordinator request | `{ drive_id, student_id, rule_version, reason }` | informational; overrides are decided through appeals (`POST /api/officer/appeals/:id/resolve`) |",
@@ -167,7 +172,9 @@ p("## Approval types and payloads", "",
   "");
 
 const built = new Set(routes.map((r) => `${r.method} ${r.path}`));
-const s = (m: string, path: string, phase?: number) => `\`${m} ${path}\`${built.has(`${m} ${path}`) ? "" : ` **(not built: Phase ${phase})**`}`;
+const isBuilt = (m: string, path: string) => built.has(`${m} ${path}`)
+  || routes.some((r) => r.method === m && new RegExp(`^${r.path.replace(/[.]/g, "\\.").replace(/:\w+/g, "[^/]+")}$`).test(path));
+const s = (m: string, path: string, phase?: number) => `\`${m} ${path}\`${isBuilt(m, path) ? "" : ` **(not built: Phase ${phase})**`}`;
 const screens: [string, string, [string, string, number?][]][] = [
   ["Officer", "Dashboard / KPI cards (A1)", [["GET", "/api/officer/overview"], ["GET", "/api/officer/kpis", 15]]],
   ["Officer", "Skill heatmap + AI summary + downloads (A2)", [["GET", "/api/officer/heatmap", 15], ["GET", "/api/officer/export/heatmap.xlsx", 15], ["GET", "/api/officer/export/report.pdf", 15]]],
@@ -182,7 +189,7 @@ const screens: [string, string, [string, string, number?][]][] = [
   ["Officer", "Eligibility rule builder (A11)", [["GET", "/api/officer/drives/:id/rules"], ["POST", "/api/officer/drives/:id/rules"], ["POST", "/api/officer/drives/:id/evaluate"]]],
   ["Officer", "Appeals inbox (A12)", [["GET", "/api/officer/appeals"], ["POST", "/api/officer/appeals/:id/resolve"]]],
   ["Officer", "Calendar (A14)", [["GET", "/api/calendar", 16]]],
-  ["Officer", "Mock drive setup + reports (A15)", [["GET", "/api/officer/questions"], ["POST", "/api/officer/questions"], ["POST", "/api/officer/questions/generate-interview"], ["GET", "/api/officer/mock/reports"], ["GET", "/api/officer/mock/reports/:studentId"], ["GET", "/api/officer/mock/summary", 15]]],
+  ["Officer", "Mock drive setup + reports (A15)", [["GET", "/api/officer/questions"], ["POST", "/api/officer/questions"], ["POST", "/api/officer/questions/generate-interview"], ["GET", "/api/officer/mock/reports"], ["GET", "/api/officer/mock/reports/:studentId"], ["GET", "/api/officer/mock/summary", 15], ["GET", "/api/officer/export/mock-report.xlsx", 15]]],
   ["Officer", "AI approval queue (A16)", [["GET", "/api/approvals"], ["POST", "/api/approvals/:id/decide"]]],
   ["Officer", "Audit log + verify chain (A17)", [["GET", "/api/audit"], ["GET", "/api/audit/verify"]]],
   ["Officer", "Recruiter access control (A18)", [["POST", "/api/officer/recruiters/invite"], ["POST", "/api/officer/recruiters/:id/access", 17]]],
@@ -192,6 +199,8 @@ const screens: [string, string, [string, string, number?][]][] = [
   ["Recruiter", "Search by verified skills, why matched (R1, R2)", [["GET", "/api/recruiter/search", 17], ["GET", "/api/recruiter/students/:id", 17]]],
   ["Recruiter", "My drives, shortlist proposal, requirements (R4)", [["GET", "/api/recruiter/drives", 17], ["POST", "/api/recruiter/drives/:id/shortlist", 17], ["POST", "/api/recruiter/drives/:id/requirements", 17]]],
   ["Recruiter", "Round feedback (R4)", [["POST", "/api/recruiter/applications/:id/feedback"]]],
+  ["Student", "Resume: PDF, LaTeX, Open in Overleaf (S-resume)", [["GET", "/api/students/me/resume.pdf", 17], ["GET", "/api/students/me/resume.tex", 17], ["GET", "/api/students/me/resume/overleaf", 17]]],
+  ["Student", "Privacy: who viewed my profile", [["GET", "/api/students/me/privacy"], ["PUT", "/api/students/me/share-consents/:companyId"]]],
   ["Recruiter", "Company calendar (R3)", [["GET", "/api/calendar", 16]]],
   ["College admin", "Staff invites (officers, dept coordinators) + everything an officer sees", [["POST", "/api/admin/users/invite"]]],
   ["University admin", "Roll-up across colleges", [["GET", "/api/university/rollup"], ["GET", "/api/university/export/rollup.xlsx", 15]]],

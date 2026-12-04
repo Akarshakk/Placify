@@ -60,7 +60,8 @@ async function main() {
   const examples = new Map<string, { as: string | null; request?: unknown; status: number; response: unknown }>();
   const record = (as: string | null, method: string, path: string, body: unknown, r: Res) => {
     const key = `${method} ${path.split("?")[0]}`;
-    if (process.env.API_EXAMPLES && r.status < 300 && r.body?.ok && as !== "rahul@sie.demo" && !examples.has(key))
+    const empty = (d: unknown) => (Array.isArray(d) && !d.length) || (!!d && typeof d === "object" && (d as { total?: number }).total === 0);
+    if (process.env.API_EXAMPLES && r.status < 300 && r.body?.ok && as !== "rahul@sie.demo" && (!examples.has(key) || empty((examples.get(key)!.response as { data?: unknown }).data)))
       examples.set(key, { as, request: body ?? (path.includes("?") ? `?${path.split("?")[1]}` : undefined), status: r.status, response: r.body });
     return r;
   };
@@ -880,7 +881,9 @@ async function main() {
     const XLSX = await import("xlsx");
     const download = async (email: string, path: string) => {
       const res = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await login(email)}` } });
-      return { status: res.status, type: res.headers.get("content-type") ?? "", disposition: res.headers.get("content-disposition") ?? "", buf: Buffer.from(await res.arrayBuffer()) };
+      const out = { status: res.status, type: res.headers.get("content-type") ?? "", disposition: res.headers.get("content-disposition") ?? "", buf: Buffer.from(await res.arrayBuffer()) };
+      if (res.ok) record(email, "GET", path, undefined, { status: res.status, body: { ok: true, "Content-Type": out.type, ...(out.disposition ? { "Content-Disposition": out.disposition } : {}), bytes: out.buf.length } as Res["body"] });
+      return out;
     };
     const sheets = (buf: Buffer) => {
       const wb = XLSX.read(buf);
@@ -992,6 +995,9 @@ async function main() {
       check("17: filtering on gender → 400; unknown skill → 400; student → 403", (await search("skills=sql&gender=F")).status === 400
         && (await search("skills=basket-weaving")).status === 400 && (await api(TESTER, "GET", "/api/recruiter/search?skills=sql")).status === 403);
 
+      // A seeded (synthetic) student's profile first, so the recorded docs example never shows the tester's borrowed repos.
+      const seededHit = ranked.find((r: { id: string }) => r.id !== testerId && r.id !== rahulId);
+      check("17: profile of a consented seeded student → 200", !seededHit || (await api(recEmail, "GET", `/api/recruiter/students/${seededHit.id}`)).status === 200);
       const prof = await api(recEmail, "GET", `/api/recruiter/students/${testerId}`);
       check("GET /api/recruiter/students/:id: verified skills with explanations, public evidence only", prof.status === 200 && prof.body.data.verifiedSkills.some((k: { slug: string; summary: string }) => k.slug === slug && k.summary)
         && prof.body.data.evidence.every((e: { type: string }) => !["upload", "mentor", "resume"].includes(e.type)) && !Object.keys(prof.body.data.student).some((k) => ["gender", "category", "dob", "email", "roll_no"].includes(k)), prof.body);
