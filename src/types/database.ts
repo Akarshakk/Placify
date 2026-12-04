@@ -1371,6 +1371,84 @@ export type Database = {
           },
         ]
       }
+      quiz_attempts: {
+        Row: {
+          answers: Json | null
+          college_id: string
+          created_at: string
+          evidence_id: string | null
+          id: string
+          max: number | null
+          question_ids: string[]
+          score: number | null
+          skill_slug: string
+          started_at: string
+          status: string
+          student_id: string
+          submitted_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: Json | null
+          college_id: string
+          created_at?: string
+          evidence_id?: string | null
+          id?: string
+          max?: number | null
+          question_ids: string[]
+          score?: number | null
+          skill_slug: string
+          started_at?: string
+          status?: string
+          student_id: string
+          submitted_at?: string | null
+        }
+        Update: {
+          answers?: Json | null
+          college_id?: string
+          created_at?: string
+          evidence_id?: string | null
+          id?: string
+          max?: number | null
+          question_ids?: string[]
+          score?: number | null
+          skill_slug?: string
+          started_at?: string
+          status?: string
+          student_id?: string
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "v_university_rollup"
+            referencedColumns: ["college_id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "evidence"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recruiter_access: {
         Row: {
           approved_at: string | null

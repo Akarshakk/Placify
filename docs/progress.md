@@ -201,3 +201,62 @@
 
 **MANUAL**
 - None new.
+
+## Phase 10 — Mock Drive (aptitude, machine test, AI interview, report) + skill quizzes
+**Status:** done
+
+**Built**
+- `src/lib/judge0.ts`, `runCode({language, source, tests})`:
+  - With Judge0 configured: batch submissions, base64, polled with backoff. Uses RapidAPI headers when the URL is on rapidapi.com, else `X-Auth-Token`.
+  - **Not configured and not production:** a local dev runner (temp dir, 5 s per test, minimal env, python3/node only; cpp/java → 400), flagged `runner:'local-dev'`.
+  - Production without Judge0 → 503 "code runner not configured".
+- `src/lib/engines/mock.ts` (pure):
+  - `drawAptitude`: 10 per topic, 3/5/2 difficulty mix; fresh questions are preferred over the previous attempt's before the mix is topped up.
+  - `pickFresh`, `gradeAptitude` (per topic % and per subtopic counts), `codingMarks` (10 × passed/total, nearest 0.5), `interviewMarks` (0–3 → 4), `isLate`.
+  - `buildReport`: rounds; weakTopics = skill slugs below 60% (aptitude topics → `aptitude-*`, coding tags, interview topics); marksLost lines ("Lost 2 marks on Percentages questions", "Failed 3 hidden tests on Problem 2 (…)", "1 interview question not answered (4 marks)"); per-skill `skillScores`.
+- `src/lib/mock.ts` (DB): all writes and grading use the service role with ownership checks; students read via RLS. The draw and round state live in `mock_attempts.report` while in progress.
+- Student routes under `/api/students/me/mock`:
+  - `POST /start {role?}`: 30/2/5 draw avoiding the previous attempt; safe content only.
+  - `GET /` (history), `GET /:id`.
+  - `POST /:id/round/:name/start`: a server-side clock (aptitude 30, coding 60 min; late = graded and flagged).
+  - `POST /:id/aptitude/submit`.
+  - `POST /:id/coding/:qid/run` (samples, outputs shown) and `/submit` (hidden tests, pass/fail labels only, best submission counts).
+  - `POST /:id/interview/:qid/answer`: one `generateJSON` per answer, cached by hash of question + answer.
+  - `POST /:id/complete`: report, a one-sentence LLM summary (cached, falls back to a deterministic line), one `mock` evidence row `meta.skillScores`, then recompute and audit.
+- Skill quizzes:
+  - Migration `0011_quizzes.sql` (applied) adds `quiz_attempts` (RLS: own and staff read; service-role writes; row-change audit trigger).
+  - `POST /api/students/me/quiz/start {skill}` reuses ≥ 10 bank MCQs (aptitude-quant/logical/verbal map onto the 50-question bank topics). Otherwise ONE LLM call creates 15, stored global, approved, `content.generated=true`, keys in `question_secrets`.
+  - `POST /quiz/:id/submit`: ≥ 70% → `quiz` evidence → recompute. It returns per-question correctness only, never the key.
+- Officer:
+  - `GET/POST /api/officer/questions`: college questions with keys (`?generated=true` lists generated global quiz questions for review); POST is validated with the bank's zod schemas and split into content and secret.
+  - `PATCH /api/officer/questions/:id`: own college only; the global bank is read-only.
+  - `POST /api/officer/questions/generate-interview {role, count}`: one LLM call, stored `approved=false`.
+  - `GET /api/officer/mock/reports?batch&role` and `GET /api/officer/mock/reports/:studentId` (audited; in-progress attempts hide their state).
+- The verification engine also reads `meta.skillScores` (it previously read `scores` / `skill+score`).
+- /dev: start mock, history, complete, start quiz, officer reports.
+
+**Decisions / deviations**
+- **Judge0 is not configured**, so the documented local dev runner is used (python3/javascript). It has no sandbox; this is marked `ponytail:` in code and refused in production.
+- Served questions use the DB UUID as `id`; the bank's own id is `ref`. Two bugs found this way were fixed: a spread order let the bank id shadow the UUID.
+- Interview questions are drawn for variety: distinct topics first. Coding problems come from the role's `roles` list, then problems matching the role's coding tags.
+- Quiz attempts got their own table instead of overloading `mock_attempts`.
+- Generated quiz questions are global (`college_id null`) per spec, so a reviewing officer can list them but not edit them. An "unapprove global" path is left for later.
+- `report.state` is read-modify-write (`ponytail:` note): two simultaneous submissions in one attempt could drop one. That is fine for a single student's tab.
+
+**Tests**
+- typecheck ✅, lint ✅, test:unit ✅ 77/77 (+6: marks rounding, interview scaling, late flag, aptitude grading, draw mix + freshness, report weak topics/marks lost/skill scores), test:rls ✅ ALL PASS, test:api ✅ 164/164.
+- The 33 new API checks cover:
+  - Content safety: no answer keys in start or in-progress responses.
+  - Round order: 409 before a round starts; the 30-min deadline.
+  - Aptitude graded server-side (10/30, quant 100%).
+  - The reference solution passes the samples on the local runner, and java → 400. The reference scores 10 marks with labels only; a wrong submission gets partial marks.
+  - Interview graded (live). Another student → 404.
+  - Complete: a report with weakTopics/marksLost/summary (live); mock evidence with skillScores; mock ≥ 70% verifies aptitude-quant; completing twice → 409.
+  - Officer reports and the WIT 404.
+  - A Docker quiz is generated (live, first run only); 80% → quiz evidence → Docker verified. The cleanup restores Rahul, so Docker stays claimed for the Phase 11 storyline.
+  - Officer question create/list/key split and student 403. Generate-interview (live) → approved=false → approve. Global bank PATCH → 404.
+- Live LLM calls this phase: 4 (interview grade, summary, quiz generation, interview generation). All are cached, so re-runs cost 0–2.
+
+**MANUAL**
+- **Get a Judge0 key** (RapidAPI "Judge0 CE" or self-hosted) and set `JUDGE0_URL` + `JUDGE0_KEY` in `.env.local` and Vercel. Until then, coding rounds run on the local dev runner (dev only; production returns 503).
+- Optional: review the 15 generated Docker quiz questions (`GET /api/officer/questions?generated=true`).

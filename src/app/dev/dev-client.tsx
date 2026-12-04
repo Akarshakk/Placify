@@ -109,6 +109,14 @@ export default function DevClient({ supabaseUrl, anonKey, appUrl }: Props) {
         <button onClick={() => { const id = window.prompt("drive id"); if (id) call("POST", `/api/students/me/drives/${id}/apply`); }}>Apply to drive</button>{" "}
         <button onClick={() => call("GET", "/api/officer/appeals?status=pending")}>Officer: pending appeals</button>
       </p>
+      <h2>Mock Drive &amp; quizzes (Phase 10)</h2>
+      <p>
+        <button onClick={() => call("POST", "/api/students/me/mock/start", {})}>Start mock (my target role)</button>{" "}
+        <button onClick={() => call("GET", "/api/students/me/mock")}>My mock history</button>{" "}
+        <button onClick={() => { const id = window.prompt("attempt id"); if (id) call("POST", `/api/students/me/mock/${id}/complete`); }}>Complete mock</button>{" "}
+        <button onClick={() => { const skill = window.prompt("skill slug", "docker"); if (skill) call("POST", "/api/students/me/quiz/start", { skill }); }}>Start skill quiz</button>{" "}
+        <button onClick={() => call("GET", "/api/officer/mock/reports")}>Officer: mock reports</button>
+      </p>
       <pre>{evidence}</pre>
 
       <h2>GET /api/me</h2>

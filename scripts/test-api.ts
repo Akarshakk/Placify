@@ -458,6 +458,94 @@ async function main() {
     check("old decision still references v2", oldDec?.rule_version === 2 && oldDec.rule_id === orbitly.active_rule_id, oldDec);
     check("dept_coord cannot create rules → 403", (await api("coord.cse@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: 6 }] } })).status === 403);
     check("officer@wit evaluate SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`)).status === 404);
+    // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
+    const p10Start = new Date().toISOString();
+    cleanup.push(async () => {
+      await admin.from("mock_attempts").delete().eq("student_id", rahulId).gte("created_at", p10Start);
+      await admin.from("quiz_attempts").delete().eq("student_id", rahulId).gte("created_at", p10Start);
+      await admin.from("questions").delete().eq("college_id", sieId).gte("created_at", p10Start); // secrets cascade
+    });
+    const SECRET_KEYS = /"(answerIndex|explanation|hiddenTests|referenceSolution|idealPoints|rubric)"/;
+    const mock = await api("rahul@sie.demo", "POST", "/api/students/me/mock/start", { role: "backend" });
+    const md = mock.body.data;
+    check("mock start: 30 aptitude / 2 coding / 5 interview", mock.status === 201 && md.aptitude.length === 30 && md.coding.length === 2 && md.interview.length === 5,
+      md ? { a: md.aptitude?.length, c: md.coding?.length, i: md.interview?.length } : mock);
+    if (!md) throw new Error("mock start failed; later Phase 10 checks depend on it");
+    check("mock content has no answer keys / hidden tests / rubrics", !SECRET_KEYS.test(JSON.stringify(md)));
+    const mid = md?.attempt?.id as string;
+    const keys = (await admin.from("question_secrets").select("question_id, answer").in("question_id", [...md.aptitude, ...md.coding].map((q: { id: string }) => q.id))).data ?? [];
+    const keyOf = new Map(keys.map((k) => [k.question_id, k.answer]));
+    // Quant right, logical/verbal wrong → weak aptitude topics in the report.
+    const answers = Object.fromEntries(md.aptitude.map((q: { id: string; topic: string }) => [q.id, q.topic === "quant" ? keyOf.get(q.id).answerIndex : (keyOf.get(q.id).answerIndex + 1) % 4]));
+    check("aptitude submit before the round starts → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
+    const rs = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/round/aptitude/start`);
+    check("round start returns a 30-min deadline", rs.status === 200 && Date.parse(rs.body.data.deadline) - Date.parse(rs.body.data.startedAt) === 30 * 60_000, rs.body);
+    const apt = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers });
+    check("aptitude graded server-side: 10/30, quant 100%", apt.status === 200 && apt.body.data.score === 10 && apt.body.data.byTopic.quant === 100 && apt.body.data.late === false, apt.body);
+    check("aptitude submit twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
+    const [p1, p2] = md.coding as { id: string }[];
+    const ref = keyOf.get(p1.id).referenceSolution.code as string;
+    check("coding run before round start → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref })).status === 409);
+    await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/round/coding/start`);
+    const run = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref });
+    check("run reference solution on samples (local runner) → all pass", run.status === 200 && run.body.data.runner === "local-dev" && run.body.data.tests.length === 2
+      && run.body.data.tests.every((x: { passed: boolean }) => x.passed), run.body);
+    check("local runner refuses java → 400", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "java", source: "class A{}" })).status === 400);
+    const sub1 = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/submit`, { language: "python3", source: ref });
+    check("submit reference → 10 marks, labels only (no hidden inputs)", sub1.status === 200 && sub1.body.data.marks === 10 && sub1.body.data.passed === sub1.body.data.total
+      && !/stdin|stdout|expected/.test(JSON.stringify(sub1.body.data.labels)), sub1.body);
+    const sub2 = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p2.id}/submit`, { language: "python3", source: "print(0)" });
+    check("wrong submission → partial marks (multiple of 0.5)", sub2.status === 200 && sub2.body.data.marks < 10 && sub2.body.data.marks * 2 === Math.round(sub2.body.data.marks * 2), sub2.body);
+    check("coding problem outside the attempt → 404", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${md.interview[0].id}/submit`, { language: "python3", source: ref })).status === 404);
+    const iq = md.interview[0] as { id: string; question: string };
+    const ans = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/interview/${iq.id}/answer`, { answer:
+      "I would start by clarifying requirements, then explain my approach step by step with a concrete example from my project, covering trade-offs like performance versus simplicity, and how I tested it." });
+    check("interview answer graded (1 live LLM call): score 0-3 → marks", ans.status === 200 && ans.body.data.score >= 0 && ans.body.data.score <= 3
+      && ans.body.data.marks === Math.round((ans.body.data.score * 4 / 3) * 100) / 100 && typeof ans.body.data.feedback === "string", ans.body);
+    const inProg = await api("rahul@sie.demo", "GET", `/api/students/me/mock/${mid}`);
+    check("in-progress GET has questions, no keys", inProg.status === 200 && inProg.body.data.questions.aptitude.length === 30 && !SECRET_KEYS.test(JSON.stringify(inProg.body.data)));
+    check("another student can't read the attempt → 404", (await api("student1@sie.demo", "GET", `/api/students/me/mock/${mid}`)).status === 404);
+    const evBefore = (await admin.from("evidence").select("id", { count: "exact", head: true }).eq("student_id", rahulId).eq("type", "mock")).count ?? 0;
+    const done = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/complete`);
+    const rep = done.body.data?.report;
+    check("complete → report with weakTopics, marksLost, summary (1 live LLM call)", done.status === 200 && rep.weakTopics.includes("aptitude-logical")
+      && rep.marksLost.some((m: string) => m.includes("hidden test")) && rep.marksLost.some((m: string) => m.includes("not answered")) && rep.summary.length > 10
+      && rep.rounds.aptitude.score === 10 && rep.rounds.coding.max === 20 && rep.rounds.interview.max === 20, rep ?? done.body);
+    const mockEv = (await admin.from("evidence").select("id, meta").eq("student_id", rahulId).eq("type", "mock").order("created_at", { ascending: false })).data ?? [];
+    check("mock evidence created with skillScores", mockEv.length === evBefore + 1 && mockEv[0].meta.skillScores["aptitude-quant"] === 100, mockEv[0]);
+    const quantSkill = await api("rahul@sie.demo", "GET", "/api/students/me/skills/aptitude-quant");
+    check("mock ≥ 70% verifies the skill (Phase 6 rule)", quantSkill.body.data?.state === "verified" && /Mock drive/i.test(JSON.stringify(quantSkill.body.data.explanation)), quantSkill.body.data);
+    check("complete twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/complete`)).status === 409);
+    const mockHist = await api("rahul@sie.demo", "GET", "/api/students/me/mock");
+    check("mock history lists the completed attempt", mockHist.body.data?.some((h: { id: string; status: string }) => h.id === mid && h.status === "completed"));
+    const offRep = await api("officer@sie.demo", "GET", "/api/officer/mock/reports?batch=2027&role=backend");
+    check("officer mock reports (batch filter) include Rahul's", offRep.status === 200 && offRep.body.data.some((r: { id: string; student: { batch: number } }) => r.id === mid && r.student.batch === 2027), offRep.body.error);
+    const offOne = await api("officer@sie.demo", "GET", `/api/officer/mock/reports/${rahulId}`);
+    check("officer per-student reports", offOne.status === 200 && offOne.body.data.attempts.some((a: { id: string; report: { marksLost: string[] } }) => a.id === mid && a.report.marksLost.length > 0));
+    check("officer@wit → Rahul's reports 404", (await api("officer@wit.demo", "GET", `/api/officer/mock/reports/${rahulId}`)).status === 404);
+    // Skill quiz: Docker (bank has none → ONE generation call on the first run, reused afterwards).
+    const quiz = await api("rahul@sie.demo", "POST", "/api/students/me/quiz/start", { skill: "docker" });
+    check("quiz start: 10 MCQs, no keys", quiz.status === 201 && quiz.body.data.questions.length === 10 && !SECRET_KEYS.test(JSON.stringify(quiz.body.data)), quiz.body.error ?? quiz.body.data?.questions?.length);
+    const qKeys = (await admin.from("question_secrets").select("question_id, answer").in("question_id", (quiz.body.data?.questions ?? []).map((q: { id: string }) => q.id))).data ?? [];
+    const qAnswers = Object.fromEntries(qKeys.map((k, i) => [k.question_id, i < 8 ? k.answer.answerIndex : (k.answer.answerIndex + 1) % 4]));
+    const qs = await api("rahul@sie.demo", "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers });
+    check("quiz 80% → quiz evidence → Docker verified", qs.status === 200 && qs.body.data.pct === 80 && !!qs.body.data.evidenceId
+      && (await api("rahul@sie.demo", "GET", "/api/students/me/skills/docker")).body.data?.state === "verified", qs.body);
+    check("quiz submit twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers })).status === 409);
+    // Officer question bank
+    const newQ = await api("officer@sie.demo", "POST", "/api/officer/questions", { type: "aptitude", question: { topic: "quant", subtopic: "averages", difficulty: 1,
+      question: "The average of 4, 6 and 8 is?", options: ["5", "6", "7", "8"], answerIndex: 1, explanation: "(4+6+8)/3 = 6" } });
+    check("officer adds a college question (split into content + key)", newQ.status === 201, newQ.body);
+    const qList = await api("officer@sie.demo", "GET", "/api/officer/questions?type=aptitude");
+    check("officer list shows it with its answer key", qList.body.data?.some((q: { id: string; answer: { answerIndex: number } }) => q.id === newQ.body.data?.id && q.answer.answerIndex === 1));
+    check("student cannot list officer questions → 403", (await api("rahul@sie.demo", "GET", "/api/officer/questions")).status === 403);
+    const stored = (await admin.from("questions").select("content").eq("id", newQ.body.data?.id).single()).data;
+    check("stored content has no answer key", !!stored && !SECRET_KEYS.test(JSON.stringify(stored.content)), stored);
+    const gen = await api("officer@sie.demo", "POST", "/api/officer/questions/generate-interview", { role: "backend", count: 2 });
+    check("generate-interview (1 live LLM call) → stored approved=false", gen.status === 201 && gen.body.data.length === 2 && gen.body.data.every((q: { approved: boolean; idealPoints: string[] }) => !q.approved && q.idealPoints.length >= 4), gen.body);
+    const appr = await api("officer@sie.demo", "PATCH", `/api/officer/questions/${gen.body.data?.[0]?.id}`, { approved: true });
+    check("officer approves a generated question", appr.status === 200 && appr.body.data.approved === true, appr.body);
+    check("global bank questions are read-only → 404", (await api("officer@sie.demo", "PATCH", `/api/officer/questions/${md.aptitude[0].id}`, { approved: false })).status === 404);
     check("cron expire without secret → 401", (await api(null, "POST", "/api/cron/expire")).status === 401);
     if (env.CRON_SECRET) {
       const exp = await fetch(`${base}/api/cron/expire`, { method: "POST", headers: { "x-cron-secret": env.CRON_SECRET } });

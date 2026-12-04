@@ -164,7 +164,7 @@ function signalsFor(ev: EvidenceInput, skills: Skill[], now: number): Map<string
     }
     case "mock":
     case "quiz": {
-      const scores = { ...(typeof meta.skill === "string" ? { [meta.skill]: num(meta.score) } : {}), ...(rec(meta.scores) as Record<string, number>) };
+      const scores = { ...(typeof meta.skill === "string" ? { [meta.skill]: num(meta.score) } : {}), ...(rec(meta.scores) as Record<string, number>), ...(rec(meta.skillScores) as Record<string, number>) };
       for (const [slug, pct] of Object.entries(scores)) {
         const label = ev.type === "mock" ? "Mock drive" : "Quiz";
         if (pct >= 70) add(slug, { conf: ev.type === "mock" ? 0.8 : 0.6, qualifying: true, contribution: `${label} score ${pct}%` });
