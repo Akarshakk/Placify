@@ -2117,7 +2117,9 @@ export type Database = {
       workshops: {
         Row: {
           after_pct: number | null
+          batch: number | null
           before_pct: number | null
+          branch: string | null
           college_id: string
           created_at: string
           date: string | null
@@ -2128,7 +2130,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           after_pct?: number | null
+          batch?: number | null
           before_pct?: number | null
+          branch?: string | null
           college_id: string
           created_at?: string
           date?: string | null
@@ -2138,7 +2142,9 @@ export type Database = {
         }
         Update: {
           after_pct?: number | null
+          batch?: number | null
           before_pct?: number | null
+          branch?: string | null
           college_id?: string
           created_at?: string
           date?: string | null

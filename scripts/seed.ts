@@ -619,7 +619,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     return invite;
   });
 
-  add("workshops", { id: uuid(), college_id: A.id, skill_id: skillId.get("sql"), title: "SQL Bootcamp — CSE batch 2027", date: dateOnly(-42), before_pct: 60, after_pct: 25, created_at: at(-50) });
+  add("workshops", { id: uuid(), college_id: A.id, skill_id: skillId.get("sql"), title: "SQL Bootcamp — CSE batch 2027", date: dateOnly(-42), batch: 2027, branch: "CSE", before_pct: 60, after_pct: 25, created_at: at(-50) });
 
   // Approvals (pending) + appeals (pending)
   const nimbusApplicants = final.filter((s) => !special.has(s) && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible)

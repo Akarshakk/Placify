@@ -357,3 +357,45 @@
 **MANUAL**
 - Optional: `python3 ml/train_risk.py` (needs pandas + scikit-learn) to cross-check coefficients.
 - Retrain on the college's real history at pilot (`npm run train:risk` after replacing `ml/training_data.csv`).
+
+## Phase 13 — Industry skill-gap agent + workshops
+**Status:** done
+
+**Built**
+- Migration `0013_market_workshops.sql` (applied): a unique key on `market_trends (skill_id, month, source)`, so imports upsert (duplicates removed first), and `workshops.batch` + `workshops.branch`.
+- `src/lib/engines/market.ts` (pure):
+  - `extractSkills` reuses the taxonomy's whole-phrase name/alias matcher (no LLM). "Go" ≠ "Google", "JavaScript" ≠ "Java", and one false friend, "go-to-market", is stripped (`ponytail:` note).
+  - `monthlyDemand` gives the share of each month's postings mentioning a skill.
+  - `blendDemand`: 0.5 JD share + 0.3 Adzuna + 0.2 trend, redistributing missing weights.
+  - `isRising` means the last-6-month growth is ≥ 10%.
+  - `scan` sorts by criticality = gap × demand × studentsAffected.
+- `npm run import:jobs -- <csv> [--title= --text= --date= --dry]` (`scripts/import-jobs-csv.ts`):
+  - Auto-detects the title / description|skills|requirements / date columns; flags override them.
+  - Upserts `market_trends` with source `kaggle`, then prints the top 20 skills and the rising ones.
+  - Tested on `data/fixtures/jobs/sample.csv`: idempotent (24 rows after 2 runs). Those rows were removed afterwards, so the seed trends remain the market signal.
+- `src/lib/connectors/adzuna.ts`: country `in`, one query per role, ≤ 3 pages, the same extraction → source `adzuna` for the current month.
+  - `POST /api/officer/market/refresh` returns **503** until `ADZUNA_APP_ID/KEY` are set (they're placeholders now).
+- `src/lib/market.ts`, behind `POST /api/officer/market/scan {batch}` (officer/college_admin/dept_coord; dept_coord = own branch):
+  - Demand uses this season's JDs (last 180 days), the latest Adzuna value, and the Kaggle trend if present for the skill, else the seed trend. Supply = % of the unplaced cohort with the skill Verified.
+  - Officers are notified for gap ≥ 25, deduped per title per week.
+  - It returns up to 5 workshop suggestions with reasons and is audited as the agent.
+- Workshops:
+  - `POST /api/officer/workshops {skill,title,date,batch,branch?}` stores `before_pct` = % of the cohort NOT verified.
+  - `GET` returns each workshop with `after_pct`: a recorded value wins (`after_source:'recorded'`), else it's computed live. It also returns `delta` and a summary line.
+  - The seeded SQL Bootcamp now carries its cohort (CSE 2027).
+
+**Seed numbers (batch 2027, 149 unplaced):** Docker 39% demand vs 8.1% verified → gap 30.9, rising. SQL Bootcamp: 60% → 25%.
+
+**Decisions / deviations**
+- The seeded bootcamp's 60 → 25 is a *recorded* after value. Live data still shows SQL weak across CSE/IT (the Phase 7.1 storyline), so a live number would contradict it.
+- Kaggle beats the seed series per skill once imported. Adzuna is used only for its latest month.
+
+**Tests:** typecheck ✅, lint ✅, test:unit ✅ 92/92 (+4: aliases/word boundaries, monthly shares, blending/redistribution, rising + criticality), test:api ✅ 207/207.
+- The 11 new API checks cover:
+  - Student 403. Docker gap ≥ 25 and rising, criticality order and suggestions, officers alerted, the second scan deduped. dept_coord scan = CSE only.
+  - SQL Bootcamp 60 → 25; workshop create (before = 100 − supply) with live after/delta; WIT isolation; Adzuna 503.
+- Live LLM calls: 0.
+
+**MANUAL**
+- **Kaggle CSV:** download a job-postings dataset (e.g. "LinkedIn Job Postings" or "Naukri jobs"), then run `npm run import:jobs -- path/to/file.csv` (add `--dry` first to check the detected columns).
+- **Adzuna (optional):** create a free app at developer.adzuna.com, set `ADZUNA_APP_ID` + `ADZUNA_APP_KEY`, then `POST /api/officer/market/refresh`.

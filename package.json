@@ -24,7 +24,8 @@
     "test:connectors": "tsx scripts/test-connectors.ts",
     "test:unit": "vitest run",
     "recompute": "tsx scripts/recompute.ts",
-    "train:risk": "tsx scripts/train-risk.ts"
+    "train:risk": "tsx scripts/train-risk.ts",
+    "import:jobs": "tsx scripts/import-jobs-csv.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

@@ -583,6 +583,35 @@ async function main() {
     check("mentor from another college → 400", (await api("officer@sie.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: witOfficer })).status === 400);
     check("officer@wit can't assign SIE student's mentor → 404", (await api("officer@wit.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: witOfficer })).status === 404);
 
+    // ── Phase 13: industry skill-gap agent + workshops
+    const p13Start = new Date().toISOString();
+    cleanup.push(async () => {
+      await admin.from("notifications").delete().like("title", "Skill gap:%").gte("created_at", p13Start);
+      await admin.from("workshops").delete().eq("college_id", sieId).gte("created_at", p13Start);
+    });
+    check("student cannot scan the market → 403", (await api(TESTER, "POST", "/api/officer/market/scan", { batch: 2027 })).status === 403);
+    const mScan = await api("officer@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
+    const mDocker = mScan.body.data?.skills?.find((x: { skill: string }) => x.skill === "docker");
+    check("scan: Docker gap ≥ 25 pts and rising on seed data", mScan.status === 200 && mDocker?.gap >= 25 && mDocker.rising === true
+      && mDocker.studentsAffected > 0, mDocker ?? mScan.body);
+    check("scan: sorted by criticality, workshop suggestions with reasons", mScan.body.data?.skills.every((x: { criticality: number }, i: number, a: { criticality: number }[]) => i === 0 || a[i - 1].criticality >= x.criticality)
+      && mScan.body.data.workshops.length > 0 && mScan.body.data.workshops.every((w: { reason: string }) => /gap/.test(w.reason)), mScan.body.data?.workshops);
+    const gapNotes = (await admin.from("notifications").select("title").like("title", "Skill gap: Docker%").gte("created_at", p13Start)).data ?? [];
+    check("officers alerted for Docker", mScan.body.data?.notified > 0 && gapNotes.length > 0, { notified: mScan.body.data?.notified, gapNotes });
+    const mScan2 = await api("officer@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
+    check("second scan the same week → alerts deduped (0 new)", mScan2.status === 200 && mScan2.body.data.notified === 0, mScan2.body.data?.notified);
+    const coordScan = await api("coord.cse@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
+    check("dept_coord scan covers only CSE", coordScan.status === 200 && coordScan.body.data.scope.startsWith("CSE") && coordScan.body.data.cohort < mScan.body.data?.cohort, coordScan.body.data?.scope);
+    const wsList = await api("officer@sie.demo", "GET", "/api/officer/workshops");
+    const sqlCamp = wsList.body.data?.find((w: { title: string }) => w.title.startsWith("SQL Bootcamp"));
+    check("seeded SQL Bootcamp shows 60 → 25", wsList.status === 200 && sqlCamp?.before_pct === 60 && sqlCamp.after_pct === 25 && sqlCamp.delta === 35, sqlCamp);
+    const newWs = await api("officer@sie.demo", "POST", "/api/officer/workshops", { skill: "docker", title: "[TEST] Docker workshop", date: new Date().toISOString().slice(0, 10), batch: 2027 });
+    check("create workshop stores before_pct (= % not verified)", newWs.status === 201 && Math.abs(Number(newWs.body.data.before_pct) - (100 - mDocker?.supplyPct)) < 0.2, newWs.body);
+    const wsLive = (await api("officer@sie.demo", "GET", "/api/officer/workshops")).body.data?.find((w: { id: string }) => w.id === newWs.body.data?.id);
+    check("new workshop: live after_pct + delta", wsLive?.after_source === "live" && typeof wsLive.after_pct === "number" && wsLive.delta === 0, wsLive);
+    check("officer@wit doesn't see SIE workshops", !((await api("officer@wit.demo", "GET", "/api/officer/workshops")).body.data ?? []).some((w: { title: string }) => w.title.startsWith("SQL Bootcamp")));
+    if (!(await import("@/lib/env")).integrations.adzuna) check("Adzuna refresh without keys → 503", (await api("officer@sie.demo", "POST", "/api/officer/market/refresh")).status === 503);
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {
