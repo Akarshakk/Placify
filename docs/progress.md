@@ -444,3 +444,45 @@
 
 **MANUAL**
 - None.
+
+## STEP 2 — Test isolation
+**Status:** done
+
+**Problem**
+test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_handle, an "api-test" mentor upload was left on Rahul, the "api-test drive" stayed behind, and coord.cse could be stuck in MECH after a failed run. It also mutated the real seeded Nimbus drive.
+
+**Built**
+- Test accounts:
+  - Every mutating flow now runs as `apitest@sie.demo`, plus a new test-only `coord.test@sie.demo` (dept_coord, dept TEST, owns no students).
+  - The seed creates coord.test last, so no other seeded data shifts; it's listed in demo-logins as TEST-ONLY.
+  - Rahul and coord.cse are only *read*.
+- Phases 8/9 run on `[TEST] Backend Developer` / `[TEST] Software Development Engineer`: copies of the seeded Nimbus/Orbitly drives made through the API (same company, JD and rule versions). They're published without the fan-out, so no student notifications go out. The drive-lifecycle test uses `[TEST] lifecycle drive`.
+- `scripts/test-cleanup.ts` (`npm run test:cleanup`, ~5 s, idempotent, no re-seed) removes:
+  - `[TEST]` drives with their applications, offers, feedback, appeals, decisions, rules and recruiter access
+  - "api-test upload…" evidence plus its storage files and mentor attestations, then recomputes those students' skills
+  - test JD, question, workshop and notifications
+  - the tester's rows created since the run started (or since the last seed)
+  - It also resets the coord depts and Rahul's handles to their known values.
+- Snapshot + teardown:
+  - test:api writes `.test-snapshot.json` (gitignored) at start: the tester's student row, sources, evidence and skills, Rahul's sources, and the coordinator depts.
+  - The teardown runs per-test cleanups, then `cleanupTestArtefacts(snapshot)`, which also removes agent output created during the run.
+  - It fires on normal end, `finally`, SIGINT, SIGTERM, uncaughtException and unhandledRejection.
+  - After a `kill -9`, `npm run test:cleanup` restores from the leftover snapshot file.
+- Hero guard: a before/after comparison, run after teardown, of:
+  - Rahul's sources (handle, owner_verified, consent)
+  - his evidence, applications, appeals, mocks, quizzes, decisions, notifications and paths counts
+  - every skill state
+  - his `/api/students/me/drives` response
+  - coord.cse's dept
+  - Any diff fails the run and prints a loud "HERO STATE CHANGED".
+- `DEMO_FREEZE=1` → test:api exits with code 2 before touching anything.
+
+**Found + fixed on the way**
+- 9 "api-test" uploads had survived reseeds on other students. They were removed and the students reseeded clean; no skill rows point to deleted evidence any more.
+- The cleanup markers match only the exact test titles ("api-test upload", "api-test drive", "[TEST]").
+
+**Verification**
+- test:api run 1: 219/219.
+- test:api run 2: 219/219, hero guard PASS, and **zero diff** in row counts across 20 tables, coordinator depts, and Rahul's/tester's sources.
+- A run interrupted with Ctrl-C after 45 s: teardown ran, exit 130, zero diff.
+- typecheck ✅, lint ✅, unit 98/98 ✅, rls ✅.

@@ -1,10 +1,18 @@
-// API smoke test for Phase 4 routes, as each demo user (Bearer tokens).
+// API tests for every phase, as each demo user (Bearer tokens).
 // Run: npm run test:api — uses the dev server at APP_URL, or starts `next dev` itself.
-// Mutations (consent off, profile, decide) are undone at the end from snapshots; no re-seed needed.
+// Isolation: every mutating flow runs as apitest@sie.demo / coord.test@sie.demo on "[TEST] …" drives. A snapshot is
+// written to .test-snapshot.json first; teardown (normal end, Ctrl-C, crash) undoes everything via scripts/test-cleanup.ts,
+// then the hero guard fails loudly if Rahul's or coord.cse's demo state changed. Refuses to run when DEMO_FREEZE=1.
 import { spawn, type ChildProcess } from "node:child_process";
+import { rmSync, writeFileSync } from "node:fs";
 import { config } from "dotenv";
+import { cleanupTestArtefacts, SNAPSHOT_FILE, type Snapshot } from "./test-cleanup";
 
 config({ path: ".env.local", quiet: true });
+if (process.env.DEMO_FREEZE === "1") {
+  console.error("DEMO_FREEZE=1: test:api refuses to touch the demo database. Unset it to run the tests.");
+  process.exit(2);
+}
 
 type Res = { status: number; body: { ok: boolean; data?: any; error?: { message: string } } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 let passed = 0;
@@ -56,6 +64,56 @@ async function main() {
   const cleanup: (() => PromiseLike<unknown>)[] = [];
   const hooks: (() => Promise<void>)[] = []; // post-cleanup checks
   const sieId = (await admin.from("colleges").select("id").eq("code", "SIE").single()).data!.id as string;
+  const TESTER = "apitest@sie.demo";
+  const COORD = "coord.test@sie.demo"; // test-only dept_coord (dept TEST, owns no students)
+  const idOf = async (email: string) => (await admin.from("profiles").select("id").eq("email", email).single()).data!.id as string;
+  const [testerId, rahulId, coordCseId, coordTestId] = await Promise.all([TESTER, "rahul@sie.demo", "coord.cse@sie.demo", COORD].map(idOf));
+
+  const snapshot: Snapshot = {
+    startedAt: new Date().toISOString(),
+    tester: {
+      id: testerId,
+      student: (await admin.from("students").select("outcome, ctc_lpa, mentor_id, gender, category, fairness_consent, target_role").eq("id", testerId).single()).data!,
+      sources: (await admin.from("sources").select("*").eq("student_id", testerId)).data ?? [],
+      evidence: (await admin.from("evidence").select("*").eq("student_id", testerId)).data ?? [],
+      skills: (await admin.from("student_skills").select("*").eq("student_id", testerId)).data ?? [],
+    },
+    rahul: { id: rahulId, sources: (await admin.from("sources").select("*").eq("student_id", rahulId)).data ?? [] },
+    coords: (await admin.from("profiles").select("id, dept").in("id", [coordCseId, coordTestId])).data ?? [],
+  };
+  writeFileSync(SNAPSHOT_FILE, JSON.stringify(snapshot));
+
+  // Hero guard: Rahul's demo-facing state + coord.cse's department, compared after teardown.
+  const heroState = async () => {
+    const n = async (table: string, col = "student_id") => (await admin.from(table).select("id", { count: "exact", head: true }).eq(col, rahulId)).count;
+    const sources = ((await admin.from("sources").select("type, handle, owner_verified, consent_on").eq("student_id", rahulId).order("type")).data ?? []);
+    return {
+      sources, evidence: await n("evidence"), applications: await n("applications"), appeals: await n("appeals"), mocks: await n("mock_attempts"),
+      quizzes: await n("quiz_attempts"), decisions: await n("eligibility_decisions"), notifications: await n("notifications", "user_id"), paths: await n("learning_paths"),
+      skills: ((await admin.from("student_skills").select("state, skills(slug)").eq("student_id", rahulId)).data ?? [])
+        .map((k) => `${(k.skills as unknown as { slug: string }).slug}:${k.state}`).sort().join(","),
+      drives: (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data,
+      coordCseDept: (await admin.from("profiles").select("dept").eq("id", coordCseId).single()).data!.dept,
+    };
+  };
+  const heroBefore = await heroState();
+
+  let tornDown = false;
+  const teardown = async () => {
+    if (tornDown) return;
+    tornDown = true;
+    for (const fn of cleanup.reverse()) await Promise.resolve(fn()).catch((e) => console.error("cleanup failed", e));
+    for (const line of await cleanupTestArtefacts(admin, snapshot)) console.log(`[teardown] ${line}`);
+    rmSync(SNAPSHOT_FILE, { force: true });
+  };
+  const abort = (code: number) => (e?: unknown) => {
+    if (e) console.error("aborting test:api:", e);
+    teardown().catch((err) => console.error("teardown failed; run npm run test:cleanup", err)).finally(() => process.exit(code));
+  };
+  process.once("SIGINT", abort(130));
+  process.once("SIGTERM", abort(143));
+  process.once("uncaughtException", abort(1));
+  process.once("unhandledRejection", abort(1));
 
   try {
     // ── auth basics
@@ -72,19 +130,19 @@ async function main() {
     const privacy = await api("rahul@sie.demo", "GET", "/api/students/me/privacy");
     check("student privacy page data", privacy.status === 200 && privacy.body.data.whatWeStore.length > 0 && Array.isArray(privacy.body.data.sources), privacy.body);
 
-    const s = me.body.data.student;
+    const s = (await api(TESTER, "GET", "/api/me")).body.data.student;
     const form = { full_name: s.full_name, dob: s.dob, roll_no: s.roll_no, branch: s.branch, batch: s.batch, pct_10: Number(s.pct_10),
       pct_12: Number(s.pct_12), cgpa: Number(s.cgpa), active_backlogs: s.active_backlogs, past_backlogs: s.past_backlogs, target_role: s.target_role };
-    check("profile: cgpa 11 → 400", (await api("rahul@sie.demo", "PUT", "/api/students/me/profile", { ...form, cgpa: 11 })).status === 400);
-    check("profile: unknown branch → 400", (await api("rahul@sie.demo", "PUT", "/api/students/me/profile", { ...form, branch: "XYZ" })).status === 400);
-    const locked = await api("rahul@sie.demo", "PUT", "/api/students/me/profile", { ...form, cgpa: 9.9 });
+    check("profile: cgpa 11 → 400", (await api(TESTER, "PUT", "/api/students/me/profile", { ...form, cgpa: 11 })).status === 400);
+    check("profile: unknown branch → 400", (await api(TESTER, "PUT", "/api/students/me/profile", { ...form, branch: "XYZ" })).status === 400);
+    const locked = await api(TESTER, "PUT", "/api/students/me/profile", { ...form, cgpa: 9.9 });
     check("profile: raising CGPA on file → 409 locked", locked.status === 409, locked.body);
-    const noConsent = await api("rahul@sie.demo", "PUT", "/api/students/me/profile",
+    const noConsent = await api(TESTER, "PUT", "/api/students/me/profile",
       { ...form, fairness: { gender: "M", category: "GEN", fairness_consent: false } });
     check("profile: fairness without consent stores no gender/category", noConsent.status === 200
       && noConsent.body.data.student.gender === null && noConsent.body.data.student.category === null
       && noConsent.body.data.parent_consent_required === false, noConsent.body);
-    const withConsent = await api("rahul@sie.demo", "PUT", "/api/students/me/profile",
+    const withConsent = await api(TESTER, "PUT", "/api/students/me/profile",
       { ...form, fairness: { gender: s.gender ?? "M", category: s.category ?? "GEN", fairness_consent: true } });
     check("profile: fairness with consent stored (restores seed values)", withConsent.status === 200
       && withConsent.body.data.student.gender === (s.gender ?? "M") && withConsent.body.data.student.fairness_consent === true, withConsent.body);
@@ -126,14 +184,14 @@ async function main() {
     check("officer@wit cannot decide SIE approval → 404",
       (await api("officer@wit.demo", "POST", `/api/approvals/${proposal.id}/decide`, { decision: "approved" })).status === 404);
     check("dept_coord cannot decide → 403",
-      (await api("coord.cse@sie.demo", "POST", `/api/approvals/${proposal.id}/decide`, { decision: "approved" })).status === 403);
+      (await api(COORD, "POST", `/api/approvals/${proposal.id}/decide`, { decision: "approved" })).status === 403);
     const decided = await api("officer@sie.demo", "POST", `/api/approvals/${proposal.id}/decide`, { decision: "approved", note: "test" });
     check("officer@sie decides approval", decided.status === 200 && decided.body.data.approval.status === "approved", decided.body);
     check("second decision → 409",
       (await api("officer@sie.demo", "POST", `/api/approvals/${proposal.id}/decide`, { decision: "rejected" })).status === 409);
 
-    // ── consent OFF on student1's GitHub: evidence deleted, skills downgraded; then restored from snapshot
-    const stu = (await admin.from("profiles").select("id").eq("email", "student1@sie.demo").single()).data!;
+    // ── consent OFF on the tester's GitHub: evidence deleted, skills downgraded; then restored from snapshot
+    const stu = { id: testerId };
     const src = (await admin.from("sources").select("*").eq("student_id", stu.id).eq("type", "github").single()).data!;
     const evSnap = (await admin.from("evidence").select("*").eq("source_id", src.id)).data!;
     const skillSnap = (await admin.from("student_skills").select("*").eq("student_id", stu.id)).data!;
@@ -151,7 +209,7 @@ async function main() {
       await admin.from("sources").update({ consent_on: src.consent_on, consent_granted_at: src.consent_granted_at, revoked_at: src.revoked_at }).eq("id", src.id);
     });
 
-    const off = await api("student1@sie.demo", "PATCH", "/api/students/me/sources/github", { consent_on: false });
+    const off = await api(TESTER, "PATCH", "/api/students/me/sources/github", { consent_on: false });
     check("consent OFF → 200", off.status === 200 && off.body.data.evidenceDeleted === evSnap.length, off.body);
     const evAfter = (await admin.from("evidence").select("id", { count: "exact", head: true }).eq("source_id", src.id)).count;
     check(`consent OFF deleted ${evSnap.length} GitHub evidence rows`, evSnap.length > 0 && evAfter === 0, { before: evSnap.length, after: evAfter });
@@ -160,74 +218,65 @@ async function main() {
       && after.every((k) => k.state === "claimed" && Number(k.confidence) === 0.2 && k.evidence_ids.length === 0), after);
     const hist = (await admin.from("skill_state_history").select("id").eq("student_id", stu.id).eq("reason", "consent revoked")).data ?? [];
     check("skill_state_history rows 'consent revoked' written", hist.length === onlyGithub.filter((k) => k.state !== "claimed").length, hist.length);
-    const meOff = await api("student1@sie.demo", "GET", "/api/me");
+    const meOff = await api(TESTER, "GET", "/api/me");
     check("/api/me shows github consent off", meOff.body.data.sources.find((x: { type: string }) => x.type === "github")?.consent_on === false);
-    const on = await api("student1@sie.demo", "PATCH", "/api/students/me/sources/github", { consent_on: true });
+    const on = await api(TESTER, "PATCH", "/api/students/me/sources/github", { consent_on: true });
     check("consent ON → 200", on.status === 200 && on.body.data.consentOn === true, on.body);
-    check("unknown source type → 400", (await api("student1@sie.demo", "PATCH", "/api/students/me/sources/myspace", { consent_on: false })).status === 400);
+    check("unknown source type → 400", (await api(TESTER, "PATCH", "/api/students/me/sources/myspace", { consent_on: false })).status === 400);
 
     // ── share consent (RLS-bound upsert)
     const nimbus = (await admin.from("companies").select("id").eq("name", "Nimbus Systems").single()).data!;
-    const share = await api("rahul@sie.demo", "PUT", `/api/students/me/share-consents/${nimbus.id}`, { granted: true });
+    const share = await api(TESTER, "PUT", `/api/students/me/share-consents/${nimbus.id}`, { granted: true });
     check("share consent upsert", share.status === 200 && share.body.data.granted === true, share.body);
-    cleanup.push(() => admin.from("share_consents").delete().eq("student_id", me.body.data.profile.id).eq("company_id", nimbus.id));
+    cleanup.push(() => admin.from("share_consents").delete().eq("student_id", testerId).eq("company_id", nimbus.id));
     const witCo = (await admin.from("companies").select("id").eq("name", "Westcoast Softlabs").single()).data!;
     check("share consent for another college's company → 404",
-      (await api("rahul@sie.demo", "PUT", `/api/students/me/share-consents/${witCo.id}`, { granted: true })).status === 404);
+      (await api(TESTER, "PUT", `/api/students/me/share-consents/${witCo.id}`, { granted: true })).status === 404);
 
     // ── identity sync (no OAuth identities on email users → nothing linked)
-    const sync = await api("rahul@sie.demo", "POST", "/api/students/me/identities/sync");
+    const sync = await api(TESTER, "POST", "/api/students/me/identities/sync");
     check("identity sync runs (email-only user → nothing linked)", sync.status === 200 && Array.isArray(sync.body.data.linked), sync.body);
 
-    // Hero isolation: Rahul's demo-facing state must be byte-identical after the run.
-    const rahulState = async () => {
-      const id = (await admin.from("profiles").select("id").eq("email", "rahul@sie.demo").single()).data!.id as string;
-      const n = async (table: string, col = "student_id") => (await admin.from(table).select("id", { count: "exact", head: true }).eq(col, id)).count;
-      return JSON.stringify({ drives: (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data, appeals: await n("appeals"),
-        applications: await n("applications"), mocks: await n("mock_attempts"), quizzes: await n("quiz_attempts"), decisions: await n("eligibility_decisions"),
-        notifications: await n("notifications", "user_id"), evidence: await n("evidence"), paths: await n("learning_paths") });
-    };
-    const rahulBefore = await rahulState();
-    hooks.push(async () => check("Rahul's drives/appeals/applications/mocks/notifications identical after the run", (await rahulState()) === rahulBefore));
     // ── Phase 5: connectors, ownership, uploads, attestation
-    const rahulId = me.body.data.profile.id as string;
-    const rahulSources = (await admin.from("sources").select("*").eq("student_id", rahulId)).data ?? [];
-    const rahulSkillSnap = (await admin.from("student_skills").select("*").eq("student_id", rahulId)).data ?? [];
-    const rahulHistBefore = new Set(((await admin.from("skill_state_history").select("id").eq("student_id", rahulId)).data ?? []).map((h) => h.id));
+    const p5Sources = (await admin.from("sources").select("*").eq("student_id", testerId)).data ?? [];
+    const p5SkillSnap = (await admin.from("student_skills").select("*").eq("student_id", testerId)).data ?? [];
+    const p5HistBefore = new Set(((await admin.from("skill_state_history").select("id").eq("student_id", testerId)).data ?? []).map((h) => h.id));
     cleanup.push(async () => {
-      await admin.from("student_skills").delete().eq("student_id", rahulId);
-      if (rahulSkillSnap.length) await admin.from("student_skills").insert(rahulSkillSnap, { defaultToNull: false });
-      const h = ((await admin.from("skill_state_history").select("id").eq("student_id", rahulId)).data ?? []).filter((x) => !rahulHistBefore.has(x.id));
+      await admin.from("student_skills").delete().eq("student_id", testerId);
+      if (p5SkillSnap.length) await admin.from("student_skills").insert(p5SkillSnap, { defaultToNull: false });
+      const h = ((await admin.from("skill_state_history").select("id").eq("student_id", testerId)).data ?? []).filter((x) => !p5HistBefore.has(x.id));
       if (h.length) await admin.from("skill_state_history").delete().in("id", h.map((x) => x.id));
     });
-    const rahulEvBefore = new Set(((await admin.from("evidence").select("id").eq("student_id", rahulId)).data ?? []).map((e) => e.id));
+    const p5EvBefore = new Set(((await admin.from("evidence").select("id").eq("student_id", testerId)).data ?? []).map((e) => e.id));
     cleanup.push(async () => {
-      const ev = (await admin.from("evidence").select("id, meta").eq("student_id", rahulId)).data ?? [];
-      const added = ev.filter((e) => !rahulEvBefore.has(e.id));
+      const ev = (await admin.from("evidence").select("id, meta").eq("student_id", testerId)).data ?? [];
+      const added = ev.filter((e) => !p5EvBefore.has(e.id));
       const paths = added.map((e) => e.meta?.storagePath).filter(Boolean);
       if (paths.length) await admin.storage.from("evidence").remove(paths);
       if (added.length) await admin.from("evidence").delete().in("id", added.map((e) => e.id));
-      await admin.from("sources").delete().eq("student_id", rahulId).not("id", "in", `(${rahulSources.map((s) => s.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
-      if (rahulSources.length) await admin.from("sources").upsert(rahulSources, { onConflict: "id", defaultToNull: false });
+      await admin.from("sources").delete().eq("student_id", testerId).not("id", "in", `(${p5Sources.map((s) => s.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
+      if (p5Sources.length) await admin.from("sources").upsert(p5Sources, { onConflict: "id", defaultToNull: false });
       await admin.from("notifications").delete().eq("title", "Attestation requested").like("body", "%api-test upload%");
-      await admin.from("notifications").delete().eq("user_id", rahulId).like("body", "%api-test upload%");
+      await admin.from("notifications").delete().eq("user_id", testerId).like("body", "%api-test upload%");
     });
-    const cfSrc = rahulSources.find((x) => x.type === "codeforces");
+    // The tester borrows the hero's public handles (fixture-backed) for live connector checks; the snapshot restores its own.
+    const cfSrc = env.HERO_CODEFORCES_HANDLE ? (await admin.from("sources").insert({ college_id: sieId, student_id: testerId, type: "codeforces",
+      handle: env.HERO_CODEFORCES_HANDLE, consent_on: true, consent_granted_at: new Date().toISOString() }).select().single()).data : null;
     if (cfSrc) {
       await admin.from("sources").update({ consent_on: false }).eq("id", cfSrc.id);
-      const refused = await api("rahul@sie.demo", "POST", "/api/students/me/sources/codeforces/sync");
+      const refused = await api(TESTER, "POST", "/api/students/me/sources/codeforces/sync");
       check("consent off → sync refused (409)", refused.status === 409, refused.body);
       await admin.from("sources").update({ consent_on: true }).eq("id", cfSrc.id);
-      const cf = await api("rahul@sie.demo", "POST", "/api/students/me/sources/codeforces/sync");
+      const cf = await api(TESTER, "POST", "/api/students/me/sources/codeforces/sync");
       check("codeforces sync → 1 evidence row", cf.status === 200 && cf.body.data.evidence === 1, cf.body);
-      const evList = await api("rahul@sie.demo", "GET", "/api/students/me/evidence");
+      const evList = await api(TESTER, "GET", "/api/students/me/evidence");
       check("GET my evidence lists codeforces with rating", evList.status === 200
         && evList.body.data.some((e: { type: string; meta: { rating?: number } }) => e.type === "codeforces" && typeof e.meta.rating === "number"), evList.body);
     } else console.log("SKIP codeforces sync checks: HERO_CODEFORCES_HANDLE not set");
-    const claim = await api("rahul@sie.demo", "POST", "/api/students/me/sources/leetcode/claim", { handle: "quasar_test_handle" });
+    const claim = await api(TESTER, "POST", "/api/students/me/sources/leetcode/claim", { handle: "quasar_test_handle" });
     check("claim returns a QSR code", claim.status === 200 && /^QSR-[A-Z0-9]{4}$/.test(claim.body.data.code ?? ""), claim.body);
     check("claim with a bad handle → 400",
-      (await api("rahul@sie.demo", "POST", "/api/students/me/sources/leetcode/claim", { handle: "bad handle!" })).status === 400);
+      (await api(TESTER, "POST", "/api/students/me/sources/leetcode/claim", { handle: "bad handle!" })).status === 400);
     check("cron sync without secret → 401", (await api(null, "POST", "/api/cron/sync")).status === 401);
 
     const pdf = new Blob([Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")], { type: "application/pdf" });
@@ -236,63 +285,61 @@ async function main() {
     upForm.set("title", "api-test upload: DBMS lab record");
     upForm.set("kind", "lab");
     upForm.set("claimed_skills", "sql,python");
-    const upRes = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login("rahul@sie.demo")}` }, body: upForm });
+    const upRes = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login(TESTER)}` }, body: upForm });
     const up = { status: upRes.status, body: await upRes.json() };
     check("upload → pending_attestation", up.status === 201 && up.body.data.status === "pending_attestation", up.body);
     const evId = up.body.data?.evidenceId as string;
     const badForm = new FormData();
     badForm.set("file", new Blob(["not a pdf"], { type: "application/pdf" }), "x.pdf");
     badForm.set("title", "x"); badForm.set("kind", "lab");
-    const bad = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login("rahul@sie.demo")}` }, body: badForm });
+    const bad = await fetch(`${base}/api/students/me/evidence/upload`, { method: "POST", headers: { authorization: `Bearer ${await login(TESTER)}` }, body: badForm });
     check("upload with fake PDF bytes → 415", bad.status === 415);
 
     const coordList = await api("coord.cse@sie.demo", "GET", "/api/officer/attestations?status=pending");
     const item = coordList.body.data?.find((e: { id: string }) => e.id === evId);
     check("CSE coord sees the attestation with a signed URL", coordList.status === 200 && !!item?.fileUrl, coordList.body);
-    const coordRow = (await admin.from("profiles").select("id, dept").eq("email", "coord.cse@sie.demo").single()).data!;
-    await admin.from("profiles").update({ dept: "MECH" }).eq("id", coordRow.id);
-    const otherList = await api("coord.cse@sie.demo", "GET", "/api/officer/attestations?status=pending");
-    const otherDecide = await api("coord.cse@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "accept" });
-    await admin.from("profiles").update({ dept: coordRow.dept }).eq("id", coordRow.id);
+    const otherList = await api(COORD, "GET", "/api/officer/attestations?status=pending");
+    const otherDecide = await api(COORD, "POST", `/api/officer/attestations/${evId}`, { decision: "accept" });
     check("dept_coord of another branch cannot see it", otherList.status === 200 && !otherList.body.data.some((e: { id: string }) => e.id === evId), otherList.body);
     check("dept_coord of another branch cannot decide it → 404", otherDecide.status === 404, otherDecide.body);
     check("officer@wit cannot see SIE attestations",
       !((await api("officer@wit.demo", "GET", "/api/officer/attestations")).body.data ?? []).some((e: { id: string }) => e.id === evId));
-    check("student cannot list attestations → 403", (await api("rahul@sie.demo", "GET", "/api/officer/attestations")).status === 403);
+    check("student cannot list attestations → 403", (await api(TESTER, "GET", "/api/officer/attestations")).status === 403);
     const accept = await api("officer@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "accept", skills: ["sql"], note: "Lab record checked" });
     check("officer accepts → mentor evidence created", accept.status === 200 && !!accept.body.data.mentorEvidenceId, accept.body);
     const mentor = (await admin.from("evidence").select("type, meta").eq("id", accept.body.data?.mentorEvidenceId ?? "00000000-0000-0000-0000-000000000000").maybeSingle()).data;
     check("mentor evidence row links the upload", mentor?.type === "mentor" && mentor.meta.attests === evId && mentor.meta.skills.includes("sql"), mentor);
     check("second decision → 409", (await api("officer@sie.demo", "POST", `/api/officer/attestations/${evId}`, { decision: "reject" })).status === 409);
-    const sqlAfter = await api("rahul@sie.demo", "GET", "/api/students/me/skills/sql");
+    const sqlAfter = await api(TESTER, "GET", "/api/students/me/skills/sql");
     check("attested SQL is verified via mentor evidence", sqlAfter.status === 200 && sqlAfter.body.data.state === "verified"
       && /mentor/.test(sqlAfter.body.data.explanation.summary), sqlAfter.body);
 
-    // ── Phase 6: verification engine end-to-end on Rahul (GitHub ownership simulated as linked)
-    const ghSrc = rahulSources.find((x) => x.type === "github");
+    // ── Phase 6: verification engine end-to-end on the tester (GitHub ownership simulated as linked)
+    const ghSrc = p5Sources.find((x) => x.type === "github");
     if (ghSrc) {
-      await admin.from("sources").update({ owner_verified: true }).eq("id", ghSrc.id);
-      const gh = await api("rahul@sie.demo", "POST", "/api/students/me/sources/github/sync");
+      await admin.from("sources").update({ owner_verified: true, handle: env.HERO_GITHUB_USERNAME ?? ghSrc.handle }).eq("id", ghSrc.id);
+      const gh = await api(TESTER, "POST", "/api/students/me/sources/github/sync");
       // skillsChanged may be 0: a re-seed keeps Rahul's live-verified sources, so his skills can already be up to date.
       check("github sync → repo evidence + recompute", gh.status === 200 && gh.body.data.evidence > 0 && typeof gh.body.data.skillsChanged === "number", gh.body);
-      const mine = await api("rahul@sie.demo", "GET", "/api/students/me/skills");
+      const mine = await api(TESTER, "GET", "/api/students/me/skills");
       const all = (mine.body.data?.groups ?? []).flatMap((g: { skills: unknown[] }) => g.skills) as { slug: string; state: string; explanation: { summary: string } }[];
       const py = all.find((k) => k.slug === "python");
-      check("Rahul: Python verified with a plain-English summary", py?.state === "verified" && py.explanation.summary.length > 10, py ?? mine.body);
+      check("tester: Python verified with a plain-English summary", py?.state === "verified" && py.explanation.summary.length > 10, py ?? mine.body);
       check("skills grouped by category with counts", mine.body.data?.counts?.verified > 0 && mine.body.data.groups.every((g: { category: string }) => !!g.category));
-      const pyOne = await api("rahul@sie.demo", "GET", "/api/students/me/skills/python");
+      const pyOne = await api(TESTER, "GET", "/api/students/me/skills/python");
       check("skill detail has history + evidence links", pyOne.status === 200 && pyOne.body.data.history.length > 0
         && pyOne.body.data.explanation.evidence.some((e: { url: string }) => e.url?.startsWith("https://github.com/")), pyOne.body);
+      await admin.from("sources").update({ handle: ghSrc.handle }).eq("id", ghSrc.id); // back to the tester's own handle (Phase 11 fixtures)
     } else console.log("SKIP github verification checks: HERO_GITHUB_USERNAME not set");
-    const claimSk = await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
+    const claimSk = await api(TESTER, "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
     check("self-claim a skill", claimSk.status === 200 && claimSk.body.data.added.includes("figma"), claimSk.body);
-    check("claim unknown slug → 400", (await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["basket-weaving"] })).status === 400);
-    check("delete self-claimed skill", (await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/figma")).status === 200);
-    check("delete a resume-claimed / verified skill → 409", (await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/python")).status === 409);
-    const offSkills = await api("officer@sie.demo", "GET", `/api/officer/students/${rahulId}/skills`);
-    check("officer sees Rahul's skills with explanations", offSkills.status === 200 && offSkills.body.data.student.id === rahulId
+    check("claim unknown slug → 400", (await api(TESTER, "POST", "/api/students/me/skills/claim", { slugs: ["basket-weaving"] })).status === 400);
+    check("delete self-claimed skill", (await api(TESTER, "DELETE", "/api/students/me/skills/figma")).status === 200);
+    check("delete a resume-claimed / verified skill → 409", (await api(TESTER, "DELETE", "/api/students/me/skills/python")).status === 409);
+    const offSkills = await api("officer@sie.demo", "GET", `/api/officer/students/${testerId}/skills`);
+    check("officer sees Rahul's skills with explanations", offSkills.status === 200 && offSkills.body.data.student.id === testerId
       && offSkills.body.data.groups.length > 0, offSkills.body);
-    check("officer@wit cannot see Rahul's skills → 404", (await api("officer@wit.demo", "GET", `/api/officer/students/${rahulId}/skills`)).status === 404);
+    check("officer@wit cannot see Rahul's skills → 404", (await api("officer@wit.demo", "GET", `/api/officer/students/${testerId}/skills`)).status === 404);
     // ── Phase 7: gap, targets, priority skills, JD extraction, batch match
     const gap = await api("rahul@sie.demo", "GET", "/api/students/me/gap?role=backend");
     check("gap: matched/unproven/missing + explanation", gap.status === 200 && typeof gap.body.data.score === "number"
@@ -330,8 +377,6 @@ async function main() {
     check("JD for another college's company → 404",
       (await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: witCo.id, role: "Backend Developer", text: jdText })).status === 404);
     // ── Test-only student for every mutating flow below (Phases 8–10). The demo hero is only read.
-    const TESTER = "apitest@sie.demo";
-    const testerId = (await admin.from("profiles").select("id").eq("email", TESTER).single()).data!.id as string;
     const tStart = new Date().toISOString();
     const testerSkills = (await admin.from("student_skills").select("*").eq("student_id", testerId)).data ?? [];
     const testerEv = new Set(((await admin.from("evidence").select("id").eq("student_id", testerId)).data ?? []).map((e) => e.id));
@@ -352,16 +397,37 @@ async function main() {
     check("Rahul ineligible for Orbitly: \"CGPA 7.4 < 7.5 (rule v2)\", no appeal", rahulOrb?.decision?.eligible === false
       && rahulOrb.decision.reasons.some((r: string) => r.includes("7.4 < 7.5")) && rahulOrb.decision.appeal === null, rahulOrb?.decision);
 
-    // ── Phase 9: drives, applications, shortlist approvals, offers
-    const nimbusDrive = (await admin.from("drives").select("id, title").eq("college_id", sieId).eq("title", "Nimbus Systems – Backend Developer").single()).data!;
-    const orbitlyDrive = (await admin.from("drives").select("id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
+    // ── Phase 8/9 run on "[TEST]" copies of the seeded Nimbus / Orbitly drives (same company, JD and rules), never the real ones.
+    const realDrive = async (title: string) => (await admin.from("drives").select("id, company_id, jd_id").eq("college_id", sieId).eq("title", title).single()).data!;
+    const [nimbusReal, orbitlyReal] = await Promise.all([realDrive("Nimbus Systems – Backend Developer"), realDrive("Orbitly Labs – Software Development Engineer")]);
+    const b27 = { field: "batch", op: "==", value: 2027 };
+    const cseIt = { field: "branch", op: "in", value: ["CSE", "IT"] };
+    const noBacklogs = { field: "active_backlogs", op: "==", value: 0 };
+    /** Draft via the API → rule versions → published without the publish fan-out (no student notifications) → evaluated. */
+    const testDrive = async (title: string, src: { company_id: string; jd_id: string }, rules: unknown[][]) => {
+      const d = await api("officer@sie.demo", "POST", "/api/officer/drives", { company_id: src.company_id, jd_id: src.jd_id, title,
+        drive_date: new Date(Date.now() + 21 * 86400_000).toISOString(), rounds: [{ name: "Online test", type: "aptitude" }, { name: "Tech interview", type: "interview" }] });
+      if (!d.body.data?.id) throw new Error(`create ${title}: ${JSON.stringify(d.body)}`);
+      for (const all of rules) await api("officer@sie.demo", "POST", `/api/officer/drives/${d.body.data.id}/rules`, { rule: { all } });
+      await admin.from("drives").update({ status: "published" }).eq("id", d.body.data.id);
+      await api("officer@sie.demo", "POST", `/api/officer/drives/${d.body.data.id}/evaluate`);
+      return { id: d.body.data.id as string, title };
+    };
+    const nimbusDrive = await testDrive("[TEST] Backend Developer", nimbusReal,
+      [[{ field: "cgpa", op: ">=", value: 7 }, noBacklogs, { field: "branch", op: "in", value: ["CSE", "IT", "DS"] }, b27]]);
+    const orbitlyDrive = await testDrive("[TEST] Software Development Engineer", orbitlyReal,
+      [[{ field: "cgpa", op: ">=", value: 8 }, noBacklogs, cseIt, b27], [{ field: "cgpa", op: ">=", value: 7.5 }, noBacklogs, cseIt, b27]]);
+    // Two other eligible applicants (never the hero), so the shortlist edit has someone to leave out.
+    const others = ((await admin.from("eligibility_decisions").select("student_id").eq("drive_id", nimbusDrive.id).eq("eligible", true)
+      .not("student_id", "in", `(${rahulId},${testerId})`).limit(2)).data ?? []).map((d) => d.student_id as string);
+    await admin.from("applications").insert(others.map((id) => ({ college_id: sieId, student_id: id, drive_id: nimbusDrive.id, stage: "applied" })));
+    const nimbusRecruiter = (await admin.from("profiles").select("id").eq("email", "recruiter@nimbus.demo").single()).data!.id;
+    await admin.from("recruiter_access").insert({ college_id: sieId, recruiter_id: nimbusRecruiter, drive_id: nimbusDrive.id, approved_by: null, approved_at: new Date().toISOString() });
     const p9Start = new Date().toISOString();
-    const nimbusApps = (await admin.from("applications").select("*").eq("drive_id", nimbusDrive.id)).data ?? [];
     const testerRow = (await admin.from("students").select("outcome, ctc_lpa").eq("id", testerId).single()).data!;
     const testDrives: string[] = [];
     cleanup.push(async () => {
-      await admin.from("applications").delete().eq("drive_id", nimbusDrive.id).not("id", "in", `(${nimbusApps.map((a) => a.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
-      if (nimbusApps.length) await admin.from("applications").upsert(nimbusApps, { onConflict: "id" }); // explicit stage_history → trigger doesn't append
+      // "[TEST]" drives (and their applications, offers, rules, decisions, access) are dropped by the teardown.
       await admin.from("students").update(testerRow).eq("id", testerId);
       await admin.from("approvals").delete().in("type", ["shortlist", "fairness_review"]).gte("created_at", p9Start);
       await admin.from("notifications").delete().gte("created_at", p9Start).eq("title", "Approval needed: fairness review");
@@ -405,7 +471,7 @@ async function main() {
     check("officer moves tester to interview", staged.status === 200 && staged.body.data.updated === 1, staged.body);
     const fb = await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${testerApp.id}/feedback`, { round: "Technical interview", rating: 4, comment: "Solid SQL" });
     check("recruiter feedback on own drive → 201", fb.status === 201 && fb.body.data.rating === 4, fb.body);
-    const orbApp = (await admin.from("applications").select("id").eq("drive_id", orbitlyDrive.id).limit(1).maybeSingle()).data;
+    const orbApp = (await admin.from("applications").select("id").eq("drive_id", orbitlyReal.id).limit(1).maybeSingle()).data;
     if (orbApp) check("recruiter feedback on another drive → 404", (await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${orbApp.id}/feedback`, { round: "HR", rating: 3 })).status === 404);
     check("student cannot post recruiter feedback → 403", (await api(TESTER, "POST", `/api/recruiter/applications/${testerApp.id}/feedback`, { round: "HR", rating: 3 })).status === 403);
     const offer = await api("officer@sie.demo", "POST", `/api/officer/applications/${testerApp.id}/offer`, { ctc_lpa: 9.5 });
@@ -421,12 +487,12 @@ async function main() {
     check("respond twice → 409", (await api(TESTER, "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: false })).status === 409);
     // Drive lifecycle: draft → rule → publish (notifies eligible) → complete
     const nimbusCo = (await admin.from("drives").select("company_id, jd_id").eq("id", nimbusDrive.id).single()).data!;
-    const created = await api("officer@sie.demo", "POST", "/api/officer/drives", { company_id: nimbusCo.company_id, jd_id: nimbusCo.jd_id, title: "api-test drive",
+    const created = await api("officer@sie.demo", "POST", "/api/officer/drives", { company_id: nimbusCo.company_id, jd_id: nimbusCo.jd_id, title: "[TEST] lifecycle drive",
       drive_date: new Date(Date.now() + 30 * 86400_000).toISOString(), rounds: [{ name: "Online test", type: "aptitude" }, { name: "Tech interview", type: "interview" }] });
     if (created.body.data?.id) testDrives.push(created.body.data.id);
     const td = created.body.data?.id as string;
     check("create drive → draft", created.status === 201 && created.body.data.status === "draft", created.body);
-    check("PATCH drive title", (await api("officer@sie.demo", "PATCH", `/api/officer/drives/${td}`, { title: "api-test drive (edited)" })).body.data?.title === "api-test drive (edited)");
+    check("PATCH drive title", (await api("officer@sie.demo", "PATCH", `/api/officer/drives/${td}`, { title: "[TEST] lifecycle drive (edited)" })).body.data?.title === "[TEST] lifecycle drive (edited)");
     check("publish without a rule → 409", (await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/publish`)).status === 409);
     await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/rules`, { rule: { all: [{ field: "batch", op: "==", value: 2027 }, { field: "cgpa", op: ">=", value: 8.5 }] } });
     const pub = await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/publish`);
@@ -436,7 +502,7 @@ async function main() {
     check("officer@wit cannot publish SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${td}/publish`)).status === 404);
 
     // ── Phase 8: eligibility rules, decisions, appeals, re-evaluation
-    const orbitly = (await admin.from("drives").select("id, active_rule_id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
+    const orbitly = (await admin.from("drives").select("id, active_rule_id").eq("id", orbitlyDrive.id).single()).data!;
     const p8Start = new Date().toISOString();
     cleanup.push(async () => {
       await admin.from("drives").update({ active_rule_id: orbitly.active_rule_id }).eq("id", orbitly.id);
@@ -496,7 +562,7 @@ async function main() {
     check("evaluate under 5 s", ms8 < 5000, ms8);
     const oldDec = (await admin.from("eligibility_decisions").select("rule_version, rule_id").eq("id", v2DecisionId).single()).data;
     check("old decision still references v2", oldDec?.rule_version === 2 && oldDec.rule_id === orbitly.active_rule_id, oldDec);
-    check("dept_coord cannot create rules → 403", (await api("coord.cse@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: 6 }] } })).status === 403);
+    check("dept_coord cannot create rules → 403", (await api(COORD, "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: 6 }] } })).status === 403);
     check("officer@wit evaluate SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`)).status === 404);
     // ── Phase 11: learning path (Rahul read-only; the project task runs on the tester with fixture repos)
     const p11Start = new Date().toISOString();
@@ -578,7 +644,7 @@ async function main() {
     check("student got a gentle notification (no 'failing')", riskNote.length === 1 && !/fail/i.test(riskNote[0].body), riskNote);
     const othersNotified = (await admin.from("risk_scores").select("id", { count: "exact", head: true }).eq("college_id", sieId).gte("created_at", p12Start).not("notified_at", "is", null)).count;
     check("nobody else was stamped as notified", othersNotified === 1, othersNotified);
-    const coordId = (await admin.from("profiles").select("id").eq("email", "coord.cse@sie.demo").single()).data!.id;
+    const coordId = coordTestId;
     check("assign mentor (staff of same college)", (await api("officer@sie.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: coordId })).body.data?.mentor_id === coordId);
     const witOfficer = (await admin.from("profiles").select("id").eq("email", "officer@wit.demo").single()).data!.id;
     check("mentor from another college → 400", (await api("officer@sie.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: witOfficer })).status === 400);
@@ -601,8 +667,8 @@ async function main() {
     check("officers alerted for Docker", mScan.body.data?.notified > 0 && gapNotes.length > 0, { notified: mScan.body.data?.notified, gapNotes });
     const mScan2 = await api("officer@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
     check("second scan the same week → alerts deduped (0 new)", mScan2.status === 200 && mScan2.body.data.notified === 0, mScan2.body.data?.notified);
-    const coordScan = await api("coord.cse@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
-    check("dept_coord scan covers only CSE", coordScan.status === 200 && coordScan.body.data.scope.startsWith("CSE") && coordScan.body.data.cohort < mScan.body.data?.cohort, coordScan.body.data?.scope);
+    const coordScan = await api(COORD, "POST", "/api/officer/market/scan", { batch: 2027 });
+    check("dept_coord scan is scoped to own department (TEST dept has no students → 404)", coordScan.status === 404, coordScan.body);
     const wsList = await api("officer@sie.demo", "GET", "/api/officer/workshops");
     const sqlCamp = wsList.body.data?.find((w: { title: string }) => w.title.startsWith("SQL Bootcamp"));
     check("seeded SQL Bootcamp shows 60 → 25", wsList.status === 200 && sqlCamp?.before_pct === 60 && sqlCamp.after_pct === 25 && sqlCamp.delta === 35, sqlCamp);
@@ -632,7 +698,7 @@ async function main() {
     const ff = await api("officer@sie.demo", "GET", `/api/officer/fairness?drive_id=${fairDrive.id}`);
     const ffGC = (ff.body.data?.flags ?? []).filter((x: { attribute: string }) => x.attribute === "gender" || x.attribute === "category");
     check("a fair drive (Kavach – Software Engineer): no gender/category flags", ff.status === 200 && ffGC.length === 0, ff.body.data?.flags);
-    check("dept_coord / student can't run fairness → 403", (await api("coord.cse@sie.demo", "GET", `/api/officer/fairness?drive_id=${kavach.id}`)).status === 403
+    check("dept_coord / student can't run fairness → 403", (await api(COORD, "GET", `/api/officer/fairness?drive_id=${kavach.id}`)).status === 403
       && (await api(TESTER, "GET", "/api/officer/fairness/summary")).status === 403);
     check("officer@wit fairness on SIE drive → 404", (await api("officer@wit.demo", "GET", `/api/officer/fairness?drive_id=${kavach.id}`)).status === 404);
     const fsum = await api("officer@sie.demo", "GET", "/api/officer/fairness/summary");
@@ -749,10 +815,16 @@ async function main() {
       check("cron expire runs (set-based)", exp.status === 200 && typeof expBody.data.expired === "number", expBody);
     }
   } finally {
-    for (const fn of cleanup.reverse()) await Promise.resolve(fn()).catch((e) => console.error("cleanup failed", e));
+    await teardown();
   }
 
   for (const fn of hooks) await fn();
+  // Hero guard: fail loudly on any difference in Rahul's demo state or coord.cse's department.
+  const heroAfter = await heroState();
+  const diff = Object.keys(heroBefore).filter((k) => JSON.stringify(heroBefore[k as keyof typeof heroBefore]) !== JSON.stringify(heroAfter[k as keyof typeof heroAfter]));
+  check("HERO GUARD: Rahul's sources/evidence/applications/appeals/mocks/notifications/skills/drives and coord.cse's dept unchanged", diff.length === 0,
+    Object.fromEntries(diff.map((k) => [k, { before: heroBefore[k as keyof typeof heroBefore], after: heroAfter[k as keyof typeof heroAfter] }])));
+  if (diff.length) console.error(`\n!!! HERO STATE CHANGED: ${diff.join(", ")} — run npm run test:cleanup, then npm run seed if it persists\n`);
   // ── audit log, after cleanup so restores are in the chain too
   const auditList = await api("officer@sie.demo", "GET", "/api/audit?limit=20");
   check("audit list is SIE-only", auditList.status === 200 && auditList.body.data.length > 0

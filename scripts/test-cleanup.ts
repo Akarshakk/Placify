@@ -1,0 +1,146 @@
+// Remove every test:api artefact without re-seeding. Idempotent and fast (a few queries).
+//   npm run test:cleanup
+// test:api writes .test-snapshot.json when it starts and calls this from its teardown (normal end, Ctrl-C, crash).
+// If a run was killed hard (kill -9), `npm run test:cleanup` restores from that file. Without a file it still
+// removes everything marked as test data and puts the demo accounts back to their known state.
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { config } from "dotenv";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+config({ path: ".env.local", quiet: true });
+
+export const SNAPSHOT_FILE = ".test-snapshot.json";
+type Row = Record<string, unknown>;
+export type Snapshot = {
+  startedAt: string;
+  tester: { id: string; student: Row; sources: Row[]; evidence: Row[]; skills: Row[] };
+  rahul: { id: string; sources: Row[] };
+  coords: { id: string; dept: string | null }[];
+};
+
+const TESTER = "apitest@sie.demo";
+const NONE = "00000000-0000-0000-0000-000000000000";
+const inList = (ids: string[]) => `(${ids.join(",") || NONE})`;
+
+/** Rows of a list query (or [] for a write without a returning select); throws on error. */
+async function must<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>, what: string): Promise<NonNullable<T>> {
+  const { data, error } = await p;
+  if (error) throw new Error(`${what}: ${error.message}`);
+  return (data ?? []) as NonNullable<T>;
+}
+
+/** Delete test drives and everything hanging off them. */
+async function dropTestDrives(db: SupabaseClient) {
+  const drives = await must(db.from("drives").select("id").or("title.like.[TEST]%,title.like.api-test drive%"), "drives");
+  const ids = drives.map((d) => d.id as string);
+  if (!ids.length) return 0;
+  const apps = (await must(db.from("applications").select("id").in("drive_id", ids), "applications")).map((a) => a.id as string);
+  const decs = (await must(db.from("eligibility_decisions").select("id").in("drive_id", ids), "decisions")).map((d) => d.id as string);
+  await must(db.from("approvals").delete().in("payload->>drive_id", ids), "approvals");
+  if (apps.length) {
+    await must(db.from("recruiter_feedback").delete().in("application_id", apps), "recruiter_feedback");
+    await must(db.from("offers").delete().in("application_id", apps), "offers");
+    await must(db.from("applications").delete().in("id", apps), "applications");
+  }
+  if (decs.length) await must(db.from("appeals").delete().in("decision_id", decs), "appeals");
+  await must(db.from("recruiter_access").delete().in("drive_id", ids), "recruiter_access");
+  await must(db.from("drives").update({ active_rule_id: null }).in("id", ids), "drives");
+  await must(db.from("eligibility_decisions").delete().in("drive_id", ids), "decisions");
+  await must(db.from("eligibility_rules").delete().in("drive_id", ids), "rules");
+  await must(db.from("drives").delete().in("id", ids), "drives");
+  return ids.length;
+}
+
+export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapshot | null) {
+  const t0 = Date.now();
+  const log: string[] = [];
+  const { env } = await import("@/lib/env");
+
+  log.push(`[TEST]/api-test drives: ${await dropTestDrives(db)}`);
+  // Uploads titled "api-test…" (+ storage files, + mentor evidence attesting them) and their notifications.
+  const uploads = await must(db.from("evidence").select("id, meta, student_id").like("title", "api-test upload%"), "evidence");
+  const paths = uploads.map((e) => (e.meta as { storagePath?: string } | null)?.storagePath).filter((p): p is string => !!p);
+  if (paths.length) await db.storage.from("evidence").remove(paths);
+  if (uploads.length) {
+    await must(db.from("evidence").delete().in("meta->>attests", uploads.map((e) => e.id as string)), "mentor evidence");
+    await must(db.from("evidence").delete().in("id", uploads.map((e) => e.id as string)), "evidence");
+  }
+  log.push(`api-test uploads: ${uploads.length}`);
+  const touched = [...new Set(uploads.map((e) => e.student_id as string))];
+  await must(db.from("notifications").delete().or("body.like.%api-test upload%,body.like.%[TEST]%,title.like.%[TEST]%"), "notifications");
+  await must(db.from("jds").delete().like("text", "%Quantum Basket Weaving%"), "jds");
+  await must(db.from("questions").delete().eq("content->>question", "The average of 4, 6 and 8 is?"), "questions");
+  await must(db.from("workshops").delete().like("title", "[TEST]%"), "workshops");
+  await must(db.from("approvals").delete().eq("proposed_by", "test-api"), "approvals");
+
+  // Demo accounts back to their known state.
+  for (const [email, dept] of [["coord.cse@sie.demo", "CSE"], ["coord.test@sie.demo", "TEST"]] as const) {
+    await must(db.from("profiles").update({ dept }).eq("email", email), `profiles ${email}`);
+  }
+  const rahul = (await db.from("profiles").select("id").eq("email", "rahul@sie.demo").maybeSingle()).data;
+  if (rahul) {
+    const known: Record<string, string | undefined> = { github: env.HERO_GITHUB_USERNAME, leetcode: env.HERO_LEETCODE_USERNAME, codeforces: env.HERO_CODEFORCES_HANDLE };
+    if (snapshot?.rahul.sources.length) {
+      await must(db.from("sources").delete().eq("student_id", rahul.id).not("id", "in", inList(snapshot.rahul.sources.map((s) => s.id as string))), "rahul sources");
+      await must(db.from("sources").upsert(snapshot.rahul.sources, { onConflict: "id" }), "rahul sources");
+    } else {
+      for (const [type, handle] of Object.entries(known)) {
+        if (handle) await must(db.from("sources").update({ handle }).eq("student_id", rahul.id).eq("type", type).neq("handle", handle), `rahul ${type}`);
+      }
+    }
+  }
+
+  // The test student: everything created since the run started (or since the last seed) goes; snapshot rows come back.
+  const tester = (await db.from("profiles").select("id").eq("email", TESTER).maybeSingle()).data;
+  if (tester) {
+    const seededAt = (await must(db.from("audit_log").select("created_at").eq("action", "SEED").order("created_at", { ascending: false }).limit(1), "seed time"))[0]?.created_at as string | undefined;
+    const since = snapshot?.startedAt ?? seededAt;
+    if (since) {
+      for (const table of ["appeals", "applications", "eligibility_decisions", "mock_attempts", "quiz_attempts", "risk_scores", "learning_paths", "share_consents", "skill_state_history"]) {
+        await must(db.from(table).delete().eq("student_id", tester.id).gte("created_at", since), table);
+      }
+      await must(db.from("notifications").delete().eq("user_id", tester.id).gte("created_at", since), "notifications");
+    }
+    if (snapshot) {
+      const t = snapshot.tester;
+      await must(db.from("evidence").delete().eq("student_id", tester.id).not("id", "in", inList(t.evidence.map((e) => e.id as string))), "tester evidence");
+      await must(db.from("sources").delete().eq("student_id", tester.id).not("id", "in", inList(t.sources.map((s) => s.id as string))), "tester sources");
+      if (t.sources.length) await must(db.from("sources").upsert(t.sources, { onConflict: "id" }), "tester sources");
+      if (t.evidence.length) await must(db.from("evidence").upsert(t.evidence, { onConflict: "id" }), "tester evidence");
+      await must(db.from("student_skills").delete().eq("student_id", tester.id), "tester skills");
+      if (t.skills.length) await must(db.from("student_skills").insert(t.skills), "tester skills");
+      await must(db.from("students").update(t.student).eq("id", tester.id), "tester student");
+    } else if (since) {
+      const extra = await must(db.from("evidence").select("id").eq("student_id", tester.id).gte("created_at", since), "tester evidence");
+      if (extra.length) {
+        await must(db.from("evidence").delete().in("id", extra.map((e) => e.id as string)), "tester evidence");
+        const { recomputeStudentSkills } = await import("@/lib/skills");
+        await recomputeStudentSkills(tester.id, { reason: "test:cleanup" });
+      }
+      await must(db.from("students").update({ outcome: null, ctc_lpa: null, mentor_id: null }).eq("id", tester.id), "tester student");
+    }
+  }
+  if (snapshot) {
+    // Agent output of the interrupted run (proposals, scores, alerts), by time: the demo DB has no other writers during a test run.
+    await must(db.from("approvals").delete().in("type", ["shortlist", "risk_flag", "fairness_review"]).gte("created_at", snapshot.startedAt), "approvals");
+    await must(db.from("risk_scores").delete().gte("created_at", snapshot.startedAt), "risk_scores");
+    await must(db.from("notifications").delete().gte("created_at", snapshot.startedAt).or("title.like.Skill gap:%,title.like.Approval needed:%"), "notifications");
+  }
+  // Skills that leaned on removed evidence (the tester is restored from its snapshot above).
+  const { recomputeStudentSkills } = await import("@/lib/skills");
+  for (const id of touched.filter((x) => x !== tester?.id || !snapshot)) await recomputeStudentSkills(id, { reason: "test:cleanup removed test evidence" });
+  log.push(`done in ${Date.now() - t0} ms${snapshot ? " (restored from snapshot)" : ""}`);
+  return log;
+}
+
+if (require.main === module) {
+  (async () => {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const snapshot = existsSync(SNAPSHOT_FILE) ? (JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8")) as Snapshot) : null;
+    for (const line of await cleanupTestArtefacts(createAdminClient(), snapshot)) console.log(`[test:cleanup] ${line}`);
+    if (snapshot) rmSync(SNAPSHOT_FILE);
+  })().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

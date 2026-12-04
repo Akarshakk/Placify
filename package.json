@@ -25,7 +25,8 @@
     "test:unit": "vitest run",
     "recompute": "tsx scripts/recompute.ts",
     "train:risk": "tsx scripts/train-risk.ts",
-    "import:jobs": "tsx scripts/import-jobs-csv.ts"
+    "import:jobs": "tsx scripts/import-jobs-csv.ts",
+    "test:cleanup": "tsx scripts/test-cleanup.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

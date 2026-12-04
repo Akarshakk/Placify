@@ -663,6 +663,9 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   addDrive(B, bCompanies[0], officerB, { role: "Software Engineer", slug: "sde", ctc: 6, day: 20, status: "published", rules: [[R.cgpa(6.5), b27]] });
   addDrive(B, bCompanies[1], officerB, { role: "Data Analyst", slug: "data-analyst", ctc: 5.5, day: 30, status: "published", rules: [[R.cgpa(6), b27]] });
 
+  // Test-only coordinator for test:api (dept TEST: owns no students). Created after every other draw so nothing else shifts.
+  staff("coord.test@sie.demo", "dept_coord", A, "TEST", "TEST-ONLY dept coordinator (dept TEST) used by npm run test:api; not for demos");
+
   return { A, B, hero, upcoming, decisions, fairness, current, final, placedNow };
 }
 
