@@ -159,8 +159,12 @@ async function main() {
     // ── officers: tenant isolation
     const sie = await api("officer@sie.demo", "GET", "/api/officer/overview");
     const wit = await api("officer@wit.demo", "GET", "/api/officer/overview");
-    check("officer@sie overview = SIE counts", sie.status === 200 && sie.body.data.college.code === "SIE" && sie.body.data.counts.currentStudents === 300, sie.body);
-    check("officer@wit overview = WIT counts", wit.status === 200 && wit.body.data.college.code === "WIT" && wit.body.data.counts.currentStudents === 40, wit.body);
+    // Compared with the DB, not constants: sign-ups made through the UI on the shared demo DB add students.
+    const current = async (code: string) => (await admin.from("students").select("id, colleges!inner(code)", { count: "exact", head: true })
+      .eq("colleges.code", code).gte("batch", sie.body.data?.finalBatch ?? 2027)).count;
+    const [sieNow, witNow] = await Promise.all([current("SIE"), current("WIT")]);
+    check("officer@sie overview = SIE counts", sie.status === 200 && sie.body.data.college.code === "SIE" && sie.body.data.counts.currentStudents === sieNow && sieNow! >= 300, { body: sie.body, sieNow });
+    check("officer@wit overview = WIT counts", wit.status === 200 && wit.body.data.college.code === "WIT" && wit.body.data.counts.currentStudents === witNow && witNow! >= 40, { body: wit.body, witNow });
     check("SIE and WIT counts differ", JSON.stringify(sie.body.data?.counts) !== JSON.stringify(wit.body.data?.counts));
     const coord = await api("coord.cse@sie.demo", "GET", "/api/officer/overview");
     check("dept_coord (CSE) sees only CSE students", coord.status === 200 && coord.body.data.scope.dept === "CSE"
@@ -672,8 +676,10 @@ async function main() {
       && mDocker.studentsAffected > 0, mDocker ?? mScan.body);
     check("scan: sorted by criticality, workshop suggestions with reasons", mScan.body.data?.skills.every((x: { criticality: number }, i: number, a: { criticality: number }[]) => i === 0 || a[i - 1].criticality >= x.criticality)
       && mScan.body.data.workshops.length > 0 && mScan.body.data.workshops.every((w: { reason: string }) => /gap/.test(w.reason)), mScan.body.data?.workshops);
-    const gapNotes = (await admin.from("notifications").select("title").like("title", "Skill gap: Docker%").gte("created_at", p13Start)).data ?? [];
-    check("officers alerted for Docker", mScan.body.data?.notified > 0 && gapNotes.length > 0, { notified: mScan.body.data?.notified, gapNotes });
+    // A scan made from the UI earlier this week already alerted (deduped for 7 days), so look back a week, not just this run.
+    const gapNotes = (await admin.from("notifications").select("title").eq("college_id", sieId).like("title", "Skill gap: Docker%")
+      .gte("created_at", new Date(Date.now() - 7 * 86_400_000).toISOString())).data ?? [];
+    check("officers alerted for Docker (this run or earlier this week)", mScan.body.data?.alerts > 0 && gapNotes.length > 0, { notified: mScan.body.data?.notified, gapNotes });
     const mScan2 = await api("officer@sie.demo", "POST", "/api/officer/market/scan", { batch: 2027 });
     check("second scan the same week → alerts deduped (0 new)", mScan2.status === 200 && mScan2.body.data.notified === 0, mScan2.body.data?.notified);
     const coordScan = await api(COORD, "POST", "/api/officer/market/scan", { batch: 2027 });
@@ -827,6 +833,31 @@ async function main() {
     let limited = false;
     for (let i = 0; i < 12 && !limited; i++) limited = (await anon("/api/auth/signup", { email: "not-an-email" })).status === 429;
     check("signup is rate-limited per IP → 429", limited);
+
+    // ── Phase 15A: KPIs, heatmap (≤ 1 live LLM call, then cached), mock summary. Read-only.
+    const kp = await api("officer@sie.demo", "GET", "/api/officer/kpis?batch=2027");
+    const k = kp.body.data?.kpis;
+    const pctOk = (x: unknown) => x === null || (typeof x === "number" && x >= 0 && x <= 100);
+    check("GET /api/officer/kpis: 2027 rates in 0–100, median days ≥ 0, engagement ≥ 0", kp.status === 200 && k?.students > 0
+      && ["placement_rate", "verified_skill_coverage", "gap_closure_rate", "shortlist_to_offer"].every((f) => pctOk(k[f]))
+      && (k.median_days_to_shortlist === null || k.median_days_to_shortlist >= 0) && k.recruiter_engagement >= 0
+      && kp.body.data.byBatch.length >= 3 && Object.keys(kp.body.data.definitions).length === 6, k);
+    check("kpis: TEST-dept coord sees no students (RLS), student → 403", (await api(COORD, "GET", "/api/officer/kpis?batch=2027")).body.data?.kpis === null
+      && (await api(TESTER, "GET", "/api/officer/kpis")).status === 403);
+    const hm = await api("officer@sie.demo", "GET", "/api/officer/heatmap?batch=2027");
+    const hmCse = hm.body.data?.branches?.findIndex((b: { branch: string }) => b.branch === "CSE");
+    const hmSql = hm.body.data?.skills?.find((x: { slug: string }) => x.slug === "sql");
+    check("GET /api/officer/heatmap: ≤ 25 skills × branches; SQL is the most demanded and low for CSE-2027 (verified % < demand %)", hm.status === 200
+      && hm.body.data.skills.length <= 25 && hmCse >= 0 && hmSql?.rank === 1 && hmSql.cells[hmCse] < hmSql.demand_pct && hm.body.data.gaps.some((g: { slug: string }) => g.slug === "sql"),
+      hmSql && { sql: hmSql, cse: hmCse });
+    check("heatmap ai_summary: 3 insights + 2 interventions", hm.body.data?.ai_summary?.insights?.length === 3 && hm.body.data.ai_summary.interventions.length === 2, hm.body.data?.ai_summary);
+    const hmBranch = await api("coord.cse@sie.demo", "GET", "/api/officer/heatmap?batch=2027&branch=cse");
+    check("heatmap ?branch=cse → CSE column only", hmBranch.status === 200 && hmBranch.body.data.branches.length === 1 && hmBranch.body.data.branches[0].branch === "CSE", hmBranch.body.data?.branches);
+    check("heatmap: recruiter → 403", (await api("recruiter@nimbus.demo", "GET", "/api/officer/heatmap")).status === 403);
+    const mks = await api("officer@sie.demo", "GET", "/api/officer/mock/summary?batch=2027");
+    check("GET /api/officer/mock/summary: per-round averages, weak topics, students needing help, before-vs-after", mks.status === 200
+      && ["aptitude", "coding", "interview"].every((r) => typeof mks.body.data.avgPerRound[r] === "number") && mks.body.data.topWeakTopics.length > 0
+      && mks.body.data.needingHelp.every((x: { latest_pct: number }) => x.latest_pct < 50) && typeof mks.body.data.beforeVsAfter.retakers === "number", mks.body.data?.avgPerRound);
 
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();

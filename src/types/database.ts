@@ -2300,6 +2300,36 @@ export type Database = {
       auth_university: { Args: Record<PropertyKey, never>; Returns: string }
       can_read_evidence_file: { Args: { p_name: string }; Returns: boolean }
       expire_skills: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_heatmap: {
+        Args: { p_batch: number; p_branch?: string }
+        Returns: {
+          branch: string
+          demand_pct: number
+          demand_rank: number
+          pct: number
+          skill_name: string
+          skill_slug: string
+          students: number
+          verified: number
+        }[]
+      }
+      fn_kpis: {
+        Args: { p_role_skills: Json }
+        Returns: {
+          batch: number
+          gap_closure_rate: number
+          median_days_to_shortlist: number
+          offered: number
+          placed: number
+          placement_rate: number
+          recruiter_engagement: number
+          recruiters: number
+          shortlist_to_offer: number
+          shortlisted: number
+          students: number
+          verified_skill_coverage: number
+        }[]
+      }
       hit_rate_limit: {
         Args: { p_key: string; p_window_sec: number }
         Returns: number
