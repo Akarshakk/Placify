@@ -8,7 +8,8 @@
 .title {
   margin-top: 6px;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: clamp(34px, 3.6vw, 46px);
   line-height: 1.1;
   color: var(--navy);
@@ -49,7 +50,8 @@
 }
 .panelHead h2 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 22px;
   line-height: 1.2;
   color: var(--navy);
@@ -64,27 +66,92 @@
   color: var(--muted);
 }
 
-/* skills tally */
-.tally {
+/* skill profile: one proportion bar, a plain legend, and the latest verified skills */
+.split {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-top: 22px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.split > span {
+  flex-basis: 0;
+  min-width: 0;
+}
+.splitVerified {
+  background: var(--verified);
+}
+.splitClaimed {
+  background: #d9a514;
+}
+.splitExpired {
+  background: #b5bdca;
+}
+.legend {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 22px;
+  margin-top: 14px;
 }
-.tally li {
+.legend li {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.tally strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 48px;
-  line-height: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 14.5px;
+  font-weight: 500;
   color: var(--navy);
-  font-variant-numeric: lining-nums;
+}
+.legend li + li {
+  border-top: 1px solid var(--line);
+}
+.key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legendHint {
+  font-weight: 400;
+  color: var(--muted);
+}
+.legend strong {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.recent {
+  margin-top: 18px;
+}
+.recentTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chips li {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--verified-bg);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--verified);
+}
+.chips .more {
+  background: none;
+  padding-inline: 4px;
+}
+.chips .more a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
 }
 .warn {
   display: flex;
@@ -157,15 +224,15 @@
   counter-reset: p;
   margin-top: 14px;
 }
-.priority li {
+.priority > li {
   position: relative;
   padding: 14px 0 14px 36px;
   counter-increment: p;
 }
-.priority li + li {
+.priority > li + li {
   border-top: 1px solid var(--line);
 }
-.priority li::before {
+.priority > li::before {
   content: counter(p);
   position: absolute;
   left: 0;
@@ -188,35 +255,35 @@
   font-weight: 500;
   color: var(--navy);
 }
-.priority p {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
+.facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.facts li {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--text);
 }
 
 /* mock */
 .mockTotal {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 16px;
+  font-size: 14.5px;
+  color: var(--muted);
 }
 .mockTotal strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 48px;
-  line-height: 1;
+  font-weight: 600;
   color: var(--navy);
-}
-.mockTotal > span:nth-child(2) {
-  font-size: 18px;
-  color: var(--muted);
-}
-.mockRole {
-  margin-left: auto;
-  font-size: 13.5px;
-  color: var(--muted);
 }
 .rounds {
   list-style: none;
@@ -267,7 +334,7 @@
 .sourceList {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
   margin-top: 16px;
 }
@@ -297,9 +364,15 @@
   font-weight: 500;
   color: var(--navy);
 }
+.sourceList li > div {
+  min-width: 0;
+}
 .sourceMeta {
   font-size: 13px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 1100px) {

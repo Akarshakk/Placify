@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Libre_Franklin, Newsreader } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, Newsreader } from "next/font/google";
 import "./globals.css";
 
-// Brand faces are Canela (headings) and GT America Standard (text); see globals.css.
-// These two free faces are only fallbacks for machines where the licensed fonts aren't available.
+// Site type: Bricolage Grotesque for headings, Hanken Grotesk for text (see --font-display / --font-body).
+// The CampusSync wordmark keeps Canela, with Newsreader as its fallback (--font-brand).
+const display = Bricolage_Grotesque({ variable: "--l-display", subsets: ["latin"], weight: ["400", "500", "600"] });
+const body = Hanken_Grotesk({ variable: "--l-body", subsets: ["latin"], weight: ["400", "500", "600"] });
 const serifFallback = Newsreader({ variable: "--font-serif-fallback", subsets: ["latin"] });
-const sansFallback = Libre_Franklin({ variable: "--font-sans-fallback", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "CampusSync: verified skills, explainable placements",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${serifFallback.variable} ${sansFallback.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${serifFallback.variable}`}>
       <body>{children}</body>
     </html>
   );

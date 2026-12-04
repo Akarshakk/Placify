@@ -79,10 +79,9 @@ a.link:hover {
 }
 .meName {
   font-size: 14px;
+  line-height: 1.25;
   color: var(--white);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere; /* show the whole name, on two lines if needed */
 }
 .meSub {
   font-size: 12.5px;
@@ -158,7 +157,8 @@ a.link:hover {
 }
 .notesHead h2 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 28px;
   color: var(--navy);
 }
@@ -222,7 +222,8 @@ a.link:hover {
 }
 .gate h1 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 34px;
   line-height: 1.15;
   color: var(--navy);

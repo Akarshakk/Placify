@@ -23,23 +23,33 @@
 }
 .score {
   display: grid;
-  justify-items: end;
+  gap: 8px;
   flex: none;
-  line-height: 1;
+  width: 180px;
 }
-.score strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 52px;
-  color: var(--navy);
-}
-.score span {
-  margin-top: 4px;
-  font-size: 13px;
+.scoreLabel {
+  font-size: 14px;
   color: var(--muted);
 }
-.scoreSmall strong {
-  font-size: 34px;
+.scoreLabel strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.scoreTrack {
+  height: 8px;
+  border-radius: 99px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+.scoreTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--navy);
+}
+.scoreSmall {
+  width: 150px;
 }
 .cols {
   display: grid;
@@ -103,7 +113,8 @@
 .sectionTitle {
   margin: 40px 0 14px;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 26px;
   color: var(--navy);
 }
@@ -130,7 +141,8 @@
 }
 .company {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 24px;
   line-height: 1.2;
   color: var(--navy);

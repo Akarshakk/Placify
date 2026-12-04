@@ -9,7 +9,8 @@
 .sectionTitle {
   margin: 36px 0 14px;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 26px;
   color: var(--navy);
 }
@@ -268,7 +269,8 @@
 }
 .problemTitle {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 24px;
   color: var(--navy);
 }
@@ -421,14 +423,17 @@
   color: var(--white);
 }
 .reportTotal {
-  font-family: var(--font-display);
-  font-size: 64px;
-  line-height: 1.15; /* Canela's figures sit below a 1.0 line box */
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .reportTotal span {
-  margin-left: 8px;
-  font-family: var(--font-body);
-  font-size: 18px;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: #c4cddd;
 }
 .reportDate {
@@ -461,10 +466,11 @@
   color: var(--muted);
 }
 .reportCard .big {
-  margin: 4px 0 10px;
-  font-family: var(--font-display);
-  font-size: 34px;
+  margin: 4px 0 12px;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--navy);
+  font-variant-numeric: tabular-nums;
 }
 .bars {
   list-style: none;
@@ -566,7 +572,7 @@
     padding: 22px;
   }
   .reportTotal {
-    font-size: 48px;
+    font-size: 26px;
   }
   .problem {
     padding: 18px;

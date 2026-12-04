@@ -53,8 +53,8 @@ export default function Report({ a }: { a: CompletedAttempt }) {
       <div className={s.reportHead}>
         <div>
           <p className={s.reportTotal}>
-            {total}
-            <span>/ {max}</span>
+            <span>Total score</span>
+            {total} of {max}
           </p>
           <p className={s.reportDate}>
             Completed {fmtDate(a.completed_at)}

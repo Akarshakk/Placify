@@ -13,7 +13,7 @@ import type { Me, Notification } from "./types";
 import { fmtDate, ui, useDialog } from "./ui";
 import s from "./shell.module.css";
 
-// `ready: false` = not built in the backend yet (Phase 11+); shown so the student sees the whole journey.
+// `ready: false` = not built yet; shown greyed out so the student sees the whole journey.
 const NAV = [
   { href: "/student", label: "Overview", icon: Home, ready: true },
   { href: "/student/skills", label: "Skill profile", icon: Layers, ready: true },
@@ -21,7 +21,7 @@ const NAV = [
   { href: "/student/targets", label: "Target companies", icon: Compass, ready: true },
   { href: "/student/mock-drive", label: "Mock drive", icon: Clipboard, ready: true },
   { href: "/student/drives", label: "Drives", icon: Briefcase, ready: true },
-  { href: "/student/learning-path", label: "Learning path", icon: Route, ready: false },
+  { href: "/student/learning-path", label: "Learning path", icon: Route, ready: true },
   { href: "/student/profile", label: "Profile", icon: User, ready: true },
   { href: "/student/privacy", label: "Privacy and consent", icon: ShieldCheck, ready: true },
 ];

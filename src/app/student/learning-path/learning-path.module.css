@@ -1,0 +1,562 @@
+/* Learning path roadmap: a spine of skills, tasks branching left (get ready) and right (prove it). */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- summary: progress + key ---- */
+.summary {
+  margin-bottom: 22px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.summaryText {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.summaryText strong {
+  font-weight: 600;
+  color: var(--navy);
+}
+.track {
+  display: block;
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 99px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--verified);
+  transition: width 0.4s;
+}
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+}
+.swSkill {
+  border: 2px solid var(--navy);
+  background: var(--gold-soft);
+}
+.swTask {
+  border: 1.5px solid #cfd5df;
+  background: var(--white);
+}
+.swProof {
+  border: 1.5px solid var(--gold);
+  background: #fffaf0;
+}
+.swDone {
+  border: 1.5px solid #9fd0b4;
+  background: var(--verified-bg);
+}
+
+/* ---- chart ---- */
+.chartWrap {
+  padding: 28px clamp(16px, 3vw, 40px) 40px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, #e7e3d9 1px, transparent 1.2px) 0 0 / 22px 22px,
+    var(--paper);
+}
+.columns,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr);
+  column-gap: clamp(40px, 6vw, 88px);
+}
+.columns {
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.columns span:first-child {
+  text-align: right;
+}
+.chart {
+  position: relative;
+}
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.spine {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.branch {
+  fill: none;
+  stroke: #aab3c2;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.edgeDone {
+  stroke: var(--verified);
+}
+.branch.edgeDone {
+  stroke-dasharray: none;
+}
+
+.rows {
+  list-style: none;
+  display: grid;
+  row-gap: 64px;
+}
+.row {
+  align-items: center;
+}
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.left {
+  align-items: flex-end;
+}
+.right {
+  align-items: flex-start;
+}
+
+/* skill on the spine */
+.skill {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  padding: 13px 16px 14px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: var(--gold-soft);
+  text-align: left;
+  color: var(--navy);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.skill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px rgba(11, 31, 63, 0.55);
+}
+.skillNum {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--white);
+}
+.skillName {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.skillMeta {
+  grid-column: 2;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.skill_in_progress {
+  background: linear-gradient(90deg, #f0dcae 0 50%, var(--gold-soft) 50%);
+}
+.skill_done {
+  border-color: var(--verified);
+}
+.skill_verified {
+  border-color: var(--verified);
+  background: var(--verified-bg);
+}
+.skill_verified .skillNum {
+  background: var(--verified);
+}
+
+/* tasks on the branches */
+.task {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  max-width: 260px;
+  padding: 9px 12px 10px;
+  border: 1.5px solid #cfd5df;
+  border-radius: 8px;
+  background: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.task:hover {
+  transform: translateY(-1px);
+  border-color: var(--navy);
+  box-shadow: 0 10px 20px -16px rgba(11, 31, 63, 0.5);
+}
+.taskKind {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.verifies {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--gold-soft);
+  font-size: 11px;
+  color: var(--gold-deep);
+}
+.taskTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.proof {
+  border-color: var(--gold);
+  background: #fffaf0;
+}
+.taskDone {
+  border-color: #9fd0b4;
+  background: var(--verified-bg);
+}
+.taskDone .taskKind {
+  color: var(--verified);
+}
+.taskDone .taskTitle {
+  color: #3f6b55;
+  text-decoration: line-through;
+  text-decoration-color: rgba(31, 122, 77, 0.45);
+}
+
+.milestone {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border: none;
+  border-radius: 99px;
+  background: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.milestone:hover {
+  transform: translateY(-2px);
+}
+.milestoneDone {
+  background: var(--verified);
+}
+
+.skill:focus-visible,
+.task:focus-visible,
+.milestone:focus-visible,
+.active {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---- side panel ---- */
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--white);
+  color: var(--text);
+  box-shadow: -24px 0 48px -24px rgba(7, 20, 40, 0.45);
+}
+.panel[open] {
+  animation: slideIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.panel::backdrop {
+  background: rgba(7, 20, 40, 0.35);
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.panelBody {
+  padding: 24px 30px 40px;
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.panelKicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+}
+.close:hover {
+  border-color: var(--gold);
+}
+.panelTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.backLink {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.backLink:hover {
+  color: var(--navy);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #eef1f6;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.status_verified,
+.status_done {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+.status_in_progress {
+  background: var(--claimed-bg);
+  color: var(--claimed);
+}
+.panelSub {
+  margin-top: 26px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.reasons {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.reasons li {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 14px;
+  color: var(--text);
+}
+.taskList {
+  list-style: none;
+  margin-top: 8px;
+}
+.taskList li + li {
+  border-top: 1px solid var(--line);
+}
+.taskList button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--navy);
+  cursor: pointer;
+}
+.taskList button:hover span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+.taskList strong {
+  font-weight: 600;
+}
+.tickOn,
+.tickOff {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+}
+.tickOn {
+  background: var(--verified);
+  color: var(--white);
+}
+.tickOff {
+  border: 1.5px solid #cfd5df;
+}
+.help {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.brief {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.brief strong {
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.repoForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+.repoForm button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[open] {
+    animation: none;
+  }
+  .skill,
+  .task,
+  .milestone {
+    transition: none;
+  }
+}
+
+/* Narrow screens: one column. The skill comes first, its tasks hang below it on a rail. */
+@media (max-width: 860px) {
+  .columns,
+  .lines {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+  .rows {
+    row-gap: 28px;
+  }
+  .skill {
+    order: -1;
+  }
+  .side {
+    align-items: stretch;
+    margin-left: 14px;
+    padding-left: 18px;
+    border-left: 2px dashed #cfd5df;
+  }
+  .side:empty {
+    display: none;
+  }
+  .task {
+    max-width: none;
+  }
+}

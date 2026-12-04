@@ -40,7 +40,8 @@
 .groupTitle {
   margin-bottom: 10px;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 21px;
   color: var(--navy);
 }
@@ -141,7 +142,8 @@
 }
 .drawerTitle {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-size: 36px;
   line-height: 1.1;
   color: var(--navy);

@@ -101,11 +101,17 @@ export default function TargetsView() {
   );
 }
 
+/** Match as a plain bar with its percentage, no oversized figure. */
 function Score({ value, small }: { value: number; small?: boolean }) {
+  const pct = Math.round(value);
   return (
-    <div className={`${s.score} ${small ? s.scoreSmall : ""}`} aria-label={`Match ${value}%`}>
-      <strong>{Math.round(value)}%</strong>
-      <span>match</span>
+    <div className={`${s.score} ${small ? s.scoreSmall : ""}`}>
+      <span className={s.scoreLabel}>
+        <strong>{pct}%</strong> match
+      </span>
+      <span className={s.scoreTrack} aria-hidden="true">
+        <span style={{ width: `${pct}%` }} />
+      </span>
     </div>
   );
 }

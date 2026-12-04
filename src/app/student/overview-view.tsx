@@ -4,7 +4,7 @@ import { useApi } from "@/components/api-client";
 import { Alert } from "@/components/icons";
 import { roleName, skillName, SOURCE_LABEL, STAGE_LABEL } from "@/components/student/labels";
 import { useMe } from "@/components/student/shell";
-import type { Drive, MockSummary, Priority, SkillGroups, Source } from "@/components/student/types";
+import type { Drive, MockSummary, Priority, PriorityItem, SkillGroups, Source } from "@/components/student/types";
 import { fmtDate, fmtDayMonth, fmtWeekday, Loader, StatePill, ui } from "@/components/student/ui";
 import s from "./overview.module.css";
 
@@ -15,6 +15,18 @@ function sourceStatus(src: Source): { dot: string; text: string } {
   if (!src.consent_on) return { dot: "", text: "Consent off" };
   if (OWNERSHIP.has(src.type) && !src.owner_verified) return { dot: "needs_verify", text: `${src.handle ?? ""} · confirm it's yours` };
   return { dot: "connected", text: [src.handle, src.last_synced ? `synced ${fmtDayMonth(src.last_synced)}` : "not synced yet"].filter(Boolean).join(" · ") };
+}
+
+// "Why this skill" as short facts instead of one long sentence.
+function priorityFacts(it: PriorityItem): string[] {
+  const f = it.factors;
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const facts: string[] = [];
+  if (it.reason.includes("(must-have)")) facts.push("Must-have for the role");
+  if (f.upcomingShare) facts.push(`In ${pct(f.upcomingShare)} of upcoming drives`);
+  if (f.marketBoost) facts.push(`Demand up ${pct(f.marketBoost)} in 6 months`);
+  if (f.pastHireShare) facts.push(`${pct(f.pastHireShare)} of past hires had it`);
+  return facts;
 }
 
 export default function Overview() {
@@ -30,6 +42,10 @@ export default function Overview() {
   const expiring = skills.data?.groups.flatMap((g) => g.skills).filter((k) => k.expiring_soon) ?? [];
   const lastMock = mocks.data?.find((m) => m.status === "completed");
   const sources = me.sources ?? [];
+  const total = counts.verified + counts.claimed + counts.expired;
+  const verifiedSkills = (skills.data?.groups.flatMap((g) => g.skills) ?? [])
+    .filter((k) => k.state === "verified")
+    .sort((a, b) => (b.verified_at ?? "").localeCompare(a.verified_at ?? ""));
 
   return (
     <>
@@ -59,20 +75,45 @@ export default function Overview() {
               Open profile
             </Link>
           </div>
-          <ul className={s.tally}>
+          {total > 0 && (
+            <div className={s.split} aria-hidden="true">
+              <span className={s.splitVerified} style={{ flexGrow: counts.verified }} />
+              <span className={s.splitClaimed} style={{ flexGrow: counts.claimed }} />
+              <span className={s.splitExpired} style={{ flexGrow: counts.expired }} />
+            </div>
+          )}
+          <ul className={s.legend}>
             <li>
+              <span className={`${s.key} ${s.splitVerified}`} />
+              Verified <span className={s.legendHint}>backed by evidence</span>
               <strong>{counts.verified}</strong>
-              <StatePill state="verified" />
             </li>
             <li>
+              <span className={`${s.key} ${s.splitClaimed}`} />
+              Claimed <span className={s.legendHint}>needs proof</span>
               <strong>{counts.claimed}</strong>
-              <StatePill state="claimed" />
             </li>
             <li>
+              <span className={`${s.key} ${s.splitExpired}`} />
+              Expired <span className={s.legendHint}>proof is too old</span>
               <strong>{counts.expired}</strong>
-              <StatePill state="expired" />
             </li>
           </ul>
+          {verifiedSkills.length > 0 && (
+            <div className={s.recent}>
+              <p className={s.recentTitle}>Recently verified</p>
+              <ul className={s.chips}>
+                {verifiedSkills.slice(0, 8).map((k) => (
+                  <li key={k.slug}>{k.name}</li>
+                ))}
+                {verifiedSkills.length > 8 && (
+                  <li className={s.more}>
+                    <Link href="/student/skills">+{verifiedSkills.length - 8} more</Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
           {expiring.slice(0, 3).map((k) => (
             <p key={k.slug} className={s.warn}>
               <Alert size={18} />
@@ -143,7 +184,11 @@ export default function Overview() {
                           <span className={s.priorityName}>{it.name}</span>
                           <StatePill state={it.state} />
                         </div>
-                        <p>{it.reason.replace(`${it.name}: `, "").replace(/^\w/, (c) => c.toUpperCase())}</p>
+                        <ul className={s.facts} aria-label={`Why ${it.name}`}>
+                          {priorityFacts(it).map((f) => (
+                            <li key={f}>{f}</li>
+                          ))}
+                        </ul>
                       </li>
                     ))}
                   </ol>
@@ -163,9 +208,14 @@ export default function Overview() {
               lastMock ? (
                 <>
                   <p className={s.mockTotal}>
-                    <strong>{(lastMock.aptitude_score ?? 0) + (lastMock.coding_score ?? 0) + (lastMock.interview_score ?? 0)}</strong>
-                    <span>/ {(lastMock.aptitude_max ?? 0) + (lastMock.coding_max ?? 0) + (lastMock.interview_max ?? 0)}</span>
-                    <span className={s.mockRole}>{roleName(lastMock.role)}</span>
+                    <span>{roleName(lastMock.role)}</span>
+                    <span>
+                      Total{" "}
+                      <strong>
+                        {(lastMock.aptitude_score ?? 0) + (lastMock.coding_score ?? 0) + (lastMock.interview_score ?? 0)} of{" "}
+                        {(lastMock.aptitude_max ?? 0) + (lastMock.coding_max ?? 0) + (lastMock.interview_max ?? 0)}
+                      </strong>
+                    </span>
                   </p>
                   <ul className={s.rounds}>
                     {(
