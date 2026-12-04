@@ -1,0 +1,33 @@
+{
+  "name": "no-docker",
+  "url": "https://github.com/apiteststudent36/no-docker",
+  "description": "Test-only fixture for npm run test:api (learning-path project task)",
+  "pushedAt": "2026-11-20T10:00:00Z",
+  "createdAt": "2026-11-02T10:00:00Z",
+  "sizeKb": 42,
+  "stars": 0,
+  "languages": {
+    "JavaScript": 14000
+  },
+  "files": [
+    "package.json"
+  ],
+  "deps": [
+    "express",
+    "pg"
+  ],
+  "commits": {
+    "count": 9,
+    "first": "2026-11-02T10:00:00Z",
+    "last": "2026-11-20T10:00:00Z",
+    "distinctDays": 6,
+    "spanDays": 18
+  },
+  "coherence": {
+    "commitCount": 9,
+    "distinctDays": 6,
+    "spanDays": 18,
+    "singleDumpRisk": false,
+    "coherenceScore": 0.53
+  }
+}

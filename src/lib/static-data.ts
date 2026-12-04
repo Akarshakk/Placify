@@ -7,6 +7,8 @@ import resourcesJson from "../../data/resources.json";
 import aptitudeJson from "../../data/questions/aptitude.json";
 import codingJson from "../../data/questions/coding.json";
 import interviewJson from "../../data/questions/interview.json";
+import briefsJson from "../../data/project-briefs.json";
+import prereqsJson from "../../data/skill-prereqs.json";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be lowercase kebab-case");
 const lower = z.string().refine((s) => s === s.toLowerCase(), "must be lowercase");
@@ -82,6 +84,9 @@ export const InterviewSchema = z.object({
   rubric: z.object({ "0": z.string(), "1": z.string(), "2": z.string(), "3": z.string() }),
 });
 
+export const DetectSchema = z.object({ files: z.array(z.string()).optional(), packages: z.array(z.string()).optional(), languages: z.array(z.string()).optional() });
+export const BriefSchema = z.object({ title: z.string().min(3), brief: z.string().min(20), acceptance: z.string().min(5), detect: DetectSchema });
+
 export const staticSchemas = {
   skills: z.array(SkillSchema),
   roles: z.array(RoleSchema),
@@ -89,6 +94,10 @@ export const staticSchemas = {
   aptitude: z.array(AptitudeSchema),
   coding: z.array(CodingSchema),
   interview: z.array(InterviewSchema),
+  /** Learning-path project briefs, keyed by skill slug. */
+  briefs: z.record(slug, BriefSchema),
+  /** prerequisite slug → skills it unlocks ("_note" is documentation). */
+  prereqs: z.record(z.string(), z.union([z.array(slug), z.string()])),
 };
 
 export const rawStaticData = {
@@ -98,6 +107,8 @@ export const rawStaticData = {
   aptitude: aptitudeJson,
   coding: codingJson,
   interview: interviewJson,
+  briefs: briefsJson,
+  prereqs: prereqsJson,
 } as const;
 
 export type Skill = z.infer<typeof SkillSchema>;
@@ -106,6 +117,7 @@ export type Resource = z.infer<typeof ResourceSchema>;
 export type AptitudeQuestion = z.infer<typeof AptitudeSchema>;
 export type CodingProblem = z.infer<typeof CodingSchema>;
 export type InterviewQuestion = z.infer<typeof InterviewSchema>;
+export type Brief = z.infer<typeof BriefSchema>;
 
 let parsed: { [K in keyof typeof staticSchemas]: z.infer<(typeof staticSchemas)[K]> } | undefined;
 
@@ -118,6 +130,8 @@ export function getStaticData() {
     aptitude: staticSchemas.aptitude.parse(rawStaticData.aptitude),
     coding: staticSchemas.coding.parse(rawStaticData.coding),
     interview: staticSchemas.interview.parse(rawStaticData.interview),
+    briefs: staticSchemas.briefs.parse(rawStaticData.briefs),
+    prereqs: staticSchemas.prereqs.parse(rawStaticData.prereqs),
   };
   return parsed;
 }

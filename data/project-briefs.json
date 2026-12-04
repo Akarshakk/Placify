@@ -1,0 +1,528 @@
+{
+  "sql": {
+    "title": "Library database",
+    "brief": "Design a library schema (books, members, loans) in schema.sql and write 10 queries in queries.sql: joins, GROUP BY with HAVING, a subquery and a window function. Add a README with what each query answers.",
+    "acceptance": "Repo contains at least one .sql file.",
+    "detect": {
+      "files": [
+        ".sql"
+      ]
+    }
+  },
+  "docker": {
+    "title": "Containerise an API",
+    "brief": "Take any small API you have built and add a Dockerfile (multi-stage if you can) plus a docker-compose.yml that also starts its database. Document docker compose up in the README and keep the image small.",
+    "acceptance": "Repo contains a Dockerfile.",
+    "detect": {
+      "files": [
+        "Dockerfile"
+      ]
+    }
+  },
+  "python": {
+    "title": "CLI expense tracker",
+    "brief": "Write a Python command-line app that adds, lists and summarises expenses stored in a CSV or SQLite file. Use functions/modules, argparse and at least a few tests.",
+    "acceptance": "Repo is mostly Python code.",
+    "detect": {
+      "languages": [
+        "Python"
+      ]
+    }
+  },
+  "java": {
+    "title": "Bank account simulator",
+    "brief": "Model accounts, transactions and a ledger with Java classes, interfaces and exceptions. Include a main runner and JUnit tests for deposits, withdrawals and overdraft rules.",
+    "acceptance": "Repo is mostly Java code.",
+    "detect": {
+      "languages": [
+        "Java"
+      ]
+    }
+  },
+  "javascript": {
+    "title": "Vanilla JS to-do app",
+    "brief": "Build a to-do app in plain JavaScript with add/edit/delete, filters and localStorage persistence. No frameworks; focus on DOM events and clean modules.",
+    "acceptance": "Repo contains JavaScript code.",
+    "detect": {
+      "languages": [
+        "JavaScript"
+      ]
+    }
+  },
+  "typescript": {
+    "title": "Typed API client",
+    "brief": "Write a small TypeScript library that wraps a public REST API with typed request/response models, error handling and a couple of unit tests.",
+    "acceptance": "Repo has TypeScript code or depends on typescript.",
+    "detect": {
+      "languages": [
+        "TypeScript"
+      ]
+    }
+  },
+  "html": {
+    "title": "Accessible portfolio page",
+    "brief": "Build a semantic, accessible single-page portfolio in HTML (header, nav, sections, form with labels). Validate it with the W3C validator.",
+    "acceptance": "Repo contains HTML.",
+    "detect": {
+      "languages": [
+        "HTML"
+      ]
+    }
+  },
+  "css": {
+    "title": "Responsive landing page",
+    "brief": "Style a landing page with CSS Grid and Flexbox that works from 320 px to desktop, with a dark mode via prefers-color-scheme.",
+    "acceptance": "Repo contains CSS.",
+    "detect": {
+      "languages": [
+        "CSS"
+      ]
+    }
+  },
+  "react": {
+    "title": "React movie search",
+    "brief": "Build a React app that searches a public movie API, shows results with loading/error states and keeps favourites in state + localStorage.",
+    "acceptance": "package.json depends on react.",
+    "detect": {
+      "packages": [
+        "react"
+      ]
+    }
+  },
+  "nextjs": {
+    "title": "Next.js blog",
+    "brief": "Build a Next.js app with a few markdown posts, dynamic routes and one API route. Deploy it and link the URL in the README.",
+    "acceptance": "package.json depends on next.",
+    "detect": {
+      "packages": [
+        "next"
+      ]
+    }
+  },
+  "nodejs": {
+    "title": "Node file watcher",
+    "brief": "Write a Node.js tool that watches a folder and logs/created/changed files to a JSON report, using the fs and events modules.",
+    "acceptance": "Repo depends on a Node package such as @types/node or nodemon.",
+    "detect": {
+      "packages": [
+        "@types/node",
+        "nodemon",
+        "fastify",
+        "koa"
+      ]
+    }
+  },
+  "express": {
+    "title": "Express REST API",
+    "brief": "Build an Express REST API for notes (CRUD) with validation, error middleware and a few supertest/jest tests.",
+    "acceptance": "package.json depends on express.",
+    "detect": {
+      "packages": [
+        "express"
+      ]
+    }
+  },
+  "rest-apis": {
+    "title": "REST API with docs",
+    "brief": "Design and build a small REST API (any language) with proper status codes, pagination and an OpenAPI/Swagger description in the repo.",
+    "acceptance": "Repo uses a web framework (express, flask, fastapi, django or spring-boot).",
+    "detect": {
+      "packages": [
+        "express",
+        "flask",
+        "fastapi",
+        "django",
+        "spring-boot-starter-web"
+      ]
+    }
+  },
+  "flask": {
+    "title": "Flask URL shortener",
+    "brief": "Build a URL shortener in Flask with SQLite storage, redirect counting and a simple HTML form.",
+    "acceptance": "requirements.txt includes flask.",
+    "detect": {
+      "packages": [
+        "flask"
+      ]
+    }
+  },
+  "django": {
+    "title": "Django job board",
+    "brief": "Build a Django job board with models, admin, auth-protected posting and list/detail views.",
+    "acceptance": "requirements include django.",
+    "detect": {
+      "packages": [
+        "django"
+      ]
+    }
+  },
+  "fastapi": {
+    "title": "FastAPI inventory service",
+    "brief": "Build a FastAPI service for inventory items with Pydantic models, CRUD endpoints and auto-generated docs.",
+    "acceptance": "requirements include fastapi.",
+    "detect": {
+      "packages": [
+        "fastapi"
+      ]
+    }
+  },
+  "spring-boot": {
+    "title": "Spring Boot task API",
+    "brief": "Build a Spring Boot REST API for tasks with JPA, validation and a couple of integration tests.",
+    "acceptance": "pom.xml/build.gradle includes spring-boot-starter-web.",
+    "detect": {
+      "packages": [
+        "spring-boot-starter-web",
+        "spring-boot-starter"
+      ]
+    }
+  },
+  "postgresql": {
+    "title": "Postgres-backed app",
+    "brief": "Connect any small app to PostgreSQL (pg / psycopg2), with migrations and at least one query using an index you created on purpose.",
+    "acceptance": "Repo depends on a PostgreSQL driver.",
+    "detect": {
+      "packages": [
+        "pg",
+        "psycopg2",
+        "psycopg2-binary"
+      ]
+    }
+  },
+  "mysql": {
+    "title": "MySQL student records",
+    "brief": "Build a small app that stores student records in MySQL with a driver, including a parameterised search query.",
+    "acceptance": "Repo depends on a MySQL driver.",
+    "detect": {
+      "packages": [
+        "mysql2",
+        "mysql",
+        "mysql-connector-python",
+        "mysql-connector-j"
+      ]
+    }
+  },
+  "mongodb": {
+    "title": "MongoDB recipes API",
+    "brief": "Build a recipes API on MongoDB (mongoose/pymongo) with an aggregation pipeline for top ingredients.",
+    "acceptance": "Repo depends on a MongoDB driver.",
+    "detect": {
+      "packages": [
+        "mongoose",
+        "mongodb",
+        "pymongo"
+      ]
+    }
+  },
+  "redis": {
+    "title": "Redis cache layer",
+    "brief": "Add a Redis cache in front of a slow endpoint or API call, with TTLs and a cache-hit counter.",
+    "acceptance": "Repo depends on redis or ioredis.",
+    "detect": {
+      "packages": [
+        "redis",
+        "ioredis"
+      ]
+    }
+  },
+  "prisma": {
+    "title": "Prisma schema + seed",
+    "brief": "Model a small domain in schema.prisma, run migrations and write a seed script.",
+    "acceptance": "Repo contains schema.prisma.",
+    "detect": {
+      "files": [
+        "schema.prisma"
+      ]
+    }
+  },
+  "pandas": {
+    "title": "Data cleaning notebook",
+    "brief": "Clean and analyse a public CSV dataset with pandas: missing values, groupby summaries and a short findings section.",
+    "acceptance": "requirements include pandas.",
+    "detect": {
+      "packages": [
+        "pandas"
+      ]
+    }
+  },
+  "numpy": {
+    "title": "NumPy matrix toolkit",
+    "brief": "Implement matrix operations and a simple linear regression from scratch with NumPy, with tests against known results.",
+    "acceptance": "requirements include numpy.",
+    "detect": {
+      "packages": [
+        "numpy"
+      ]
+    }
+  },
+  "scikit-learn": {
+    "title": "Churn prediction model",
+    "brief": "Train and evaluate a classifier with scikit-learn on a public churn dataset: pipeline, cross-validation and a confusion matrix.",
+    "acceptance": "requirements include scikit-learn.",
+    "detect": {
+      "packages": [
+        "scikit-learn",
+        "sklearn"
+      ]
+    }
+  },
+  "machine-learning": {
+    "title": "End-to-end ML project",
+    "brief": "Frame a prediction problem, train two models with scikit-learn, compare metrics and explain the better one in the README.",
+    "acceptance": "requirements include scikit-learn, tensorflow or torch.",
+    "detect": {
+      "packages": [
+        "scikit-learn",
+        "sklearn",
+        "tensorflow",
+        "torch"
+      ]
+    }
+  },
+  "data-visualization": {
+    "title": "Dashboard of charts",
+    "brief": "Build 5 clear charts (matplotlib/seaborn/plotly) from one dataset and write one insight per chart.",
+    "acceptance": "Repo depends on a plotting library.",
+    "detect": {
+      "packages": [
+        "matplotlib",
+        "seaborn",
+        "plotly",
+        "recharts",
+        "chart.js",
+        "d3"
+      ]
+    }
+  },
+  "tensorflow": {
+    "title": "Image classifier",
+    "brief": "Train a small CNN with TensorFlow/Keras on a public image dataset and report accuracy per class.",
+    "acceptance": "requirements include tensorflow.",
+    "detect": {
+      "packages": [
+        "tensorflow",
+        "tensorflow-cpu"
+      ]
+    }
+  },
+  "pytorch": {
+    "title": "PyTorch text classifier",
+    "brief": "Train a simple text classifier in PyTorch with a training loop, validation split and saved model.",
+    "acceptance": "requirements include torch.",
+    "detect": {
+      "packages": [
+        "torch"
+      ]
+    }
+  },
+  "kubernetes": {
+    "title": "Deploy to Kubernetes",
+    "brief": "Write k8s/ manifests (Deployment, Service, ConfigMap) for a containerised app and run it on kind or minikube.",
+    "acceptance": "Repo has a k8s/ folder or kustomization.yaml.",
+    "detect": {
+      "files": [
+        "k8s/",
+        "kustomization.yaml"
+      ]
+    }
+  },
+  "ci-cd": {
+    "title": "CI pipeline",
+    "brief": "Add a CI workflow that installs, lints and tests your project on every push, with a status badge in the README.",
+    "acceptance": "Repo has a CI config (.github/workflows, .gitlab-ci.yml or Jenkinsfile).",
+    "detect": {
+      "files": [
+        ".github/workflows",
+        ".gitlab-ci.yml",
+        "Jenkinsfile"
+      ]
+    }
+  },
+  "github-actions": {
+    "title": "GitHub Actions workflow",
+    "brief": "Add a GitHub Actions workflow that runs tests on pull requests and caches dependencies.",
+    "acceptance": "Repo has .github/workflows.",
+    "detect": {
+      "files": [
+        ".github/workflows"
+      ]
+    }
+  },
+  "terraform": {
+    "title": "Terraform static site",
+    "brief": "Provision a static website bucket (any cloud) with Terraform, using variables and outputs.",
+    "acceptance": "Repo contains .tf files.",
+    "detect": {
+      "files": [
+        ".tf"
+      ]
+    }
+  },
+  "shell-scripting": {
+    "title": "Backup script",
+    "brief": "Write a Bash script that backs up a folder with timestamps, rotates old backups and logs what it did.",
+    "acceptance": "Repo contains shell scripts.",
+    "detect": {
+      "languages": [
+        "Shell"
+      ]
+    }
+  },
+  "c": {
+    "title": "C linked-list library",
+    "brief": "Implement a linked list and a stack in C with a Makefile and a small test program; check it with valgrind.",
+    "acceptance": "Repo is C code.",
+    "detect": {
+      "languages": [
+        "C"
+      ]
+    }
+  },
+  "cpp": {
+    "title": "C++ inventory system",
+    "brief": "Build an inventory system in C++ using classes, STL containers and file I/O.",
+    "acceptance": "Repo is C++ code.",
+    "detect": {
+      "languages": [
+        "C++"
+      ]
+    }
+  },
+  "go": {
+    "title": "Go concurrent crawler",
+    "brief": "Write a Go web crawler that fetches pages concurrently with goroutines and a worker pool.",
+    "acceptance": "Repo is Go code.",
+    "detect": {
+      "languages": [
+        "Go"
+      ]
+    }
+  },
+  "angular": {
+    "title": "Angular task board",
+    "brief": "Build an Angular app with components, a service and routing for a simple task board.",
+    "acceptance": "package.json depends on @angular/core.",
+    "detect": {
+      "packages": [
+        "@angular/core"
+      ]
+    }
+  },
+  "vue": {
+    "title": "Vue weather app",
+    "brief": "Build a Vue app that shows the weather for a searched city with components and computed properties.",
+    "acceptance": "package.json depends on vue.",
+    "detect": {
+      "packages": [
+        "vue"
+      ]
+    }
+  },
+  "graphql": {
+    "title": "GraphQL API",
+    "brief": "Expose a small dataset through a GraphQL API with queries, one mutation and resolvers.",
+    "acceptance": "Repo depends on graphql or apollo.",
+    "detect": {
+      "packages": [
+        "graphql",
+        "@apollo/server",
+        "apollo-server",
+        "graphene"
+      ]
+    }
+  },
+  "jest": {
+    "title": "Unit-tested utility library",
+    "brief": "Write a small JS/TS utility library with Jest or Vitest tests covering edge cases and a coverage report.",
+    "acceptance": "Repo depends on jest or vitest.",
+    "detect": {
+      "packages": [
+        "jest",
+        "vitest"
+      ]
+    }
+  },
+  "pytest": {
+    "title": "Pytest-tested module",
+    "brief": "Write a Python module with pytest tests, fixtures and parametrised cases.",
+    "acceptance": "requirements include pytest.",
+    "detect": {
+      "packages": [
+        "pytest"
+      ]
+    }
+  },
+  "test-automation": {
+    "title": "Selenium login tests",
+    "brief": "Automate login and form flows of a demo site with Selenium, using page objects.",
+    "acceptance": "Repo depends on selenium.",
+    "detect": {
+      "packages": [
+        "selenium",
+        "selenium-webdriver",
+        "selenium-java"
+      ]
+    }
+  },
+  "e2e-testing": {
+    "title": "Playwright E2E suite",
+    "brief": "Write end-to-end tests with Playwright or Cypress for a sample web app, running in CI.",
+    "acceptance": "Repo depends on Playwright or Cypress.",
+    "detect": {
+      "packages": [
+        "@playwright/test",
+        "playwright",
+        "cypress"
+      ]
+    }
+  },
+  "auth": {
+    "title": "Login with JWT",
+    "brief": "Add signup/login to an API with hashed passwords and JWT (or passport/next-auth) protected routes.",
+    "acceptance": "Repo depends on an auth library.",
+    "detect": {
+      "packages": [
+        "jsonwebtoken",
+        "passport",
+        "next-auth",
+        "pyjwt",
+        "spring-boot-starter-security"
+      ]
+    }
+  },
+  "llm-apis": {
+    "title": "LLM-powered summariser",
+    "brief": "Build a small app that calls an LLM API to summarise text, with prompt templates and error handling (no keys committed).",
+    "acceptance": "Repo depends on an LLM SDK.",
+    "detect": {
+      "packages": [
+        "openai",
+        "@google/genai",
+        "google-genai",
+        "anthropic",
+        "@anthropic-ai/sdk",
+        "groq-sdk"
+      ]
+    }
+  },
+  "excel": {
+    "title": "Excel analysis workbook",
+    "brief": "Build a workbook with a cleaned dataset, pivot tables and a chart; commit the .xlsx and a README with findings.",
+    "acceptance": "Repo contains an .xlsx file.",
+    "detect": {
+      "files": [
+        ".xlsx"
+      ]
+    }
+  },
+  "power-bi": {
+    "title": "Power BI report",
+    "brief": "Build a Power BI report with a data model and 3 visuals; commit the .pbix and screenshots.",
+    "acceptance": "Repo contains a .pbix file.",
+    "detect": {
+      "files": [
+        ".pbix"
+      ]
+    }
+  }
+}

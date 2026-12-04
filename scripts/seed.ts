@@ -7,7 +7,10 @@ import { config } from "dotenv";
 import { fakerEN_IN as faker } from "@faker-js/faker";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStaticData } from "@/lib/static-data";
+import { randomUUID } from "node:crypto";
 import { evaluate as evaluateRule, type Clause, type Rule } from "@/lib/engines/eligibility";
+import { buildTasks, rankSkills, toGraph } from "@/lib/engines/learning-path";
+import { requirementFromRole } from "@/lib/engines/matching";
 
 config({ path: ".env.local", quiet: true });
 
@@ -16,7 +19,7 @@ type AuthUser = { id: string; email: string; password: boolean; app_metadata: Ro
 type Student = {
   id: string; college: College; branch: string; batch: number; ability: number; cgpa: number; backlogs: number;
   gender: string | null; category: string | null; role: string; name: string; email: string; row: Row;
-  verified: Set<string>; sources: Map<string, Row>;
+  verified: Set<string>; sources: Map<string, Row>; states: Map<string, "claimed" | "verified" | "expired">;
 };
 type College = { id: string; code: string; domain: string; name: string };
 
@@ -43,7 +46,7 @@ const pickW = <T>(items: readonly (readonly [T, number])[]) =>
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // ── static reference data ─────────────────────────────────────────────
-const { skills, roles, resources, coding } = getStaticData();
+const { skills, roles, coding } = getStaticData();
 const skillName = new Map(skills.map((s) => [s.slug, s.name]));
 const skillCat = new Map(skills.map((s) => [s.slug, s.category]));
 const skillDetect = new Map(skills.map((s) => [s.slug, s.detect]));
@@ -57,7 +60,6 @@ function repoSignal(slug: string): Record<string, unknown> | null {
   return null;
 }
 const roleBySlug = new Map(roles.map((r) => [r.slug, r]));
-const resourceFor = (slug: string) => resources.find((r) => r.skillSlug === slug);
 
 const BRANCHES = [["CSE", 90], ["IT", 70], ["DS", 60], ["EXTC", 50], ["MECH", 30]] as const;
 const ROLE_BY_BRANCH: Record<string, [string, number][]> = {
@@ -113,7 +115,7 @@ function newStudent(c: College, universityId: string, branch: string, batch: num
     target_role: role, outcome: null, ctc_lpa: null, created_at: ONBOARD,
   });
   return { id, college: c, branch, batch, ability, cgpa, backlogs, gender: row.gender as string | null, category: row.category as string | null,
-    role, name, email, row, verified: new Set(), sources: new Map() };
+    role, name, email, row, verified: new Set(), sources: new Map(), states: new Map() };
 }
 
 // ── skills, sources, evidence ─────────────────────────────────────────
@@ -204,6 +206,7 @@ function addSkill(s: Student, slug: string, state: "claimed" | "verified" | "exp
         reason: "newest evidence older than 12 months", evidence_id: null, created_at: expires });
     } else s.verified.add(slug);
   }
+  s.states.set(slug, state);
   add("student_skills", row);
 }
 
@@ -277,28 +280,22 @@ function addMock(s: Student, idx: number, daysAgo: number, f: number, fixed?: { 
 function addPath(s: Student, mock: { weak: string[]; completed: string }, completion: number, skillId: Map<string, string>) {
   const { weak } = mock;
   const created = new Date(Date.parse(mock.completed) + 10 * 60_000).toISOString();
+  // RNG budget of the pre-Phase-11 path generator, kept so every later draw (drives, fairness, past outcomes) is unchanged.
   const role = roleBySlug.get(s.role)!;
-  const gaps = role.skills.filter((x) => x.required && !s.verified.has(x.slug)).map((x) => x.slug);
-  const nodes = [...new Set([...weak, ...gaps])].filter((x) => skillName.has(x)).slice(0, 6);
-  if (!nodes.length) return;
+  const legacy = [...new Set([...weak, ...role.skills.filter((x) => x.required && !s.verified.has(x.slug)).map((x) => x.slug)])].filter((x) => skillName.has(x)).slice(0, 6);
+  if (!legacy.length) return;
   const pathId = uuid();
-  const tasks: Row[] = [];
-  nodes.forEach((slug) => {
-    const name = skillName.get(slug)!;
-    const r = resourceFor(slug);
-    tasks.push({ skill_id: skillId.get(slug), kind: "study", title: `Study ${name}: ${r?.title ?? "curated notes"}`, resource_url: r?.url ?? null });
-    const kind = pick(["practice", "project", "quiz"] as const);
-    tasks.push({ skill_id: skillId.get(slug), kind, resource_url: null, title:
-      kind === "project" ? `Build and push a ${name} mini-project to GitHub` : kind === "quiz" ? `Pass the ${name} quiz (≥ 70%)` : `Practise 20 ${name} problems` });
-  });
-  tasks.push({ skill_id: null, kind: "retest", title: "Retake the Mock Drive", resource_url: null });
+  legacy.forEach(() => pick(["practice", "project", "quiz"] as const));
+  for (let i = 0; i < 2 * legacy.length + 1; i++) uuid();
+
+  // The real Phase 11 engine (no market boost here: trends are generated later); ids via crypto so the RNG stays put.
+  const nodes = rankSkills({ role: requirementFromRole(s.role), skills: [...s.states].map(([slug, state]) => ({ slug, state })), weakTopics: weak, trends: new Map() });
+  const tasks = buildTasks(nodes, randomUUID);
   const done = Math.round(completion * tasks.length);
-  tasks.forEach((t, i) => add("path_tasks", { id: uuid(), college_id: s.college.id, path_id: pathId, ...t, status: i < done ? "done" : "todo", order_index: i, created_at: created }));
-  add("learning_paths", {
-    id: pathId, college_id: s.college.id, student_id: s.id, role: s.role, status: done === tasks.length ? "completed" : "active", created_at: created,
-    graph: { nodes: nodes.map((n, i) => ({ id: n, label: skillName.get(n), reason: weak.includes(n) ? "weak" : "gap", order: i })),
-      edges: nodes.slice(1).map((n, i) => [nodes[i], n]) },
-  });
+  tasks.forEach((t, i) => add("path_tasks", { id: t.id, college_id: s.college.id, path_id: pathId, skill_id: t.skill ? skillId.get(t.skill) : null, kind: t.kind,
+    title: t.title, resource_url: t.resource_url, status: i < done ? "done" : "todo", order_index: t.order_index, created_at: created }));
+  add("learning_paths", { id: pathId, college_id: s.college.id, student_id: s.id, role: s.role, status: done === tasks.length ? "completed" : "active", created_at: created,
+    graph: toGraph(nodes, tasks) });
 }
 
 // ── drives & eligibility ──────────────────────────────────────────────
@@ -453,6 +450,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
       ownership_code: null, consent_granted_at: at(-3), last_synced: null, created_at: at(-3) }));
   }
   for (const slug of ["python", "java", "sql", "docker", "rest-apis", "react"]) {
+    hero.states.set(slug, "claimed");
     add("student_skills", { id: uuid(), college_id: A.id, student_id: hero.id, skill_id: skillId.get(slug), state: "claimed", confidence: 0.2, evidence_ids: [], origin: "resume",
       created_at: at(-20), updated_at: at(-20) });
   }
@@ -905,6 +903,10 @@ export async function runSeed() {
     log(`hero proof restored: ${heroProof.sources.map((s) => s.type).join(", ")} + ${heroProof.evidence.length} evidence rows → ` +
       `${rc.changed} skills recomputed (${rc.verified} verified)`);
   }
+  // Hero path from his real (restored) skill states + market trends, so the demo shows the Docker node with its project brief.
+  const { generatePath } = await import("@/lib/learning-path");
+  await generatePath(g.hero.id, "backend", { id: null, type: "system" });
+  log("hero learning path regenerated (backend)");
 
   for (const c of [g.A, g.B]) {
     const payload = Object.fromEntries(TENANT_TABLES.filter((t) => t !== "audit_log").map((t) => [t, (T[t] ?? []).filter((r) => r.college_id === c.id).length]));

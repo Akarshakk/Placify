@@ -282,3 +282,34 @@
 - [ ] Rahul: SQL verified, Docker claimed; GitHub/LeetCode/Codeforces `owner_verified`.
 - [ ] Nobody uses `apitest@sie.demo` on stage: it is test-only.
 - If any check fails: `npm run seed` (Rahul's verified proof survives re-seeds).
+
+## Phase 11 — Personal learning path (tasks that create new proof)
+**Status:** done
+
+**Built**
+- `data/skill-prereqs.json` (prerequisite → skills it unlocks) and `data/project-briefs.json` (48 briefs keyed by skill slug: title, brief, acceptance, detect). `docker` detects `["Dockerfile"]`, `sql` detects `[".sql"]`. Both are zod-validated through `static-data.ts` (and so by `validate:data`).
+- `src/lib/engines/learning-path.ts` (pure):
+  - `rankSkills`: priority = roleWeight × gapSeverity (missing 1.0, unproven 0.7, expiring 0.5, weak-topic bonus +0.3) × (1 + market rising boost). A weak mock topic outside the role gets weight 0.5. Max 8 nodes, then reordered so prerequisites come first.
+  - `buildTasks`: study (curated resource), practice (a `practice` resource if any), project (from the brief) or quiz when there is no brief, and a final mock retake.
+  - `toGraph`: React Flow `{nodes:[{id,type,position,data}], edges}`.
+  - `checkBrief`: says what is missing ("No Dockerfile found").
+- `fetchRepo(owner, repo)` in the GitHub connector: one repo, fresh (bypasses the http_cache read). The per-repo detail logic is shared with the full sync. Outside production, a recorded fixture at `data/fixtures/github-repo/<owner>__<repo>.json` wins (`ponytail:` note).
+- `src/lib/learning-path.ts`: generate (older paths for the role are archived), read with live statuses (a skill node is `verified` when the skill is verified), complete tasks, officer summary. Every write is audited.
+- Routes:
+  - `GET /api/students/me/path?role`: built on first read; legacy seeded graphs are rebuilt once.
+  - `POST /api/students/me/path/regenerate?role` → 201.
+  - `POST /api/students/me/path/tasks/:id/complete { repo_url? }`. Study/practice are self-marked, and the response says they don't verify anything. Project: the repo must belong to the student's linked, owner-verified GitHub handle (403 otherwise, 409 when not linked), must not be a fork, and must match the brief (422 with what's missing). It then upserts repo evidence, recomputes skills and links the evidence. Quiz: needs a passing quiz evidence row for the skill. Retest: needs a mock completed after the path was created.
+  - `GET /api/officer/paths/summary?batch`: completion quartiles, average %, top unfinished proof skills (dept_coord sees own department).
+- Seed: paths come from the real engine. RNG draws are kept, so drives, fairness and outcomes are unchanged. After restoring Rahul's proof, his path is regenerated from his real skills: backend, with a Docker node (claimed, weak in mock) and its Dockerfile project.
+
+**Tests:** typecheck ✅, lint ✅, test:unit ✅ 82/82 (+5: ranking/severity/weak bonus, market boost, prereq order, tasks + graph, brief checks), test:rls ✅ ALL PASS, test:api ✅ 182/182.
+- The 14 new API checks cover:
+  - Rahul's path has the Docker node, a Dockerfile project task and the retake milestone (read-only).
+  - The tester (a completed mock weak on Docker inserted by the test) regenerates a devops path.
+  - Study task note; another student → 404; no repo_url → 400; someone else's repo → 403.
+  - A fixture repo without a Dockerfile → 422 "No Dockerfile found". The fixture repo with one → done, evidence, Docker verified; twice → 409.
+  - The officer summary works; a student gets 403.
+- Live LLM calls: 0.
+
+**MANUAL**
+- None.

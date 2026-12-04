@@ -185,7 +185,7 @@ async function main() {
       const n = async (table: string, col = "student_id") => (await admin.from(table).select("id", { count: "exact", head: true }).eq(col, id)).count;
       return JSON.stringify({ drives: (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data, appeals: await n("appeals"),
         applications: await n("applications"), mocks: await n("mock_attempts"), quizzes: await n("quiz_attempts"), decisions: await n("eligibility_decisions"),
-        notifications: await n("notifications", "user_id"), evidence: await n("evidence") });
+        notifications: await n("notifications", "user_id"), evidence: await n("evidence"), paths: await n("learning_paths") });
     };
     const rahulBefore = await rahulState();
     hooks.push(async () => check("Rahul's drives/appeals/applications/mocks/notifications identical after the run", (await rahulState()) === rahulBefore));
@@ -497,6 +497,44 @@ async function main() {
     check("old decision still references v2", oldDec?.rule_version === 2 && oldDec.rule_id === orbitly.active_rule_id, oldDec);
     check("dept_coord cannot create rules → 403", (await api("coord.cse@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: 6 }] } })).status === 403);
     check("officer@wit evaluate SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`)).status === 404);
+    // ── Phase 11: learning path (Rahul read-only; the project task runs on the tester with fixture repos)
+    const p11Start = new Date().toISOString();
+    cleanup.push(() => admin.from("learning_paths").delete().eq("student_id", testerId).gte("created_at", p11Start)); // tasks cascade
+    const rPath = await api("rahul@sie.demo", "GET", "/api/students/me/path?role=backend");
+    const rDocker = rPath.body.data?.graph?.nodes?.find((x: { id: string }) => x.id === "skill:docker");
+    const rDockerProject = rPath.body.data?.graph?.nodes?.find((x: { type: string; data: { kind: string; brief?: { detect: { files?: string[] } } } }) =>
+      x.type === "task" && x.data.kind === "project" && x.data.brief?.detect.files?.includes("Dockerfile"));
+    check("Rahul's path: Docker node (claimed) with a Dockerfile project task", rPath.status === 200 && rDocker?.data.skillState === "claimed" && !!rDockerProject
+      && rPath.body.data.graph.edges.some((e: { source: string; target: string }) => e.source === "skill:docker" && e.target === rDockerProject?.id), rPath.body.data?.graph?.nodes?.map((x: { id: string }) => x.id));
+    check("path graph ends with a mock retake milestone", rPath.body.data?.graph?.nodes?.some((x: { type: string; data: { kind: string } }) => x.type === "milestone" && x.data.kind === "retest"));
+    check("path resources only from resources.json (no invented URLs)", (rPath.body.data?.tasks ?? []).every((t: { resource_url: string | null }) =>
+      !t.resource_url || /^https:\/\//.test(t.resource_url)));
+    // A completed mock weak on Docker drives the path (removed by the tester cleanup: created after tStart).
+    await admin.from("mock_attempts").insert({ college_id: sieId, student_id: testerId, role: "devops-cloud", status: "completed", weak_topics: ["docker"],
+      started_at: new Date(Date.now() - 3600_000).toISOString(), completed_at: new Date().toISOString(), report: { source: "test-api" } });
+    const tPath = await api(TESTER, "POST", "/api/students/me/path/regenerate?role=devops-cloud");
+    const tTasks = (tPath.body.data?.tasks ?? []) as { id: string; kind: string; title: string }[];
+    const dockerTask = tPath.body.data?.graph?.nodes?.find((x: { type: string; data: { kind: string; brief?: { detect: { files?: string[] } } } }) =>
+      x.type === "task" && x.data.kind === "project" && x.data.brief?.detect.files?.includes("Dockerfile"))?.data.taskId as string | undefined;
+    check("tester regenerates a devops path with a Docker project task", tPath.status === 201 && !!dockerTask, tTasks.map((t) => t.title));
+    const study = tTasks.find((t) => t.kind === "study")!;
+    const studyDone = await api(TESTER, "POST", `/api/students/me/path/tasks/${study?.id}/complete`, {});
+    check("study task self-marked; response says it doesn't verify", studyDone.status === 200 && /don't verify/.test(studyDone.body.data.note), studyDone.body);
+    check("another student can't complete it → 404", (await api("student1@sie.demo", "POST", `/api/students/me/path/tasks/${dockerTask}/complete`, { repo_url: "https://github.com/x/y" })).status === 404);
+    check("project without repo_url → 400", (await api(TESTER, "POST", `/api/students/me/path/tasks/${dockerTask}/complete`, {})).status === 400);
+    check("project repo of someone else's account → 403", (await api(TESTER, "POST", `/api/students/me/path/tasks/${dockerTask}/complete`,
+      { repo_url: "https://github.com/torvalds/linux" })).status === 403);
+    const noDocker = await api(TESTER, "POST", `/api/students/me/path/tasks/${dockerTask}/complete`, { repo_url: "https://github.com/apiteststudent36/no-docker" });
+    check("project repo without a Dockerfile → 422 'No Dockerfile found'", noDocker.status === 422 && noDocker.body.error?.message === "No Dockerfile found", noDocker.body);
+    const withDocker = await api(TESTER, "POST", `/api/students/me/path/tasks/${dockerTask}/complete`, { repo_url: "https://github.com/apiteststudent36/docker-demo" });
+    check("project repo with a Dockerfile (fixture) → task done, new evidence, Docker node verified", withDocker.status === 200 && withDocker.body.data.task.status === "done"
+      && !!withDocker.body.data.evidenceId && withDocker.body.data.node?.status === "verified", withDocker.body);
+    check("Docker now verified via the repo", (await api(TESTER, "GET", "/api/students/me/skills/docker")).body.data?.state === "verified");
+    check("completing it twice → 409", (await api(TESTER, "POST", `/api/students/me/path/tasks/${dockerTask}/complete`, { repo_url: "https://github.com/apiteststudent36/docker-demo" })).status === 409);
+    const pSum = await api("officer@sie.demo", "GET", "/api/officer/paths/summary?batch=2027");
+    check("officer path summary: distribution + stuck skills", pSum.status === 200 && pSum.body.data.withPath > 0 && pSum.body.data.stuckSkills.length > 0, pSum.body);
+    check("student can't read path summary → 403", (await api(TESTER, "GET", "/api/officer/paths/summary")).status === 403);
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {
