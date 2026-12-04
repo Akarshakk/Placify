@@ -1,0 +1,328 @@
+.hello {
+  margin-bottom: 32px;
+}
+.meta {
+  font-size: 14px;
+  color: var(--muted);
+}
+.title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 3.6vw, 46px);
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+.panel {
+  padding: 24px 26px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.skills {
+  grid-column: span 5;
+}
+.drives {
+  grid-column: span 7;
+}
+.next {
+  grid-column: span 7;
+}
+.mock {
+  grid-column: span 5;
+}
+.sources {
+  grid-column: span 12;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.panelHead h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--navy);
+}
+.panelLede {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.muted {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* skills tally */
+.tally {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.tally li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.tally strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--navy);
+  font-variant-numeric: lining-nums;
+}
+.warn {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 12px 14px;
+  border-left: 3px solid #d9a514;
+  background: #fff8e6;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5b4300;
+}
+.warn svg {
+  flex: none;
+  margin-top: 1px;
+  color: #b08300;
+}
+
+/* drives */
+.driveList {
+  list-style: none;
+  margin-top: 14px;
+}
+.driveList li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+.driveList li + li {
+  border-top: 1px solid var(--line);
+}
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: 52px;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  line-height: 1.1;
+}
+.date span:first-child {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--navy);
+}
+.date span:last-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+.driveText {
+  flex: 1;
+  min-width: 0;
+}
+.driveName {
+  font-weight: 500;
+  color: var(--navy);
+}
+.driveRole {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* priority */
+.priority {
+  list-style: none;
+  counter-reset: p;
+  margin-top: 14px;
+}
+.priority li {
+  position: relative;
+  padding: 14px 0 14px 36px;
+  counter-increment: p;
+}
+.priority li + li {
+  border-top: 1px solid var(--line);
+}
+.priority li::before {
+  content: counter(p);
+  position: absolute;
+  left: 0;
+  top: 13px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 12.5px;
+}
+.priorityTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.priorityName {
+  font-weight: 500;
+  color: var(--navy);
+}
+.priority p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* mock */
+.mockTotal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 16px;
+}
+.mockTotal strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--navy);
+}
+.mockTotal > span:nth-child(2) {
+  font-size: 18px;
+  color: var(--muted);
+}
+.mockRole {
+  margin-left: auto;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.rounds {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.rounds li {
+  display: grid;
+  grid-template-columns: 100px 1fr 44px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.roundName {
+  color: var(--navy);
+}
+.roundBar {
+  height: 6px;
+  border-radius: 6px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+.roundBar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--navy);
+}
+.roundScore {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.weak {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.weak strong {
+  font-weight: 500;
+  color: var(--navy);
+}
+
+/* sources */
+.sourceList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.sourceList li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+}
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: #b5bdca;
+}
+.dot_connected {
+  background: var(--verified);
+}
+.dot_needs_verify {
+  background: #d9a514;
+}
+.sourceName {
+  font-weight: 500;
+  color: var(--navy);
+}
+.sourceMeta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .skills,
+  .drives,
+  .next,
+  .mock {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 560px) {
+  .sourceList {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 20px;
+  }
+}
+
+.onboard {
+  margin: -8px 0 22px;
+}
+.mockLink {
+  display: inline-flex;
+  margin-top: 16px;
+}

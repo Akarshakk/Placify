@@ -1,0 +1,56 @@
+.wrap {
+  display: grid;
+  gap: 8px;
+}
+.matches {
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.matches li + li {
+  border-top: 1px solid var(--line);
+}
+.matches button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: var(--white);
+  text-align: left;
+  font-size: 14.5px;
+  color: var(--navy);
+}
+.matches button:hover {
+  background: var(--paper);
+}
+.matches span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.picked {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.picked li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 99px;
+  background: var(--claimed-bg);
+  color: var(--claimed);
+  font-size: 13.5px;
+}
+.picked button {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+}

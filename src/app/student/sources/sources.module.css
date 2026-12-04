@@ -1,0 +1,227 @@
+.pageMsg {
+  margin-bottom: 20px;
+}
+.sectionTitle {
+  margin: 8px 0 14px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--navy);
+}
+.sectionTitle:not(:first-of-type) {
+  margin-top: 38px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cardTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--navy);
+}
+.cardStatus {
+  margin-top: -8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.cardStatus strong {
+  font-weight: 500;
+  color: var(--text);
+}
+.cardText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c3cad6;
+}
+.dot_on {
+  background: var(--verified);
+}
+.dot_warn {
+  background: #d9a514;
+}
+.inline {
+  display: grid;
+  gap: 8px;
+}
+.inlineRow {
+  display: flex;
+  gap: 8px;
+}
+.inlineRow .input,
+.inlineRow input {
+  min-width: 0;
+}
+.code {
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  background: #fbf6ea;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #5b4300;
+}
+.codeValue {
+  margin-bottom: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  user-select: all;
+}
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border: 1px dashed #b9c1ce;
+  border-radius: 3px;
+  font-size: 14px;
+  color: var(--navy);
+  cursor: pointer;
+}
+.file:hover,
+.file:focus-within {
+  border-color: var(--gold);
+}
+.file span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--navy);
+}
+.toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy);
+}
+.disconnect {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13.5px;
+  color: #9b1c14;
+}
+.disconnect:hover {
+  text-decoration: underline;
+}
+
+/* evidence list */
+.evList {
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.ev {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+}
+.ev + .ev {
+  border-top: 1px solid var(--line);
+}
+.evMain {
+  min-width: 0;
+}
+.evType {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.evTitle {
+  font-weight: 500;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.evTitle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.evTitle a:hover {
+  border-color: var(--gold);
+}
+.evMeta {
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.status {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  background: var(--expired-bg);
+  color: var(--expired);
+}
+.st_accepted {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+.st_pending_attestation {
+  background: var(--claimed-bg);
+  color: var(--claimed);
+}
+.st_rejected {
+  background: #fdecea;
+  color: #9b1c14;
+}
+
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .ev {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+}
