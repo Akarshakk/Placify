@@ -607,3 +607,4 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 
 ## Overnight run 5: Phase 15 + Phase 17
 - Phase 15A (KPIs + heatmap): done, 13ab4b0. Migration 0015 (`fn_kpis`, `fn_heatmap`, security invoker), `GET /api/officer/kpis`, `/api/officer/heatmap` (+ AI summary cached by data hash), `/api/officer/mock/summary`. test:api 252/252. Left: 15B exports, 15C NAAC, 17A, 17B, docs, report.
+- Phase 15B (exports): done, 1a84f92. `GET /api/officer/export/{heatmap.xlsx,students.xlsx,at-risk.xlsx,mock-report.xlsx,report.pdf,naac.xlsx}`, `GET /api/university/export/rollup.xlsx`; pdfkit added (server-external). test:api now waits while another run is active on the shared demo DB (another machine was running test:api concurrently tonight). test:api 261/261. Left: 15C NAAC tests + evidence fallback, 17A, 17B, docs, report.
