@@ -499,3 +499,96 @@ button.rowLink {
     padding: 18px 20px 32px;
   }
 }
+
+.groupLabel {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- page sections ---------- */
+.section {
+  margin-top: 40px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.note {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.card {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.inlineForm .field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.inlineInput {
+  padding: 9px 12px;
+  border: 1px solid #cfd5df;
+  border-radius: 3px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.inlineInput:focus-visible {
+  outline: 2px solid var(--gold);
+  border-color: var(--gold);
+}
+
+/* ratio cell: four-fifths rule, under 80% is flagged */
+.ratio {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ratioLow {
+  font-weight: 600;
+  color: #9b2c24;
+}
+.ratioLow::after {
+  content: " ●";
+  font-size: 9px;
+  vertical-align: middle;
+}
+
+/* stacked label + field forms inside a side panel */
+.formStack > input + label,
+.formStack > textarea + label,
+.formStack > input + p,
+.formStack > ul + p {
+  margin-top: 16px;
+}
+.formStack > input,
+.formStack > textarea {
+  margin-top: 6px;
+}

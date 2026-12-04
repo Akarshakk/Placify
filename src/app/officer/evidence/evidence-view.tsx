@@ -1,5 +1,6 @@
 "use client";
 // Uploaded certificates waiting for a mentor's check. Accepting attests the ticked skills, which can verify them.
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, errorText, useApi } from "@/components/api-client";
 import { External } from "@/components/icons";
@@ -14,7 +15,7 @@ const STATUS_LABEL: Record<Status, string> = { pending: "Waiting", accepted: "Ac
 export default function EvidenceView() {
   const [status, setStatus] = useState<Status>("pending");
   const q = useApi<Attestation[]>(`/api/officer/attestations?status=${status}`);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(useSearchParams().get("open"));
   const [done, setDone] = useState<string | null>(null);
   const open = q.data?.find((e) => e.id === openId) ?? null;
 

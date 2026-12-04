@@ -168,7 +168,29 @@ export function LogoutButton({ className, label }: { className: string; label?: 
   );
 }
 
-export function Notifications({ unread, onChange }: { unread: number; onChange: () => void }) {
+/**
+ * Backend notification links predate the workspace routes (e.g. "/approvals/:id", "/profile/evidence").
+ * Map them onto real pages for the reader's workspace; null when there's nowhere sensible to go.
+ */
+export function resolveLink(link: string | null, staff: boolean): string | null {
+  if (!link) return null;
+  const [path, id] = [link.replace(/\/[^/]+$/, ""), link.split("/").at(-1)];
+  if (staff) {
+    if (link.startsWith("/officer")) return link;
+    if (path === "/approvals") return `/officer/approvals?open=${id}`;
+    if (path === "/appeals") return `/officer/appeals?open=${id}`;
+    if (path === "/attestations") return `/officer/evidence?open=${id}`;
+    return "/officer";
+  }
+  if (link.startsWith("/student")) return link;
+  if (link.startsWith("/drives") || link.startsWith("/offers")) return "/student/drives";
+  if (link === "/profile/evidence") return "/student/sources";
+  if (link === "/profile/skills") return "/student/skills";
+  return null;
+}
+
+export function Notifications({ unread, onChange, staff = false }: { unread: number; onChange: () => void; staff?: boolean }) {
+  const router = useRouter();
   const dialog = useDialog();
   const [items, setItems] = useState<Notification[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -213,7 +235,21 @@ export function Notifications({ unread, onChange }: { unread: number; onChange: 
           <ul className={s.notesList}>
             {items.map((n) => (
               <li key={n.id} className={n.read ? s.read : undefined}>
-                <p className={s.noteTitle}>{n.title}</p>
+                {resolveLink(n.link, staff) ? (
+                  <button
+                    type="button"
+                    className={`${s.noteTitle} ${s.noteLink}`}
+                    onClick={() => {
+                      void markRead(n);
+                      dialog.current?.close();
+                      router.push(resolveLink(n.link, staff)!);
+                    }}
+                  >
+                    {n.title}
+                  </button>
+                ) : (
+                  <p className={s.noteTitle}>{n.title}</p>
+                )}
                 {n.body && <p className={s.noteBody}>{n.body}</p>}
                 <p className={s.noteMeta}>
                   {fmtDate(n.created_at)}

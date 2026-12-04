@@ -114,6 +114,33 @@
   color: var(--navy);
 }
 
+.watch {
+  list-style: none;
+  margin-top: 8px;
+}
+.watch li + li {
+  border-top: 1px solid var(--line);
+}
+.watch a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14.5px;
+  color: var(--navy);
+}
+.watch a:hover span {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+.watch strong {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1000px) {
   .home {
     grid-template-columns: 1fr;

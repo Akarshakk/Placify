@@ -1,6 +1,7 @@
 "use client";
 // Appeals inbox: a student says an eligibility decision is wrong. Approving adds an officer override (the original
 // decision is kept); rejecting leaves it. The student is notified either way.
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, errorText, useApi } from "@/components/api-client";
 import { kit, SidePanel, Tabs } from "@/components/officer/kit";
@@ -15,7 +16,7 @@ export default function AppealsView() {
   const { canDecide } = useStaff();
   const [status, setStatus] = useState<Status>("pending");
   const q = useApi<AppealRow[]>(`/api/officer/appeals?status=${status}`);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(useSearchParams().get("open"));
   const [done, setDone] = useState<string | null>(null);
   const open = q.data?.find((a) => a.id === openId) ?? null;
 

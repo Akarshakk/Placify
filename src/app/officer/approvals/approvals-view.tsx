@@ -2,6 +2,7 @@
 // AI approval queue. Agents only propose; nothing touching a student's candidacy happens until an officer decides here.
 // Shortlists and at-risk lists can be trimmed before approving (sent as payloadOverride, recorded as "approved with changes").
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { api, errorText, useApi } from "@/components/api-client";
 import { AGENT_LABEL, kit, ScoreBar, SidePanel, Tabs } from "@/components/officer/kit";
@@ -22,7 +23,7 @@ export default function ApprovalsView() {
   const q = useApi<Approval[]>(`/api/approvals?status=${status}`);
   const drives = useApi<DriveRow[]>("/api/officer/drives");
   const companies = useApi<Company[]>("/api/officer/companies");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(useSearchParams().get("open"));
   const [done, setDone] = useState<string | null>(null);
 
   const lk: Lookups = useMemo(
@@ -331,6 +332,24 @@ function ApprovalDetail({ a, lk, onDecided }: { a: Approval; lk: Lookups; onDeci
       )}
 
       {typeof p.method === "string" && <p className={kit.lead} style={{ fontSize: 13.5 }}>Method: {p.method}.</p>}
+
+      <p className={kit.decideRow} style={{ marginTop: 16, gap: "8px 20px" }}>
+        {typeof p.drive_id === "string" && (
+          <Link href={`/officer/drives/${p.drive_id}`} className={ui.textLink}>
+            Open the drive
+          </Link>
+        )}
+        {a.type === "fairness_review" && typeof p.drive_id === "string" && (
+          <Link href={`/officer/fairness?drive=${p.drive_id}`} className={ui.textLink}>
+            See the full fairness check
+          </Link>
+        )}
+        {a.type === "risk_flag" && (
+          <Link href="/officer/risk" className={ui.textLink}>
+            See every score
+          </Link>
+        )}
+      </p>
 
       {pending ? (
         <div className={kit.decide}>

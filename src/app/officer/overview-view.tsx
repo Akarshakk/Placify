@@ -6,7 +6,7 @@ import { BadgeCheck, Check, Scale, UserCheck } from "@/components/icons";
 import { approvalTitle } from "@/components/officer/approval-text";
 import { DriveTable } from "@/components/officer/drive-table";
 import { useStaff } from "@/components/officer/shell";
-import type { Approval, AppealRow, Attestation, DriveRow, Overview } from "@/components/officer/types";
+import type { Approval, AppealRow, Attestation, DriveRow, FairnessSummary, Overview, RiskOverview, Workshop } from "@/components/officer/types";
 import { Loader, PageHeader, ui } from "@/components/student/ui";
 import s from "./officer.module.css";
 
@@ -20,6 +20,9 @@ export default function OverviewView() {
   const approvals = useApi<Approval[]>(canDecide ? "/api/approvals?status=pending" : null);
   const appeals = useApi<AppealRow[]>("/api/officer/appeals?status=pending");
   const evidence = useApi<Attestation[]>("/api/officer/attestations?status=pending");
+  const risk = useApi<RiskOverview>(q.data ? `/api/officer/risk?batch=${q.data.finalBatch}` : null);
+  const fairness = useApi<FairnessSummary>(canDecide ? "/api/officer/fairness/summary" : null);
+  const workshops = useApi<Workshop[]>("/api/officer/workshops");
   const first = (me.profile.full_name ?? "").split(" ")[0];
 
   return (
@@ -130,6 +133,31 @@ export default function OverviewView() {
                 <Link href="/officer/students" className={ui.textLink}>
                   Browse students
                 </Link>
+                <h2 className={s.h2} style={{ marginTop: 28 }}>
+                  Worth a look
+                </h2>
+                <ul className={s.watch}>
+                  <li>
+                    <Link href="/officer/risk">
+                      <span>High-risk students, {o.finalBatch} batch</span>
+                      <strong>{risk.data ? (risk.data.students.length ? risk.data.bands.High : "Not scored") : "…"}</strong>
+                    </Link>
+                  </li>
+                  {canDecide && (
+                    <li>
+                      <Link href="/officer/fairness">
+                        <span>Drives with a fairness flag</span>
+                        <strong>{fairness.data ? fairness.data.flaggedDrives : "…"}</strong>
+                      </Link>
+                    </li>
+                  )}
+                  <li>
+                    <Link href="/officer/market">
+                      <span>Workshops planned</span>
+                      <strong>{workshops.data ? workshops.data.length : "…"}</strong>
+                    </Link>
+                  </li>
+                </ul>
               </aside>
             </div>
           );

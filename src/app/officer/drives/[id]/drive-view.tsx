@@ -9,6 +9,7 @@ import { useStaff } from "@/components/officer/shell";
 import type { Applicant, DriveDetail } from "@/components/officer/types";
 import { skillName, STAGE_LABEL } from "@/components/student/labels";
 import { fmtDate, fmtWeekday, Loader, Notice, StatePill, ui } from "@/components/student/ui";
+import BatchFit from "@/components/officer/batch-fit";
 import RulePanel from "./rule-panel";
 import s from "./drive.module.css";
 
@@ -56,6 +57,7 @@ function DriveHeader({ d, onChange }: { d: DriveDetail; onChange: () => void }) 
   const { canDecide } = useStaff();
   const [busy, setBusy] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
+  const [fitOpen, setFitOpen] = useState(false);
   const [msg, setMsg] = useState<{ kind: "success" | "alert"; text: string } | null>(null);
   const openable = d.status === "draft" || d.status === "scheduled";
   const isOpen = d.status === "published" || d.status === "open";
@@ -99,6 +101,23 @@ function DriveHeader({ d, onChange }: { d: DriveDetail; onChange: () => void }) 
             <span>{fmtWeekday(d.drive_date)}</span>
             {d.jds?.ctc_lpa ? <span>₹{d.jds.ctc_lpa} LPA</span> : null}
             {d.rounds?.length ? <span>{d.rounds.map((r) => r.name).join(", ")}</span> : null}
+          </p>
+          <p className={s.links}>
+            {d.jds && (
+              <button type="button" className={ui.textLink} onClick={() => setFitOpen(true)}>
+                Who in the college fits this JD
+              </button>
+            )}
+            {canDecide && d.counts.applied > 0 && (
+              <Link href={`/officer/fairness?drive=${d.id}`} className={ui.textLink}>
+                Fairness check
+              </Link>
+            )}
+            {d.companies && (
+              <Link href={`/officer/companies?open=${d.companies.id}`} className={ui.textLink}>
+                About {d.companies.name}
+              </Link>
+            )}
           </p>
         </div>
         {canDecide && d.status !== "completed" && (
@@ -144,6 +163,9 @@ function DriveHeader({ d, onChange }: { d: DriveDetail; onChange: () => void }) 
           <Notice kind={msg.kind}>{msg.text}</Notice>
         </div>
       )}
+      <SidePanel open={fitOpen} onClose={() => setFitOpen(false)} kicker="Batch fit" title={d.jds?.role ?? d.title} wide>
+        {fitOpen && d.jds && <BatchFit jdId={d.jds.id} />}
+      </SidePanel>
       <ol className={s.funnel} aria-label="Funnel">
         {steps.map((st, i) => (
           <li key={st.label}>

@@ -44,7 +44,7 @@ export default function DrivesView() {
     <>
       <PageHeader
         title="Drives"
-        lede="Each drive moves from draft to open to closed. Open a drive to set its eligibility rule, shortlist applicants and record offers."
+        lede="Each drive moves from draft to open to closed. Open a drive to set its eligibility rule, shortlist applicants and record offers. To start from a job description, open the company in Companies and JDs."
         actions={
           canDecide && (
             <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={() => dialog.current?.showModal()}>

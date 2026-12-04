@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, Suspense, useContext, type ReactNode } from "react";
 import { useApi } from "@/components/api-client";
 import { Logo } from "@/components/brand";
-import { BadgeCheck, Briefcase, Building, FileText, Home, Layers, Scale, ShieldCheck, Target, User, UserCheck } from "@/components/icons";
+import { Alert, BadgeCheck, Briefcase, Building, FileText, Home, Layers, Scale, ShieldCheck, Target, User, UserCheck } from "@/components/icons";
 import { LogoutButton, Notifications } from "@/components/student/shell";
 import { initials } from "@/components/student/labels";
 import type { Me } from "@/components/student/types";
@@ -20,13 +20,14 @@ const NAV = [
   { href: "/officer", label: "Overview", icon: Home, ready: true },
   { href: "/officer/approvals", label: "Approvals", icon: BadgeCheck, ready: true, deciders: true },
   { href: "/officer/appeals", label: "Appeals", icon: Scale, ready: true },
-  { href: "/officer/drives", label: "Drives", icon: Briefcase, ready: true },
-  { href: "/officer/students", label: "Students", icon: User, ready: true },
   { href: "/officer/evidence", label: "Evidence checks", icon: UserCheck, ready: true },
-  { href: "/officer/insights", label: "Skill gaps and risk", icon: Target, ready: false },
-  { href: "/officer/fairness", label: "Fairness", icon: Layers, ready: false },
-  { href: "/officer/companies", label: "Companies", icon: Building, ready: false },
-  { href: "/officer/audit", label: "Audit log", icon: ShieldCheck, ready: false },
+  { href: "/officer/drives", label: "Drives", icon: Briefcase, ready: true },
+  { href: "/officer/companies", label: "Companies and JDs", icon: Building, ready: true },
+  { href: "/officer/students", label: "Students", icon: User, ready: true },
+  { href: "/officer/market", label: "Skill gaps", icon: Target, ready: true },
+  { href: "/officer/risk", label: "At-risk students", icon: Alert, ready: true },
+  { href: "/officer/fairness", label: "Fairness", icon: Layers, ready: true, deciders: true },
+  { href: "/officer/audit", label: "Audit log", icon: ShieldCheck, ready: true, deciders: true },
   { href: "/officer/reports", label: "Reports", icon: FileText, ready: false },
 ];
 
@@ -65,7 +66,7 @@ export default function OfficerShell({ children }: { children: ReactNode }) {
         <div className={s.brand}>
           <Logo tone="light" sub={false} />
           <div className={s.mobileActions}>
-            {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} />}
+            {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} staff />}
             <LogoutButton className={s.iconBtn} />
           </div>
         </div>
@@ -82,7 +83,7 @@ export default function OfficerShell({ children }: { children: ReactNode }) {
             <p className={s.meName}>{name || " "}</p>
             <p className={s.meSub}>{sub || " "}</p>
           </div>
-          {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} />}
+          {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} staff />}
           <LogoutButton className={s.iconBtn} />
         </div>
       </aside>

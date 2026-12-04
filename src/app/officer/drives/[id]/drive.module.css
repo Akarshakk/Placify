@@ -41,6 +41,12 @@
   font-size: 14px;
   color: var(--muted);
 }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
 .headActions {
   display: flex;
   flex-wrap: wrap;

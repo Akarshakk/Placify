@@ -3,10 +3,10 @@
 // A row opens the student: academics (with a "checked against college records" switch) and verified skills.
 import { useEffect, useState } from "react";
 import { api, errorText, useApi } from "@/components/api-client";
+import StudentInsight from "@/components/officer/student-insight";
 import { kit, SidePanel } from "@/components/officer/kit";
 import type { StudentPage, StudentRow } from "@/components/officer/types";
-import { CATEGORY_LABEL, roleName } from "@/components/student/labels";
-import type { SkillGroups } from "@/components/student/types";
+import { roleName } from "@/components/student/labels";
 import { Loader, Notice, PageHeader, StatePill, ui } from "@/components/student/ui";
 
 const BRANCHES = ["CSE", "IT", "DS", "EXTC", "MECH"];
@@ -166,7 +166,6 @@ export default function StudentsView() {
 }
 
 function StudentDetail({ st, onChange }: { st: StudentRow; onChange: () => void }) {
-  const skills = useApi<SkillGroups>(`/api/officer/students/${st.id}/skills`);
   const [checked, setChecked] = useState(!!st.academics_verified);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -219,30 +218,7 @@ function StudentDetail({ st, onChange }: { st: StudentRow; onChange: () => void 
         {error && <Notice kind="alert">{error}</Notice>}
       </div>
 
-      <h3 className={kit.panelSub}>Skills</h3>
-      <Loader q={skills} label="Loading skills…">
-        {(g) =>
-          g.groups.length === 0 ? (
-            <p className={kit.muted}>No skills on the profile yet.</p>
-          ) : (
-            <>
-              <p className={kit.muted} style={{ fontSize: 14 }}>
-                {g.counts.verified} verified, {g.counts.claimed} claimed without proof, {g.counts.expired} with proof that is too old.
-              </p>
-              {g.groups.map((grp) => (
-                <div key={grp.category} style={{ marginTop: 14 }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: "var(--muted)", marginBottom: 6 }}>{CATEGORY_LABEL[grp.category] ?? grp.category}</p>
-                  <div className={ui.row} style={{ gap: 6 }}>
-                    {grp.skills.map((k) => (
-                      <StatePill key={k.slug} state={k.state} label={k.name} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </>
-          )
-        }
-      </Loader>
+      <StudentInsight studentId={st.id} mentorId={st.mentor_id} onChange={onChange} />
     </>
   );
 }

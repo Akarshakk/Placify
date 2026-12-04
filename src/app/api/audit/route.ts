@@ -16,5 +16,9 @@ export const GET = withHandler(async (req: Request) => {
   if (entity) q = q.eq("entity", entity);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return ok(data);
+  // Name each human actor so the log reads "Ravi Kakkar (officer)" instead of a bare id.
+  const ids = [...new Set(data.map((e) => e.actor_id).filter((x): x is string => !!x))];
+  const { data: people } = ids.length ? await ctx.db.from("profiles").select("id, full_name, role").in("id", ids) : { data: [] };
+  const byId = new Map((people ?? []).map((p) => [p.id, { full_name: p.full_name, role: p.role }]));
+  return ok(data.map((e) => ({ ...e, actor: e.actor_id ? byId.get(e.actor_id) ?? null : null })));
 });
