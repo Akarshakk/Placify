@@ -1,0 +1,38 @@
+{
+  "handle": "Akarshakkk",
+  "profileUrl": "https://leetcode.com/u/Akarshakkk/",
+  "totalSolved": 64,
+  "byDifficulty": {
+    "all": 64,
+    "easy": 49,
+    "medium": 13,
+    "hard": 2
+  },
+  "byTag": {
+    "dynamic-programming": 3,
+    "divide-and-conquer": 1,
+    "shortest-path": 1,
+    "hash-table": 10,
+    "graph": 1,
+    "greedy": 3,
+    "binary-search": 7,
+    "depth-first-search": 1,
+    "breadth-first-search": 1,
+    "recursion": 8,
+    "bit-manipulation": 4,
+    "math": 24,
+    "array": 29,
+    "string": 9,
+    "simulation": 6,
+    "enumeration": 2,
+    "sorting": 8,
+    "stack": 3,
+    "queue": 1,
+    "linked-list": 7,
+    "two-pointers": 10
+  },
+  "aboutMe": "aktheboss",
+  "realName": "aktheboss",
+  "ranking": 2403835,
+  "lastAcceptedAt": "2026-08-12T09:17:33.000Z"
+}

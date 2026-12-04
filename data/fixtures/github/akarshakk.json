@@ -11,11 +11,11 @@
       "sizeKb": 535,
       "stars": 0,
       "languages": {
-        "TypeScript": 445370,
         "CSS": 56648,
         "SIP": 17013,
+        "HTML": 780,
         "JavaScript": 15873,
-        "HTML": 780
+        "TypeScript": 445370
       },
       "files": [
         "apps/console/package.json",
@@ -54,10 +54,10 @@
       "sizeKb": 2926,
       "stars": 0,
       "languages": {
-        "Python": 108617,
         "CSS": 46147,
-        "JavaScript": 46020,
-        "HTML": 15039
+        "HTML": 15039,
+        "Python": 108617,
+        "JavaScript": 46020
       },
       "files": [
         "requirements.txt"
@@ -128,11 +128,11 @@
       "stars": 0,
       "languages": {
         "Dart": 1465740,
-        "JavaScript": 308700,
-        "Python": 51980,
         "HTML": 39945,
-        "Kotlin": 4649,
         "Swift": 3014,
+        "Kotlin": 4649,
+        "Python": 51980,
+        "JavaScript": 308700,
         "Objective-C": 38
       },
       "files": [
@@ -210,7 +210,6 @@
         "pandas",
         "scikit-learn",
         "spacy",
-        "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
         "nltk",
         "pypdf2"
       ],
@@ -343,13 +342,13 @@
       "stars": 1,
       "languages": {
         "Dart": 948657,
-        "JavaScript": 192541,
-        "Python": 44301,
-        "PowerShell": 5525,
-        "Kotlin": 4643,
-        "Batchfile": 4220,
-        "Swift": 2572,
         "HTML": 1212,
+        "Swift": 2572,
+        "Kotlin": 4643,
+        "Python": 44301,
+        "Batchfile": 4220,
+        "JavaScript": 192541,
+        "PowerShell": 5525,
         "Objective-C": 38
       },
       "files": [
@@ -446,20 +445,20 @@
       "sizeKb": 72670,
       "stars": 0,
       "languages": {
-        "Dart": 1039535,
-        "TypeScript": 182927,
-        "C++": 27994,
-        "CMake": 20047,
-        "JavaScript": 10720,
-        "Swift": 3342,
-        "Shell": 2191,
-        "Python": 2102,
-        "Ruby": 1732,
         "C": 1488,
+        "C++": 27994,
+        "Dart": 1039535,
         "HTML": 1409,
+        "Ruby": 1732,
+        "CMake": 20047,
+        "Shell": 2191,
+        "Swift": 3342,
         "Kotlin": 135,
-        "Objective-C": 38,
-        "Procfile": 24
+        "Python": 2102,
+        "Procfile": 24,
+        "JavaScript": 10720,
+        "TypeScript": 182927,
+        "Objective-C": 38
       },
       "files": [
         "android/app/src/debug/AndroidManifest.xml",
@@ -541,12 +540,12 @@
       "sizeKb": 8890,
       "stars": 0,
       "languages": {
-        "JavaScript": 152789,
-        "Python": 55069,
         "CSS": 54552,
-        "PLpgSQL": 2898,
+        "HTML": 346,
         "Shell": 486,
-        "HTML": 346
+        "Python": 55069,
+        "PLpgSQL": 2898,
+        "JavaScript": 152789
       },
       "files": [
         "backend/databases/db_schema.sql",
