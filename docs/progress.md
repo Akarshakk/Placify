@@ -604,3 +604,6 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
   - **approval types + payloads + what approving does** (shortlist, risk_flag, fairness_review, eligibility_override, slot_allocation)
   - a **screen map**: routes per officer / recruiter / college admin / university admin screen. Routes not built yet are marked with their phase: KPIs, heatmap, exports, NAAC = 15; invites, smart link, parse-reply, calendar = 16; recruiter search, students, drives, shortlist, access = 17. There are 15 such markers.
 - Checks: typecheck ✅, lint ✅, unit 102/102 ✅, rls ✅, test:api 245/245 ✅ (the recording run).
+
+## Overnight run 5: Phase 15 + Phase 17
+- Phase 15A (KPIs + heatmap): done, 13ab4b0. Migration 0015 (`fn_kpis`, `fn_heatmap`, security invoker), `GET /api/officer/kpis`, `/api/officer/heatmap` (+ AI summary cached by data hash), `/api/officer/mock/summary`. test:api 252/252. Left: 15B exports, 15C NAAC, 17A, 17B, docs, report.
