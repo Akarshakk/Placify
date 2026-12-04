@@ -99,11 +99,16 @@ export default function StudentShell({ children }: { children: ReactNode }) {
           <div className={s.gate}>
             <h1>This workspace is for students</h1>
             <p>
-              You&apos;re signed in as {me.profile.full_name ?? me.profile.email} ({me.role.replace("_", " ")}). The workspace for your role isn&apos;t
-              built yet.
+              You&apos;re signed in as {me.profile.full_name ?? me.profile.email} ({me.role.replace("_", " ")}). This workspace is only for
+              students.
             </p>
             <div className={s.gateActions}>
-              <LogoutButton className={`${ui.btn} ${ui.primary}`} label="Log out" />
+              {["officer", "college_admin", "dept_coord"].includes(me.role) && (
+                <Link href="/officer" className={`${ui.btn} ${ui.primary}`}>
+                  Open the placement office
+                </Link>
+              )}
+              <LogoutButton className={`${ui.btn} ${ui.ghost}`} label="Log out" />
             </div>
           </div>
         )}
@@ -142,7 +147,7 @@ function NavList({ path }: { path: string | null }) {
   );
 }
 
-function LogoutButton({ className, label }: { className: string; label?: string }) {
+export function LogoutButton({ className, label }: { className: string; label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
@@ -163,7 +168,7 @@ function LogoutButton({ className, label }: { className: string; label?: string 
   );
 }
 
-function Notifications({ unread, onChange }: { unread: number; onChange: () => void }) {
+export function Notifications({ unread, onChange }: { unread: number; onChange: () => void }) {
   const dialog = useDialog();
   const [items, setItems] = useState<Notification[] | null>(null);
   const [error, setError] = useState<string | null>(null);

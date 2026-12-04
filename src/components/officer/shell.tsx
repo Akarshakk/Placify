@@ -1,0 +1,151 @@
+"use client";
+// The T&P officer workspace: same frame as the student one (navy sidebar, content on paper), its own navigation.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, Suspense, useContext, type ReactNode } from "react";
+import { useApi } from "@/components/api-client";
+import { Logo } from "@/components/brand";
+import { BadgeCheck, Briefcase, Building, FileText, Home, Layers, Scale, ShieldCheck, Target, User, UserCheck } from "@/components/icons";
+import { LogoutButton, Notifications } from "@/components/student/shell";
+import { initials } from "@/components/student/labels";
+import type { Me } from "@/components/student/types";
+import { ui } from "@/components/student/ui";
+import s from "@/components/student/shell.module.css";
+
+export const STAFF = ["officer", "college_admin", "dept_coord"];
+const ROLE_LABEL: Record<string, string> = { officer: "T&P officer", college_admin: "College admin", dept_coord: "Department coordinator" };
+
+// `ready: false` = not built yet; shown greyed out. `deciders` = only officers and admins can open it.
+const NAV = [
+  { href: "/officer", label: "Overview", icon: Home, ready: true },
+  { href: "/officer/approvals", label: "Approvals", icon: BadgeCheck, ready: true, deciders: true },
+  { href: "/officer/appeals", label: "Appeals", icon: Scale, ready: true },
+  { href: "/officer/drives", label: "Drives", icon: Briefcase, ready: true },
+  { href: "/officer/students", label: "Students", icon: User, ready: true },
+  { href: "/officer/evidence", label: "Evidence checks", icon: UserCheck, ready: true },
+  { href: "/officer/insights", label: "Skill gaps and risk", icon: Target, ready: false },
+  { href: "/officer/fairness", label: "Fairness", icon: Layers, ready: false },
+  { href: "/officer/companies", label: "Companies", icon: Building, ready: false },
+  { href: "/officer/audit", label: "Audit log", icon: ShieldCheck, ready: false },
+  { href: "/officer/reports", label: "Reports", icon: FileText, ready: false },
+];
+
+type Ctx = { me: Me | null; failed: boolean; reloadMe: () => void };
+const MeContext = createContext<Ctx>({ me: null, failed: false, reloadMe: () => {} });
+
+/** The signed-in staff member. Only call it below <StaffGate>. */
+export function useStaff() {
+  const { me, reloadMe } = useContext(MeContext);
+  if (!me) throw new Error("useStaff() used outside <StaffGate>");
+  return { me, reloadMe, canDecide: me.role !== "dept_coord" };
+}
+
+/** Wraps every officer page: renders it once /api/me has answered for a staff member. */
+export function StaffGate({ children }: { children: ReactNode }) {
+  const { me, failed } = useContext(MeContext);
+  if (me && STAFF.includes(me.role)) return <>{children}</>;
+  if (failed || me) return null;
+  return (
+    <p className={s.loading} role="status">
+      Loading your workspace…
+    </p>
+  );
+}
+
+export default function OfficerShell({ children }: { children: ReactNode }) {
+  const { data: me, error, reload } = useApi<Me>("/api/me");
+  const failed = !!error && error.status !== 401;
+  const name = me?.profile.full_name ?? me?.profile.email ?? "";
+  const sub = me ? [ROLE_LABEL[me.role] ?? me.role, me.profile.dept].filter(Boolean).join(", ") : "";
+  const deciders = !me || me.role !== "dept_coord";
+
+  return (
+    <div className={s.shell}>
+      <aside className={s.side}>
+        <div className={s.brand}>
+          <Logo tone="light" sub={false} />
+          <div className={s.mobileActions}>
+            {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} />}
+            <LogoutButton className={s.iconBtn} />
+          </div>
+        </div>
+        <nav aria-label="Placement office" className={s.nav}>
+          <Suspense fallback={<NavList path={null} deciders={deciders} />}>
+            <ActiveNav deciders={deciders} />
+          </Suspense>
+        </nav>
+        <div className={s.me}>
+          <span className={s.avatar} aria-hidden="true">
+            {me ? initials(name) : ""}
+          </span>
+          <div className={s.meText}>
+            <p className={s.meName}>{name || " "}</p>
+            <p className={s.meSub}>{sub || " "}</p>
+          </div>
+          {me && <Notifications unread={me.counts.unreadNotifications} onChange={reload} />}
+          <LogoutButton className={s.iconBtn} />
+        </div>
+      </aside>
+      <main className={s.content}>
+        {failed && (
+          <div className={s.gate}>
+            <h1>We couldn&apos;t open your workspace</h1>
+            <p>{error.message}</p>
+            <div className={s.gateActions}>
+              <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={reload}>
+                Try again
+              </button>
+              <LogoutButton className={`${ui.btn} ${ui.ghost}`} label="Log out" />
+            </div>
+          </div>
+        )}
+        {me && !STAFF.includes(me.role) && (
+          <div className={s.gate}>
+            <h1>This workspace is for the placement office</h1>
+            <p>
+              You&apos;re signed in as {me.profile.full_name ?? me.profile.email} ({me.role.replace("_", " ")}).
+            </p>
+            <div className={s.gateActions}>
+              {me.role === "student" && (
+                <Link href="/student" className={`${ui.btn} ${ui.primary}`}>
+                  Open the student workspace
+                </Link>
+              )}
+              <LogoutButton className={`${ui.btn} ${ui.ghost}`} label="Log out" />
+            </div>
+          </div>
+        )}
+        <MeContext.Provider value={{ me, failed, reloadMe: reload }}>{children}</MeContext.Provider>
+      </main>
+    </div>
+  );
+}
+
+function ActiveNav({ deciders }: { deciders: boolean }) {
+  return <NavList path={usePathname()} deciders={deciders} />;
+}
+
+function NavList({ path, deciders }: { path: string | null; deciders: boolean }) {
+  return (
+    <ul>
+      {NAV.filter((n) => deciders || !n.deciders).map(({ href, label, icon: Icon, ready }) => {
+        const active = path !== null && (href === "/officer" ? path === href : path.startsWith(href));
+        return (
+          <li key={href}>
+            {ready ? (
+              <Link href={href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
+                <Icon size={20} />
+                <span>{label}</span>
+              </Link>
+            ) : (
+              <span className={`${s.link} ${s.soon}`} aria-disabled="true" title="Coming in the next pass">
+                <Icon size={20} />
+                <span>{label}</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

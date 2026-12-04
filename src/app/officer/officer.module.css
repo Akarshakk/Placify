@@ -1,0 +1,129 @@
+/* Officer overview */
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px 28px;
+}
+.queue {
+  grid-column: 1 / -1;
+}
+.queue .h2 {
+  margin-bottom: 14px;
+}
+
+.queueList {
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.queueList > li + li {
+  border-top: 1px solid var(--line);
+}
+.queueItem,
+.queueDone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.queueItem:hover {
+  background: #fbfaf6;
+}
+.queueIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+}
+.queueText {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.queueText strong {
+  font-weight: 600;
+  color: var(--navy);
+}
+.queueText span {
+  overflow: hidden;
+  font-size: 13.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.queueDone {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.queueDone .queueIcon {
+  width: 28px;
+  height: 28px;
+  margin-inline: 5px;
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+
+.facts {
+  align-self: start;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.facts dl {
+  margin: 12px 0 18px;
+}
+.facts dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14.5px;
+}
+.facts dl div + div {
+  border-top: 1px solid var(--line);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+
+@media (max-width: 1000px) {
+  .home {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .queueItem {
+    flex-wrap: wrap;
+  }
+  .queueText span {
+    white-space: normal;
+  }
+}

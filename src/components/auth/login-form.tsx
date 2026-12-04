@@ -48,14 +48,15 @@ export default function LoginForm() {
         return;
       }
       const me = await api<Me>("/api/me");
-      if (me.role === "student") {
-        // Only same-origin paths, like /auth/callback's safeNext.
+      const home = me.role === "student" ? "/student" : ["officer", "college_admin", "dept_coord"].includes(me.role) ? "/officer" : null;
+      if (home) {
+        // Only same-origin paths inside the user's own workspace, like /auth/callback's safeNext.
         const next = new URLSearchParams(window.location.search).get("next");
-        router.replace(next && /^\/(?![/\\])/.test(next) ? next : "/student");
+        router.replace(next && /^\/(?![/\\])/.test(next) && next.startsWith(home) ? next : home);
         return;
       }
       await supabase.auth.signOut();
-      setNotice(`${me.profile.full_name ?? email} is a ${me.role.replace("_", " ")} account. Only the student workspace is built so far.`);
+      setNotice(`${me.profile.full_name ?? email} is a ${me.role.replace("_", " ")} account. Only the student and placement office workspaces are built so far.`);
     } catch (err) {
       setError(errorText(err));
     } finally {

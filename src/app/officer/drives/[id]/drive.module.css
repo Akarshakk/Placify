@@ -1,0 +1,386 @@
+/* One drive: header with funnel, applicants table, eligibility rule. */
+.back {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.back::before {
+  content: "‹ ";
+}
+.back:hover {
+  color: var(--navy);
+}
+
+.headTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.company {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.title {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* funnel: four connected steps, each with its count and conversion from the step before */
+.funnel {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  overflow: hidden;
+}
+.funnel li {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 16px 20px 16px 30px;
+}
+.funnel li:first-child {
+  padding-left: 22px;
+}
+.funnel li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  width: 22px;
+  height: 22px;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: var(--white);
+  transform: translateY(-50%) rotate(45deg);
+}
+.funnel li:last-child {
+  background: var(--verified-bg);
+}
+.funnelN {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.funnelLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.funnelHint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* applicants */
+.stageFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip,
+.chipOn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #cfd5df;
+  border-radius: 99px;
+  background: var(--white);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--navy);
+  cursor: pointer;
+}
+.chip span,
+.chipOn span {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.chip:hover {
+  border-color: var(--gold);
+}
+.chipOn {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+.chipOn span {
+  color: rgba(255, 255, 255, 0.7);
+}
+.stage {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #eef1f6;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.stage_shortlisted,
+.stage_test,
+.stage_interview {
+  background: var(--claimed-bg);
+  color: var(--claimed);
+}
+.stage_offer {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+.stage_rejected,
+.stage_withdrawn {
+  background: transparent;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px #cfd5df;
+}
+.footnote {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.skillChips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.skillChips li {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.chipClaimed {
+  background: var(--claimed-bg);
+  color: var(--claimed);
+}
+.chipMissing {
+  box-shadow: inset 0 0 0 1px #cfd5df;
+  color: var(--muted);
+}
+.offerForm {
+  display: grid;
+  gap: 8px;
+}
+
+/* eligibility rule */
+.ruleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.ruleCard,
+.builder,
+.versions {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+}
+.ruleHead {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.ruleLines {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ruleLines li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.ruleLines li::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.clauses {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+.clauses li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.value {
+  width: 180px;
+  padding: 8px 11px;
+  font-size: 14px;
+}
+.locked {
+  font-size: 14.5px;
+  color: var(--navy);
+}
+.remove {
+  margin-left: auto;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.remove:hover {
+  color: #9b2c24;
+}
+.preview {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  background: #fbf6ea;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.preview strong {
+  font-weight: 600;
+}
+
+.result {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--verified);
+  background: var(--verified-bg);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #155d39;
+}
+.result strong {
+  font-weight: 600;
+}
+.changed {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.versions ol {
+  list-style: none;
+  margin-top: 10px;
+}
+.versions li {
+  padding: 12px 0;
+  font-size: 14px;
+}
+.versions li + li {
+  border-top: 1px solid var(--line);
+}
+.versionOn strong {
+  color: var(--navy);
+}
+.inUse {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--verified-bg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--verified);
+}
+.versionText {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+@media (max-width: 1000px) {
+  .ruleGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .headTop {
+    flex-direction: column;
+  }
+  .headActions {
+    justify-content: flex-start;
+  }
+  .funnel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .funnel li {
+    padding-left: 20px !important;
+  }
+  .funnel li::before {
+    display: none;
+  }
+  .value {
+    width: 100%;
+  }
+}
