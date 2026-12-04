@@ -20,6 +20,15 @@ async function main() {
   const db = createAdminClient();
   const { skills, aptitude, coding, interview } = getStaticData();
 
+  // Renamed slugs: rename the row in place so skill ids (and every student_skills row) survive.
+  for (const [from, to] of Object.entries({ langchain: "llm-orchestration" })) {
+    const { data: old } = await db.from("skills").select("id").eq("slug", from).maybeSingle();
+    const { data: cur } = await db.from("skills").select("id").eq("slug", to).maybeSingle();
+    if (old && !cur) {
+      const { error } = await db.from("skills").update({ slug: to }).eq("id", old.id);
+      if (error) throw new Error(`rename ${from}: ${error.message}`);
+    }
+  }
   const { error: skillErr } = await db
     .from("skills")
     .upsert(skills.map(({ slug, name, category, aliases }) => ({ slug, name, category, aliases })), { onConflict: "slug" });

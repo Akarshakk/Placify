@@ -23,12 +23,20 @@ function getIndex() {
   return index;
 }
 
-/** "React.js" → "react", "node js" → "nodejs", "Postgres" → "postgresql"; unknown → null. */
+// Tokens dropped when an exact lookup fails: versions ("3.11", "v18", "2.0", "5.x", "17+") and qualifiers.
+const VERSION = /^v?\d+(\.\d+)*(\.?x|\+)?$/;
+const QUALIFIERS = new Set(["basic", "basics", "fundamentals", "beginner", "intermediate", "advanced", "expert", "programming", "language",
+  "framework", "library", "flash", "pro", "lite", "turbo", "mini", "latest", "lts", "stable"]);
+
+/** "React.js" → "react", "Next.js 16" → "nextjs", "Python 3.11" → "python", "Gemini 2.0 Flash" → "llm-apis"; unknown → null. */
 export function normalizeSkill(text: string): string | null {
   const idx = getIndex();
-  const k = key(text);
-  if (!k) return null;
-  return idx.get(k) ?? idx.get(k.replace(/(js|lang)$/, "")) ?? null;
+  const lookup = (k: string) => (k ? idx.get(k) ?? idx.get(k.replace(/(js|lang)$/, "")) ?? null : null);
+  const exact = lookup(key(text));
+  if (exact) return exact;
+  const tokens = text.toLowerCase().replace(/\(.*?\)/g, " ").split(/[^a-z0-9+#.]+/).filter((t) => t && !VERSION.test(t) && !QUALIFIERS.has(t))
+    .map((t) => (/[a-z]/.test(t.replace(/\d+(\.\d+)*$/, "")) ? t.replace(/(?<=[a-z])v?\d+(\.\d+)*$/, "") : t)); // "python3.11" → "python"
+  return lookup(key(tokens.join(" ")));
 }
 
 /** Distinct known skill slugs in a list of free-text names; unknown names are returned separately. */

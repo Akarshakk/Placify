@@ -232,7 +232,7 @@ function addSkills(s: Student, skillId: Map<string, string>) {
 }
 
 // ── mock drive + learning path ────────────────────────────────────────
-function addMock(s: Student, idx: number, daysAgo: number, f: number, fixed?: { apt: number; cod: number; int: number; weak: string[] }) {
+function addMock(s: Student, idx: number, daysAgo: number, f: number, fixed?: { apt: number; cod: number; int: number; weak: string[]; itv?: Record<string, number> }) {
   const role = roleBySlug.get(s.role)!;
   const problems = coding.filter((p) => p.roles.includes(s.role)).slice(0, 2);
   const passed = problems.map(() => clamp(Math.round(10 * (f - 0.05 + 0.1 * gauss())), 0, 10));
@@ -243,7 +243,9 @@ function addMock(s: Student, idx: number, daysAgo: number, f: number, fixed?: { 
   const itvTopicSlugs = [...role.interviewTopics.filter((t) => t !== "communication").slice(0, 3),
     ...(["CSE", "IT"].includes(s.branch) && !role.interviewTopics.includes("sql") ? ["sql"] : [])];
   const itvTopics = Object.fromEntries(itvTopicSlugs.map((t) =>
-    [t, Math.round(100 * clamp(itv / 20 + 0.12 * gauss() - (t === "sql" ? 0.15 : 0), 0, 1))]));
+    [t, Math.round(100 * clamp(itv / 20 + 0.12 * gauss() - (t === "sql" ? 0.15 : 0), 0, 1))]))
+  Object.assign(itvTopics, fixed?.itv); // set after the draws so the RNG sequence is unchanged
+
   const weak = fixed?.weak ?? [
     ...Object.entries(aptTopics).filter(([, v]) => v < 60).map(([k]) => `aptitude-${k}`),
     ...(cod / 20 < 0.6 ? ["problem-solving"] : []),
@@ -428,7 +430,8 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     addSources(s);
     addSkills(s, skillId);
   }
-  // Hero: real handles for live ingestion; claimed skills only; one mock; path with SQL node.
+  // Hero: real handles for live ingestion; claimed skills only; one mock weak on Docker/deployment (his repos already prove SQL
+  // via db_schema.sql; no Dockerfile, so Docker stays claimed until a docker project brief is done — Phase 11); path with a Docker node.
   for (const type of ["github", "leetcode", "codeforces"] as const) {
     // Draw id/code even when the handle is unset so the rest of the dataset doesn't depend on .env.
     const id = uuid();
@@ -444,7 +447,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     add("student_skills", { id: uuid(), college_id: A.id, student_id: hero.id, skill_id: skillId.get(slug), state: "claimed", confidence: 0.2, evidence_ids: [], origin: "resume",
       created_at: at(-20), updated_at: at(-20) });
   }
-  addPath(hero, addMock(hero, 0, 14, 0.6, { apt: 21, cod: 12, int: 11, weak: ["sql", "problem-solving"] }), 0.15, skillId);
+  addPath(hero, addMock(hero, 0, 14, 0.6, { apt: 21, cod: 12, int: 11, weak: ["docker", "problem-solving"], itv: { docker: 35 } }), 0.15, skillId);
 
   // Mock attempts + paths: 70% of batch 2027
   for (const s of current) {
@@ -629,7 +632,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   }
 
   // Market trends (global): 12 months for 40 skills.
-  const TREND: Record<string, [number, number]> = { docker: [24, 40], kubernetes: [12, 22], "generative-ai": [8, 30], langchain: [2, 12],
+  const TREND: Record<string, [number, number]> = { docker: [24, 40], kubernetes: [12, 22], "generative-ai": [8, 30], "llm-orchestration": [2, 12],
     "prompt-engineering": [3, 10], typescript: [18, 28], jquery: [10, 4], php: [12, 7] };
   const TOP = ["python", "java", "javascript", "sql", "react", "nodejs", "aws", "git", "linux", "spring-boot", "rest-apis", "machine-learning",
     "data-structures", "excel", "power-bi", "pandas", "html", "css", "mongodb", "postgresql", "azure", "ci-cd", "c", "cpp", "django", "angular",
@@ -664,12 +667,16 @@ async function insertAll(db: SupabaseClient, log: (m: string) => void) {
   for (const table of INSERT_ORDER) {
     let rows = T[table] ?? [];
     if (table === "drives") rows = rows.map((r) => ({ ...r, active_rule_id: null })); // rules reference drives; set after
+    if (table === "market_trends") {
+      // Global, survives resets: replace the seed's own rows (ids shift whenever the RNG sequence changes, so upsert-by-id duplicated them).
+      const { error } = await db.from(table).delete().eq("source", "seed");
+      if (error) throw new Error(`${table} (clear seed rows): ${error.message}`);
+    }
     for (let i = 0; i < rows.length; i += 500) {
-      // market_trends is global and survives resets: upsert by its deterministic id instead of duplicating.
       const chunk = rows.slice(i, i + 500);
       // defaultToNull: false → a key missing from some rows gets the column DEFAULT, not NULL.
       const opts = { defaultToNull: false };
-      const { error } = await (table === "market_trends" ? db.from(table).upsert(chunk, opts) : db.from(table).insert(chunk, opts));
+      const { error } = await db.from(table).insert(chunk, opts);
       if (error) throw new Error(`${table}: ${error.message}`);
     }
     if (table === "eligibility_rules") {
@@ -721,6 +728,30 @@ async function pool<T>(items: T[], label: string, log: (m: string) => void, fn: 
       if (++done % 250 === 0) log(`${label}: ${done}/${items.length}`);
     }
   }));
+}
+
+/** Owner-verified sources of the hero and their evidence, as stored (null-safe on a fresh DB). */
+async function snapshotHeroProof(db: SupabaseClient, heroId: string) {
+  const { data: sources, error } = await db.from("sources").select("*").eq("student_id", heroId).eq("owner_verified", true);
+  if (error) throw new Error(`snapshot hero sources: ${error.message}`);
+  const ids = (sources ?? []).map((s) => s.id as string);
+  const { data: evidence, error: evErr } = ids.length
+    ? await db.from("evidence").select("*").in("source_id", ids)
+    : { data: [] as Row[], error: null };
+  if (evErr) throw new Error(`snapshot hero evidence: ${evErr.message}`);
+  return { sources: (sources ?? []) as Row[], evidence: (evidence ?? []) as Row[] };
+}
+
+async function restoreHeroProof(db: SupabaseClient, heroId: string, proof: { sources: Row[]; evidence: Row[] }) {
+  const types = proof.sources.map((s) => s.type as string);
+  const { error: delErr } = await db.from("sources").delete().eq("student_id", heroId).in("type", types);
+  if (delErr) throw new Error(`restore hero sources (delete seeded): ${delErr.message}`);
+  const { error } = await db.from("sources").insert(proof.sources);
+  if (error) throw new Error(`restore hero sources: ${error.message}`);
+  if (proof.evidence.length) {
+    const { error: evErr } = await db.from("evidence").insert(proof.evidence);
+    if (evErr) throw new Error(`restore hero evidence: ${evErr.message}`);
+  }
 }
 
 /** Wipe tenant data + audit log (SQL; demo auth users are synced separately). */
@@ -839,6 +870,8 @@ export async function runSeed() {
     return;
   }
 
+  // Rahul's real proof (sources he verified live + their evidence) survives re-seeds; restored after the insert below.
+  const heroProof = await snapshotHeroProof(db, g.hero.id);
   await cleanDemo(db, log);
   const { error: offErr } = await db.rpc("admin_set_audit_triggers", { p_enabled: false });
   if (offErr) throw new Error(`admin_set_audit_triggers: ${offErr.message}`);
@@ -852,6 +885,14 @@ export async function runSeed() {
     // ponytail: a crash between disable and here would leave row auditing off; this finally (and admin_reset_demo) re-enables it.
     const { error } = await db.rpc("admin_set_audit_triggers", { p_enabled: true });
     if (error) console.error(`!! failed to re-enable audit triggers: ${error.message}`);
+  }
+
+  if (heroProof.sources.length) {
+    await restoreHeroProof(db, g.hero.id, heroProof);
+    const { recomputeStudentSkills } = await import("@/lib/skills");
+    const rc = await recomputeStudentSkills(g.hero.id, { reason: "re-seed: restored owner-verified sources" });
+    log(`hero proof restored: ${heroProof.sources.map((s) => s.type).join(", ")} + ${heroProof.evidence.length} evidence rows → ` +
+      `${rc.changed} skills recomputed (${rc.verified} verified)`);
   }
 
   for (const c of [g.A, g.B]) {

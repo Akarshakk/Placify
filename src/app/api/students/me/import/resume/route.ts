@@ -11,5 +11,5 @@ export const POST = withHandler(async (req: Request) => {
   const up = await parseUpload(req, ["pdf"]);
   const parsed = await parseResume(up.bytes);
   const result = await importDocument(ctx.userId, ctx.collegeId, "resume", parsed, { fileName: up.name, fileHash: fileHash(up.bytes), format: "pdf" });
-  return ok({ ...result, suggestedProfile: { full_name: parsed.name, email: parsed.email, phone: parsed.phone, education: parsed.education }, parsed });
+  return ok({ ...result, suggestedProfile: { full_name: parsed.name, education: parsed.education }, parsed });
 });

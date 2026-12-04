@@ -1295,7 +1295,7 @@
     "free": true
   },
   {
-    "skillSlug": "langchain",
+    "skillSlug": "llm-orchestration",
     "title": "AI Engineer Roadmap",
     "url": "https://roadmap.sh/ai-engineer",
     "type": "roadmap",
@@ -2006,6 +2006,104 @@
     "title": "IndiaBIX: Group Discussion Topics",
     "url": "https://www.indiabix.com/group-discussion/topics-with-answers/",
     "type": "practice",
+    "free": true
+  },
+  {
+    "skillSlug": "rag",
+    "title": "Retrieval-Augmented Generation overview (Azure AI Search)",
+    "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "rag",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "vector-databases",
+    "title": "Vector database concepts",
+    "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/vector-database",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "vector-databases",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "llm-apis",
+    "title": "Azure OpenAI documentation",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "llm-apis",
+    "title": "AI Engineer Roadmap",
+    "url": "https://roadmap.sh/ai-engineer",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "xgboost",
+    "title": "Kaggle: Intermediate Machine Learning (XGBoost)",
+    "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "type": "course",
+    "free": true
+  },
+  {
+    "skillSlug": "xgboost",
+    "title": "XGBoost algorithm explained",
+    "url": "https://www.geeksforgeeks.org/machine-learning/xgboost/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "prisma",
+    "title": "Next.js: fetching data with an ORM",
+    "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "prisma",
+    "title": "Node.js roadmap",
+    "url": "https://roadmap.sh/nodejs",
+    "type": "roadmap",
+    "free": true
+  },
+  {
+    "skillSlug": "neo4j",
+    "title": "Introduction to Neo4j",
+    "url": "https://www.geeksforgeeks.org/dbms/neo4j-introduction/",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "gsap",
+    "title": "MDN: Using CSS animations",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations/Using_CSS_animations",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "gsap",
+    "title": "MDN: Web Animations API",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API",
+    "type": "docs",
+    "free": true
+  },
+  {
+    "skillSlug": "nextauth",
+    "title": "Next.js authentication guide",
+    "url": "https://nextjs.org/docs/app/guides/authentication",
+    "type": "docs",
     "free": true
   }
 ]

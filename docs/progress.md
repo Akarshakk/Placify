@@ -84,3 +84,34 @@
 
 **MANUAL**
 - None new.
+
+## Phase 7.1 — Taxonomy fix + storyline
+**Status:** done
+
+**Built**
+- `normalizeSkill` strips versions and qualifiers after an exact lookup misses ("Next.js 16" → nextjs, "Python 3.11"/"python3" → python, "Gemini 2.0 Flash" → llm-apis, "Java 17+" → java). Exact aliases still win first, so "HTML5", "ES6" and "Dynamic Programming" are unchanged. New unit test: `tests/unit/taxonomy.test.ts`.
+- `data/skills.json` (169 → 177): `llm-orchestration` (the old `langchain` skill, renamed; aliases langchain/langgraph/langgraph.js/llamaindex), `rag`, `vector-databases` (pinecone/chroma/weaviate/faiss/qdrant/pgvector/milvus), `llm-apis` (gemini api/openai api/google gemini/anthropic api/gemini/openai…), `xgboost`, `prisma`, `neo4j`, `gsap`, `nextauth`. Each one has package/file detect rules. LLM provider SDKs now prove `llm-apis`; `generative-ai` keeps `ai`/`transformers`.
+- `sql` gets a `files: [".sql"]` detect rule. Rahul's `db_schema.sql` now verifies SQL.
+- Resources: 15 new links, all on allowed domains and all returning HTTP 200. Role weights added (all `required: false`): data-scientist-ml (xgboost, llm-apis, rag, vector-databases, llm-orchestration), fullstack (prisma, nextauth, llm-apis), frontend (gsap), backend (prisma, neo4j, llm-apis), data-analyst (xgboost).
+- `load:static` renames the `langchain` DB row in place to `llm-orchestration`, so skill ids and student rows survive.
+- Storyline: Rahul's seeded mock now has `weak_topics = ["docker", "problem-solving"]` with interview Docker at 35%. His path therefore starts with a Docker node. Docker stays claimed because his repos have no Dockerfile.
+
+**Re-seed keeps Rahul's real verified state (item 4)**
+- `npm run seed` takes a snapshot of Rahul's `owner_verified` sources and their evidence before the wipe. After inserting, it restores both (same ids) and runs `recomputeStudentSkills`. Result after the re-seed: github/leetcode/codeforces and 14 evidence rows restored, 38 skills verified, SQL verified, Docker claimed. His resume source is not owner-verified, so it is not kept.
+
+**Privacy (item 5)**
+- Rahul's resume-import evidence in the DB held a real email and phone number in `meta`. Both were scrubbed, and the cached resume LLM output was deleted. The resume extractor no longer asks for email or phone, so they are never extracted, cached or stored.
+- `data/fixtures/codeforces/aktheboss.json` held a real name, college and city. These are blanked, and `record:fixtures` now blanks `profileFields` on every recording. Ownership checks always fetch live, so a blank fixture can never cause a false verify.
+- No resume fixture or test file exists. A scan of the tracked files found no other real emails or phone numbers.
+
+**Other fix**
+- `market_trends` piled up on every re-seed (1428 rows for 480 distinct): the ids shift whenever the RNG sequence changes, so upsert-by-id duplicated rows. The seed now replaces its own `source='seed'` rows. Back to 480.
+
+**Tests**
+- validate:data ✅, typecheck ✅, lint ✅, test:unit ✅ 50/50, test:rls ✅ ALL PASS, test:api ✅ 83/83. In test:api, the "github sync → recompute" check no longer requires `skillsChanged > 0`, because Rahul's skills can already be current.
+
+**For Phase 11 (do not forget)**
+- `data/project-briefs.json` must include a **docker** brief, e.g. "Containerise one of your projects: Dockerfile + docker-compose.yml", with detect `files: ["Dockerfile", "docker-compose.yml", "compose.yaml"]`. That is the live "new proof" moment: Rahul pushes a Dockerfile and Docker flips from claimed to verified.
+
+**MANUAL**
+- None new.

@@ -65,8 +65,7 @@ export async function parseLinkedinPdf(buf: Uint8Array): Promise<LinkedinImport>
 
 const ResumeSchema = z.object({
   name: str,
-  email: str.optional(),
-  phone: str.optional(),
+  // No email/phone: contact details are never extracted, cached or stored (privacy).
   education: z.array(z.object({ institute: str, degree: str.optional(), year: str.optional(), score: str.optional() })),
   skills: z.array(str),
   projects: z.array(z.object({ title: str, description: str.optional(), tech: z.array(str), url: str.optional() })),
@@ -79,7 +78,7 @@ export async function parseResume(buf: Uint8Array): Promise<ResumeImport> {
   const text = await pdfText(buf);
   return generateJSON({
     system: "You extract structured data from a student's resume. Copy values verbatim from the text; never invent anything. Use empty arrays for missing sections.",
-    prompt: `Resume text:\n"""\n${text}\n"""\nExtract name, email, phone, education, skills (technology/skill names only), projects (with tech used), experience and certifications.`,
+    prompt: `Resume text:\n"""\n${text}\n"""\nExtract name, education, skills (technology/skill names only), projects (with tech used), experience and certifications.`,
     schema: ResumeSchema,
     cacheKey: `resume:${fileHash(buf)}`,
   });

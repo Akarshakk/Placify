@@ -188,6 +188,21 @@
         "slug": "microservices",
         "weight": 0.3,
         "required": false
+      },
+      {
+        "slug": "prisma",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "neo4j",
+        "weight": 0.2,
+        "required": false
+      },
+      {
+        "slug": "llm-apis",
+        "weight": 0.3,
+        "required": false
       }
     ],
     "codingProblemTags": [
@@ -286,6 +301,11 @@
         "slug": "figma",
         "weight": 0.2,
         "required": false
+      },
+      {
+        "slug": "gsap",
+        "weight": 0.3,
+        "required": false
       }
     ],
     "codingProblemTags": [
@@ -383,6 +403,21 @@
         "slug": "data-structures",
         "weight": 0.5,
         "required": false
+      },
+      {
+        "slug": "prisma",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "nextauth",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "llm-apis",
+        "weight": 0.3,
+        "required": false
       }
     ],
     "codingProblemTags": [
@@ -466,6 +501,11 @@
         "slug": "communication",
         "weight": 0.6,
         "required": true
+      },
+      {
+        "slug": "xgboost",
+        "weight": 0.2,
+        "required": false
       }
     ],
     "codingProblemTags": [
@@ -560,6 +600,31 @@
       },
       {
         "slug": "mlops",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "xgboost",
+        "weight": 0.5,
+        "required": false
+      },
+      {
+        "slug": "llm-apis",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "rag",
+        "weight": 0.4,
+        "required": false
+      },
+      {
+        "slug": "vector-databases",
+        "weight": 0.3,
+        "required": false
+      },
+      {
+        "slug": "llm-orchestration",
         "weight": 0.3,
         "required": false
       }

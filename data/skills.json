@@ -135,6 +135,21 @@
     }
   },
   {
+    "slug": "gsap",
+    "name": "GSAP",
+    "category": "frontend",
+    "aliases": [
+      "greensock",
+      "gsap animations"
+    ],
+    "detect": {
+      "packages": [
+        "gsap",
+        "@gsap/react"
+      ]
+    }
+  },
+  {
     "slug": "bootstrap",
     "name": "Bootstrap",
     "category": "frontend",
@@ -696,6 +711,24 @@
     }
   },
   {
+    "slug": "nextauth",
+    "name": "NextAuth.js / Auth.js",
+    "category": "backend",
+    "aliases": [
+      "next-auth",
+      "next auth",
+      "auth.js",
+      "authjs"
+    ],
+    "detect": {
+      "packages": [
+        "next-auth",
+        "@auth/core",
+        "@auth/prisma-adapter"
+      ]
+    }
+  },
+  {
     "slug": "kafka",
     "name": "Apache Kafka",
     "category": "backend",
@@ -756,6 +789,9 @@
       ],
       "leetcodeTags": [
         "database"
+      ],
+      "files": [
+        ".sql"
       ]
     }
   },
@@ -870,12 +906,31 @@
     }
   },
   {
+    "slug": "neo4j",
+    "name": "Neo4j",
+    "category": "backend",
+    "aliases": [
+      "cypher",
+      "neo4j graph database",
+      "graph database"
+    ],
+    "detect": {
+      "packages": [
+        "neo4j",
+        "neo4j-driver",
+        "py2neo"
+      ],
+      "files": [
+        ".cypher"
+      ]
+    }
+  },
+  {
     "slug": "orm",
     "name": "ORMs",
     "category": "backend",
     "aliases": [
       "orms",
-      "prisma",
       "sequelize",
       "typeorm",
       "sqlalchemy"
@@ -888,6 +943,23 @@
         "typeorm",
         "sqlalchemy",
         "drizzle-orm"
+      ]
+    }
+  },
+  {
+    "slug": "prisma",
+    "name": "Prisma",
+    "category": "backend",
+    "aliases": [
+      "prisma orm"
+    ],
+    "detect": {
+      "packages": [
+        "prisma",
+        "@prisma/client"
+      ],
+      "files": [
+        "schema.prisma"
       ]
     }
   },
@@ -1567,11 +1639,9 @@
     ],
     "detect": {
       "packages": [
-        "openai",
-        "@google/genai",
-        "@anthropic-ai/sdk",
-        "anthropic",
-        "ai"
+        "ai",
+        "@ai-sdk/react",
+        "transformers"
       ]
     }
   },
@@ -1585,19 +1655,136 @@
     "detect": {}
   },
   {
-    "slug": "langchain",
-    "name": "LangChain & RAG",
+    "slug": "llm-orchestration",
+    "name": "LLM Orchestration (LangChain/LangGraph)",
     "category": "data_ml",
     "aliases": [
-      "langchain & rag",
-      "rag",
-      "retrieval augmented generation"
+      "langchain",
+      "langgraph",
+      "langgraph.js",
+      "llamaindex",
+      "llama index",
+      "llm orchestration"
     ],
     "detect": {
       "packages": [
         "langchain",
         "@langchain/core",
-        "llama-index"
+        "@langchain/community",
+        "@langchain/openai",
+        "@langchain/google-genai",
+        "langgraph",
+        "@langchain/langgraph",
+        "llama-index",
+        "llamaindex",
+        "langchain-core",
+        "langchain-community"
+      ]
+    }
+  },
+  {
+    "slug": "rag",
+    "name": "Retrieval-Augmented Generation (RAG)",
+    "category": "data_ml",
+    "aliases": [
+      "retrieval augmented generation",
+      "retrieval-augmented generation",
+      "rag pipeline"
+    ],
+    "detect": {
+      "packages": [
+        "langchain-text-splitters",
+        "@langchain/textsplitters",
+        "sentence-transformers",
+        "ragas",
+        "llama-index-core"
+      ],
+      "files": [
+        "rag/",
+        "retriever.py",
+        "ingest.py"
+      ]
+    }
+  },
+  {
+    "slug": "vector-databases",
+    "name": "Vector Databases",
+    "category": "data_ml",
+    "aliases": [
+      "vector database",
+      "vector db",
+      "pinecone",
+      "chroma",
+      "chromadb",
+      "weaviate",
+      "faiss",
+      "qdrant",
+      "pgvector",
+      "milvus"
+    ],
+    "detect": {
+      "packages": [
+        "pinecone",
+        "pinecone-client",
+        "@pinecone-database/pinecone",
+        "chromadb",
+        "weaviate-client",
+        "weaviate-ts-client",
+        "faiss-cpu",
+        "faiss-gpu",
+        "qdrant-client",
+        "@qdrant/js-client-rest",
+        "pgvector",
+        "pymilvus"
+      ]
+    }
+  },
+  {
+    "slug": "llm-apis",
+    "name": "LLM APIs (Gemini/OpenAI/Anthropic)",
+    "category": "data_ml",
+    "aliases": [
+      "gemini api",
+      "openai api",
+      "google gemini",
+      "anthropic api",
+      "gemini",
+      "openai",
+      "claude api",
+      "llm api",
+      "llm apis",
+      "groq api"
+    ],
+    "detect": {
+      "packages": [
+        "openai",
+        "@google/genai",
+        "@google/generative-ai",
+        "google-generativeai",
+        "google-genai",
+        "anthropic",
+        "@anthropic-ai/sdk",
+        "groq",
+        "groq-sdk",
+        "@ai-sdk/openai",
+        "@ai-sdk/google",
+        "@ai-sdk/anthropic"
+      ]
+    }
+  },
+  {
+    "slug": "xgboost",
+    "name": "XGBoost",
+    "category": "data_ml",
+    "aliases": [
+      "xgb",
+      "gradient boosting",
+      "lightgbm"
+    ],
+    "detect": {
+      "packages": [
+        "xgboost",
+        "lightgbm"
       ]
     }
   },

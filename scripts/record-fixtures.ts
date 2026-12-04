@@ -23,7 +23,9 @@ async function main() {
       continue;
     }
     try {
-      const { source, ...data } = await fn(handle);
+      const { source, ...data } = await fn(handle) as { source: string; profileFields?: Record<string, string> };
+      // Privacy: never commit real names / college / city. Ownership checks always fetch live, never from fixtures.
+      if (data.profileFields) data.profileFields = Object.fromEntries(Object.keys(data.profileFields).map((k) => [k, ""]));
       if (source !== "live") throw new Error("live fetch failed (got fixture)");
       await mkdir(`data/fixtures/${name}`, { recursive: true });
       const file = `data/fixtures/${name}/${handle.toLowerCase()}.json`;
