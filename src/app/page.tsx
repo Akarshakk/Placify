@@ -34,13 +34,7 @@ const STATS = [
   { count: "100", suffix: "%", label: "Agent actions written to the audit log" },
 ];
 
-// Collage: each photo drifts at its own speed (ScrollSmoother data-speed) for depth.
-const GALLERY = [
-  { photo: PHOTOS.coding, speed: "0.9" },
-  { photo: PHOTOS.interview, speed: "1.08" },
-  { photo: PHOTOS.friends, speed: "0.94" },
-  { photo: PHOTOS.exam, speed: "1.12" },
-];
+const GALLERY = [PHOTOS.coding, PHOTOS.interview, PHOTOS.friends, PHOTOS.exam];
 
 const VOICES = [
   {
@@ -64,191 +58,172 @@ const FOOT = [
 ];
 
 export default function Home() {
-  const header = (
-    <header className={s.header} data-header>
-      <div className={`${s.container} ${s.headerInner}`}>
-        <Logo />
-        <nav aria-label="Main" className={s.nav}>
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href}>
-              {n.label}
-            </a>
-          ))}
-        </nav>
-        <div className={s.headerActions}>
-          <Link href="/login" className={s.login}>
-            Log in
-          </Link>
-          <Link href="/signup" className={`${s.btn} ${s.btnInk} ${s.btnSm}`}>
-            Sign up
-          </Link>
-        </div>
-      </div>
-    </header>
-  );
-
   return (
-    <LandingMotion header={header}>
-      <main>
-        {/* ── Hero: type first ── */}
-        <section className={s.hero} aria-labelledby="hero-title">
-          <div className={s.container} data-hero>
-            <h1 id="hero-title" className={s.heroTitle}>
-              <span className={s.mask}>
-                <span data-hero-line>Skills you can prove.</span>
-              </span>
-              <span className={`${s.mask} ${s.heroLine2}`}>
-                <span data-hero-line>Placements you can explain.</span>
-              </span>
-            </h1>
-            <div className={s.heroFoot}>
-              <p data-hero-fade className={s.heroText}>
-                CampusSync turns repos, contests and certificates into a verified skill profile, then runs eligibility,
-                drives and shortlists. A T&amp;P officer approves every decision that affects a student.
-              </p>
-              <div data-hero-fade className={s.heroActions}>
-                <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
-                  Create student account
-                </Link>
-                <a href="#platform" className={s.watch}>
-                  <Play size={34} />
-                  See how it works
-                </a>
-              </div>
-            </div>
+    <LandingMotion>
+      <header className={s.header}>
+        <div className={`${s.container} ${s.headerInner}`}>
+          <Logo />
+          <nav aria-label="Main" className={s.nav}>
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href}>
+                {n.label}
+              </a>
+            ))}
+          </nav>
+          <div className={s.headerActions}>
+            <Link href="/login" className={s.login}>
+              Log in
+            </Link>
+            <Link href="/signup" className={`${s.btn} ${s.btnGold} ${s.btnSm}`}>
+              Sign up
+            </Link>
           </div>
-        </section>
+        </div>
+      </header>
 
-        {/* ── The photo opens from a window to full bleed; the pillars rise over it ── */}
-        <section className={s.window} aria-label="What CampusSync stands for" data-window>
-          <div className={s.windowFrame} data-window-frame>
+      <main>
+        <section className={s.hero} aria-labelledby="hero-title">
+          <div className={s.heroMedia}>
             <Image
-              data-window-img
+              data-hero-photo
               src={sized(PHOTOS.classroom.src, 2400)}
               alt={PHOTOS.classroom.alt}
               fill
               unoptimized
               loading="eager"
               fetchPriority="high"
-              className={s.windowImg}
+              className={s.heroImg}
             />
-            <div className={s.windowShade} aria-hidden="true" />
           </div>
-          <div className={s.container}>
-            <ul className={s.pillars} data-pillars>
-              {PILLARS.map(({ icon: Icon, title, text }) => (
-                <li key={title} data-pillar>
-                  <Icon size={28} className={s.goldIcon} />
-                  <h2>{title}</h2>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
+          <div className={s.heroShade} aria-hidden="true" />
+
+          <div className={`${s.container} ${s.heroInner}`} data-hero>
+            <h1 id="hero-title" className={s.heroTitle}>
+              <span className={s.mask}><span data-hero-line>Skills you can prove.</span></span>
+              <span className={s.mask}><span data-hero-line>Placements you can explain.</span></span>
+            </h1>
+            <p data-hero-fade className={s.heroText}>
+              CampusSync turns repos, contests and certificates into a verified skill profile, then runs eligibility,
+              drives and shortlists. A T&amp;P officer approves every decision that affects a student.
+            </p>
+            <div data-hero-fade className={s.heroActions}>
+              <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
+                Create student account
+              </Link>
+              <a href="#platform" className={s.watch}>
+                <Play size={36} />
+                See how it works
+              </a>
+            </div>
           </div>
         </section>
 
-        {/* ── Statement: words fill in as you read ── */}
-        <section id="platform" className={s.statement} aria-labelledby="platform-title">
-          <div id="students" className={s.container}>
-            <h2 id="platform-title" className={s.kicker} data-reveal>
+        <section className={`${s.container} ${s.pillarsWrap}`} aria-label="What CampusSync stands for" data-pillars>
+          <ul className={s.pillars}>
+            {PILLARS.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <Icon size={30} className={s.goldIcon} />
+                <h2>{title}</h2>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="platform" className={`${s.container} ${s.platform}`} aria-labelledby="platform-title">
+          <div id="students" className={s.platformCopy}>
+            <span className={s.rule} aria-hidden="true" />
+            <h2 id="platform-title" className={s.h2}>
               Real proof.
               <br />
               Ready before the drive.
             </h2>
-            <p className={s.statementText} data-highlight>
-              Students link what they have <mark>already built</mark> and practise with <mark>mock drives</mark>. Officers
-              see which skills <mark>the batch is missing</mark> while there is still time to train.
+            <p>
+              Students link what they have already built and practise with mock drives. Officers see which skills
+              the batch is missing while there is still time to train.
             </p>
-            <Link href="/signup" className={`${s.btn} ${s.btnInk}`} data-fade>
+            <Link href="/signup" className={`${s.btn} ${s.btnNavy}`}>
               Get started
             </Link>
           </div>
-        </section>
-
-        {/* ── Dark chapter: the platform slides sideways, then the numbers count up ── */}
-        <section className={s.dark} aria-label="The platform">
-          <div className={s.track} data-track>
-            <ul className={s.programs} data-track-inner>
-              {PROGRAMS.map(({ icon: Icon, title, text }) => (
-                <li key={title} className={s.program}>
-                  <Icon size={30} className={s.goldIcon} />
+          <ul className={s.programs}>
+            {PROGRAMS.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <Icon size={26} className={s.goldIcon} />
+                <div>
                   <h3>{title}</h3>
                   <p>{text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={s.container} aria-label="Key numbers">
-            <ul className={s.stats}>
-              {STATS.map((st) => (
-                <li key={st.label} data-stat>
-                  <strong data-count={st.count} data-suffix={st.suffix}>
-                    {st.count}
-                    {st.suffix}
-                  </strong>
-                  <span>{st.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {/* ── Officers: a collage with depth ── */}
+        <section className={s.container} aria-label="Key numbers">
+          <ul className={s.stats}>
+            {STATS.map((st) => (
+              <li key={st.label}>
+                <strong data-count={st.count} data-suffix={st.suffix}>
+                  {st.count}
+                  {st.suffix}
+                </strong>
+                <span>{st.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="officers" className={`${s.container} ${s.community}`} aria-labelledby="community-title">
-          <div className={s.collage}>
-            {GALLERY.map(({ photo, speed }) => (
-              <figure key={photo.src} className={s.frame} data-speed={speed} data-clip>
-                <Image src={sized(photo.src, 900)} alt={photo.alt} fill unoptimized className={s.frameImg} />
+          <div className={s.gallery}>
+            {GALLERY.map((p) => (
+              <figure key={p.src} className={s.frame}>
+                <Image data-parallax src={sized(p.src, 900)} alt={p.alt} fill unoptimized className={s.frameImg} />
               </figure>
             ))}
           </div>
           <div className={s.communityCopy}>
-            <h2 id="community-title" className={s.h2} data-reveal>
+            <span className={s.rule} aria-hidden="true" />
+            <h2 id="community-title" className={s.h2}>
               One placement season.
               <br />
               One shared calendar.
             </h2>
-            <p className={s.communityText} data-highlight>
-              From the first commit to the final offer, students, officers and recruiters work from the same record.
-              Drives don&apos;t clash, shortlists carry their reasons, and every approval is logged.
+            <p>
+              From the first commit to the final offer, students, officers and recruiters work from the same
+              record. Drives don&apos;t clash, shortlists carry their reasons, and every approval is logged.
             </p>
-            <Link href="/login" className={`${s.btn} ${s.btnGold}`} data-fade>
+            <Link href="/login" className={`${s.btn} ${s.btnGold}`}>
               Log in to your workspace
             </Link>
           </div>
         </section>
 
-        {/* ── Voices: the quotes stack as you scroll ── */}
-        <section id="voices" className={s.voices} aria-labelledby="voices-title">
-          <div className={s.container}>
-            <h2 id="voices-title" className={`${s.h2} ${s.center}`} data-reveal>
-              How it feels to use
-            </h2>
-          </div>
-          <div className={s.stackWrap} data-stack>
-            <ul className={s.stack}>
-              {VOICES.map((v) => (
-                <li key={v.who} className={s.quoteCard} data-card>
-                  <span className={s.quoteMark} aria-hidden="true">
-                    &ldquo;
-                  </span>
-                  <blockquote>{v.quote}</blockquote>
-                  <p>{v.who}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className={`${s.container} ${s.note}`}>Walkthroughs of the prototype&apos;s demo journeys, not customer testimonials.</p>
+        <section id="voices" className={`${s.container} ${s.voices}`} aria-labelledby="voices-title">
+          <h2 id="voices-title" className={`${s.h2} ${s.center}`}>
+            How it feels to use
+          </h2>
+          <ul className={s.quotes}>
+            {VOICES.map((v) => (
+              <li key={v.who}>
+                <span className={s.quoteMark} aria-hidden="true">
+                  &ldquo;
+                </span>
+                <blockquote>{v.quote}</blockquote>
+                <p>{v.who}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={s.note}>Walkthroughs of the prototype&apos;s demo journeys, not customer testimonials.</p>
         </section>
 
-        {/* ── Closing call ── */}
         <section className={s.container} aria-labelledby="cta-title">
-          <div className={s.cta} data-cta>
-            <CampusSyncMark size={54} tone="light" />
-            <h2 id="cta-title">Placement season starts early. So should the proof.</h2>
-            <p>Students can sign up today. Officers and recruiters get access from their placement cell.</p>
-            <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
+          <div className={s.cta}>
+            <CampusSyncMark size={50} tone="ink" />
+            <div>
+              <h2 id="cta-title">Placement season starts early. So should the proof.</h2>
+              <p>Students can sign up today. Officers and recruiters get access from their placement cell.</p>
+            </div>
+            <Link href="/signup" className={`${s.btn} ${s.btnWhite}`}>
               Create student account
             </Link>
           </div>
