@@ -946,6 +946,83 @@ async function main() {
     check("existing /api/officer/reports/export/naac still works", (await download("officer@sie.demo", "/api/officer/reports/export/naac")).status === 200);
     }
 
+    // ── Phase 17A: recruiter access, search, profile views, shortlist proposals, requirements (≤ 1 live LLM call).
+    // A throwaway qtest.* recruiter of Nimbus and a "[TEST]" drive; both are removed by the teardown.
+    {
+      const p17Drive = await testDrive("[TEST] Recruiter search", nimbusReal, [[b27]]);
+      const recEmail = qmail("rsearch");
+      const recInv = await api("officer@sie.demo", "POST", "/api/officer/recruiters/invite", { email: recEmail, company_id: nimbusReal.company_id, drive_ids: [] });
+      const recId = recInv.body.data?.recruiter_id as string;
+      await admin.auth.admin.updateUserById(recId, { password: env.DEMO_PASSWORD, email_confirm: true });
+      const testerSkill = ((await admin.from("student_skills").select("state, explanation, skills(slug)").eq("student_id", testerId).eq("state", "verified")).data ?? [])
+        .find((k) => (k.explanation as { evidence?: { type: string; url: string | null }[] } | null)?.evidence?.some((e) => ["repo", "leetcode", "codeforces", "badge", "cert"].includes(e.type) && e.url));
+      const slug = (testerSkill?.skills as unknown as { slug: string } | undefined)?.slug ?? "sql";
+      const nimbusCo = nimbusReal.company_id;
+      const search = (q: string) => api(recEmail, "GET", `/api/recruiter/search?${q}`);
+
+      check("17: recruiter without drive access → 0 results", recInv.status === 201 && (await search(`skills=${slug}`)).body.data?.total === 0);
+      check("17: grant access — student → 403, other college's officer → 404",
+        (await api(TESTER, "POST", `/api/officer/recruiters/${recId}/access`, { drive_id: p17Drive.id, grant: true })).status === 403
+        && (await api("officer@wit.demo", "POST", `/api/officer/recruiters/${recId}/access`, { drive_id: p17Drive.id, grant: true })).status === 404);
+      const grant = await api("officer@sie.demo", "POST", `/api/officer/recruiters/${recId}/access`, { drive_id: p17Drive.id, grant: true });
+      const grantAudit = (await admin.from("audit_log").select("id").eq("action", "recruiter_access_granted").eq("entity_id", recId)).data ?? [];
+      check("POST /api/officer/recruiters/:id/access grant → 200 + audited", grant.status === 200 && grant.body.data.granted === true && grantAudit.length === 1, grant.body);
+      const rDrives = await api(recEmail, "GET", "/api/recruiter/drives");
+      check("GET /api/recruiter/drives lists the granted drive with its college", rDrives.status === 200 && rDrives.body.data.length === 1
+        && rDrives.body.data[0].id === p17Drive.id && /Sanghvi/.test(rDrives.body.data[0].college), rDrives.body.data);
+
+      await api(TESTER, "PUT", `/api/students/me/share-consents/${nimbusCo}`, { granted: false });
+      const noConsent = await search(`skills=${slug}&drive_id=${p17Drive.id}`);
+      check("17: access but no share consent → tester not in results", noConsent.status === 200 && !noConsent.body.data.results.some((r: { id: string }) => r.id === testerId), noConsent.body.data?.total);
+      await api(TESTER, "PUT", `/api/students/me/share-consents/${nimbusCo}`, { granted: true });
+      const found = await search(`skills=${slug},kubernetes&minConfidence=0.3&drive_id=${p17Drive.id}&limit=100`);
+      const me = found.body.data?.results?.find((r: { id: string }) => r.id === testerId);
+      check("17: grant + consent → tester found with why, matchPct and public evidence", found.status === 200 && me?.matchedVerified?.[0]?.slug === slug
+        && /^https?:\/\//.test(me.matchedVerified[0].topEvidence?.url ?? "") && /requested skills verified with proof/.test(me.why) && typeof me.matchPct === "number"
+        && typeof found.body.data.sortExplanation === "string", me ?? found.body);
+      const ranked = found.body.data?.results ?? [];
+      check("17: sorted by verified count then mean confidence; no gender/category/dob in results", ranked.every((r: { matchedVerified: unknown[]; meanConfidence: number }, i: number) => i === 0
+        || ranked[i - 1].matchedVerified.length > r.matchedVerified.length || (ranked[i - 1].matchedVerified.length === r.matchedVerified.length && ranked[i - 1].meanConfidence >= r.meanConfidence))
+        && ranked.every((r: Record<string, unknown>) => !["gender", "category", "dob", "email"].some((k) => k in r)));
+      const decs = (await admin.from("eligibility_decisions").select("student_id, eligible").eq("drive_id", p17Drive.id).in("student_id", ranked.map((r: { id: string }) => r.id))).data ?? [];
+      check("17: drive_id → only students eligible for that drive", ranked.length > 0 && ranked.every((r: { id: string }) => decs.some((d) => d.student_id === r.id && d.eligible)));
+      check("17: filtering on gender → 400; unknown skill → 400; student → 403", (await search("skills=sql&gender=F")).status === 400
+        && (await search("skills=basket-weaving")).status === 400 && (await api(TESTER, "GET", "/api/recruiter/search?skills=sql")).status === 403);
+
+      const prof = await api(recEmail, "GET", `/api/recruiter/students/${testerId}`);
+      check("GET /api/recruiter/students/:id: verified skills with explanations, public evidence only", prof.status === 200 && prof.body.data.verifiedSkills.some((k: { slug: string; summary: string }) => k.slug === slug && k.summary)
+        && prof.body.data.evidence.every((e: { type: string }) => !["upload", "mentor", "resume"].includes(e.type)) && !Object.keys(prof.body.data.student).some((k) => ["gender", "category", "dob", "email", "roll_no"].includes(k)), prof.body);
+      const priv = await api(TESTER, "GET", "/api/students/me/privacy");
+      check("17: profile view shows on the student's privacy page (company + time)", priv.body.data?.profileViews?.[0]?.company === "Nimbus Systems"
+        && Date.now() - Date.parse(priv.body.data.profileViews[0].viewedAt) < 5 * 60_000, priv.body.data?.profileViews?.slice(0, 2));
+      check("17: profile_viewed audited", ((await admin.from("audit_log").select("id").eq("action", "profile_viewed").eq("entity_id", testerId).eq("actor_id", recId)).data ?? []).length === 1);
+      const hidden = (await admin.from("students").select("id").eq("college_id", sieId).eq("batch", 2027).neq("id", rahulId).neq("id", testerId)
+        .not("id", "in", `(${((await admin.from("share_consents").select("student_id").eq("company_id", nimbusCo).eq("granted", true)).data ?? []).map((x) => x.student_id).join(",")})`).limit(1).single()).data!.id as string;
+      check("17: a student who didn't consent → 404", (await api(recEmail, "GET", `/api/recruiter/students/${hidden}`)).status === 404);
+
+      await admin.from("applications").insert({ college_id: sieId, student_id: testerId, drive_id: p17Drive.id, stage: "applied" });
+      const sl = await api(recEmail, "POST", `/api/recruiter/drives/${p17Drive.id}/shortlist`, { student_ids: [testerId, hidden], note: "Strong verified skills" });
+      const slRow = sl.body.data ? (await admin.from("approvals").select("type, status, proposed_by, payload").eq("id", sl.body.data.approval_id).single()).data : null;
+      check("POST /api/recruiter/drives/:id/shortlist → pending 'shortlist' approval by recruiter:<id>; non-consented id skipped", sl.status === 201
+        && slRow?.type === "shortlist" && slRow.status === "pending" && slRow.proposed_by === `recruiter:${recId}` && sl.body.data.skipped.includes(hidden)
+        && JSON.stringify(sl.body.data.proposed) === JSON.stringify([testerId]), { body: sl.body, slRow });
+      const stageBefore = (await admin.from("applications").select("stage").eq("drive_id", p17Drive.id).eq("student_id", testerId).single()).data!.stage;
+      const dec = await api("officer@sie.demo", "POST", `/api/approvals/${sl.body.data?.approval_id}/decide`, { decision: "approved" });
+      const stageAfter = (await admin.from("applications").select("stage").eq("drive_id", p17Drive.id).eq("student_id", testerId).single()).data!.stage;
+      check("17: nothing changes until the officer approves; approval runs the Phase 9 executor → shortlisted", stageBefore === "applied" && dec.status === 200 && stageAfter === "shortlisted", { stageBefore, stageAfter, dec: dec.body });
+      check("17: shortlist on a drive without access → 404", (await api("recruiter@nimbus.demo", "POST", `/api/recruiter/drives/${p17Drive.id}/shortlist`, { student_ids: [testerId] })).status === 404);
+
+      const reqText = "We need backend engineers comfortable with SQL, Python and REST APIs; Docker is a plus. Freshers with strong projects are welcome. CTC 9 LPA.";
+      const rq = await api(recEmail, "POST", `/api/recruiter/drives/${p17Drive.id}/requirements`, { text: reqText });
+      if (rq.body.data?.jd?.id) cleanup.push(() => admin.from("jds").delete().eq("id", rq.body.data.jd.id));
+      check("POST /api/recruiter/drives/:id/requirements → jds row with extracted skills (1 LLM call)", rq.status === 201
+        && rq.body.data.jd.extracted.skills.some((k: { slug: string }) => k.slug === "sql"), rq.body);
+
+      const revoke = await api("officer@sie.demo", "POST", `/api/officer/recruiters/${recId}/access`, { drive_id: p17Drive.id, grant: false });
+      check("17: revoke → drive gone, search with it → 404, search → 0", revoke.status === 200 && (await api(recEmail, "GET", "/api/recruiter/drives")).body.data?.length === 0
+        && (await search(`skills=${slug}&drive_id=${p17Drive.id}`)).status === 404 && (await search(`skills=${slug}`)).body.data?.total === 0);
+    }
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {
