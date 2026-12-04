@@ -158,6 +158,9 @@ export async function naacWorkbook(ctx: Ctx) {
     for (const a of data ?? []) if (!hashes.has(a.entity_id as string)) hashes.set(a.entity_id as string, { id: a.id as number, hash: a.hash as string });
   }
 
+  // Seeded/imported offers have no row-level audit entry; they link to the college's SEED entry, which is in the chain too.
+  const { data: seed } = await ctx.db.from("audit_log").select("id, hash").eq("action", "SEED").order("id", { ascending: false }).limit(1).maybeSingle();
+
   const wb = XLSX.utils.book_new();
   const note = (y: { batch: number }) => (y.batch === current ? `${academicYear(y.batch)} (season in progress)` : academicYear(y.batch));
 
@@ -267,7 +270,7 @@ export async function naacWorkbook(ctx: Ctx) {
       [
         ["Evidence: each offer recorded in the system, with its audit entry. Verify the chain in Audit log → Check the chain."],
         [],
-        ["Student", "Roll no.", "Batch", "Company", "Package (LPA)", "Accepted", "Offer id", "Application id", "Audit entry", "Audit hash"],
+        ["Student", "Roll no.", "Batch", "Company", "Package (LPA)", "Accepted", "Offer id", "Application id", "Audit entry", "Audit hash", "Audit source"],
         ...offers
           .filter((o) => o.applications && byId.has(o.applications.student_id))
           .map((o) => {
@@ -282,12 +285,13 @@ export async function naacWorkbook(ctx: Ctx) {
               o.accepted === null ? "Pending" : o.accepted ? "Yes" : "No",
               o.id,
               o.application_id,
-              h?.id ?? "None",
-              h?.hash ?? "No audit entry: imported or seeded before auditing",
+              h?.id ?? seed?.id ?? "None",
+              h?.hash ?? seed?.hash ?? "No audit entry",
+              h ? "offer record" : seed ? "seed import (bulk entry)" : "none",
             ];
           }),
       ],
-      [26, 16, 8, 24, 14, 10, 38, 38, 12, 66],
+      [26, 16, 8, 24, 14, 10, 38, 38, 12, 66, 22],
     ),
     "Evidence",
   );

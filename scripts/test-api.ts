@@ -914,6 +914,38 @@ async function main() {
       && uxRows[0].join("|") === "College|Students|Placed|Placement %|Students with a verified skill %", uxRows);
     check("rollup.xlsx: officer → 403", (await download("officer@sie.demo", "/api/university/export/rollup.xlsx")).status === 403);
 
+    {
+    // ── Phase 15C: NAAC/NIRF workbook (parsed back), evidence → offer + audit hash, audited
+    const naacAuditBefore = (await admin.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "report_exported").eq("college_id", sieId).eq("payload->>report", "naac")).count ?? 0;
+    const nx = await download("officer@sie.demo", "/api/officer/export/naac.xlsx");
+    const nxs = nx.status === 200 ? sheets(nx.buf) : {};
+    const NAAC_SHEETS = ["5.2.1 Placement", "5.2.2 Higher studies", "5.2.3 Competitive exams", "NIRF GO", "Branch outcomes", "Evidence"];
+    check("export naac.xlsx: attachment with exactly the 6 sheets", nx.status === 200 && /attachment; filename="naac-nirf-\d{4}-\d{2}-\d{2}\.xlsx"/.test(nx.disposition)
+      && JSON.stringify(Object.keys(nxs)) === JSON.stringify(NAAC_SHEETS), Object.keys(nxs));
+    const p521 = nxs["5.2.1 Placement"] ?? [];
+    const yearRows = p521.slice(0, p521.findIndex((r) => String(r[0]).startsWith("Annex"))).filter((r) => /^20\d\d–\d\d/.test(String(r[0])));
+    const annex = p521.slice(p521.findIndex((r) => r[0] === "Year" && r[1] === "Name") + 1).filter((r) => r[1]);
+    check("NAAC 5.2.1: 2023–24, 2024–25, 2025–26 + current season; annex lists every placed student", ["2023–24", "2024–25", "2025–26"].every((y) => yearRows.some((r) => r[0] === y))
+      && yearRows.some((r) => /season in progress/.test(String(r[0]))) && annex.length === yearRows.reduce((n, r) => n + Number(r[2]), 0) && annex.every((r) => r[3] && r[4]),
+      { years: yearRows.map((r) => r[0]), annex: annex.length });
+    const nirf = (nxs["NIRF GO"] ?? []).filter((r) => /^B\.E\./.test(String(r[0])));
+    check("NIRF GO: per programme × last 3 graduated years, with median salary", new Set(nirf.map((r) => r[1])).size === 3 && nirf.length === 3 * new Set(nirf.map((r) => r[0])).size
+      && nirf.every((r) => typeof r[2] === "number" && (r[4] === null || typeof r[4] === "number")), nirf.length);
+    const ev = (nxs.Evidence ?? []).filter((r) => /^[0-9a-f-]{36}$/.test(String(r[6])));
+    const sieOffers = (await admin.from("offers").select("id", { count: "exact", head: true }).eq("college_id", sieId)).count;
+    const firstEv = ev[0] ? (await admin.from("audit_log").select("hash").eq("id", ev[0][8] as number).single()).data : null;
+    check("NAAC Evidence: every offer → offer id, application id, audit entry + hash that matches audit_log", ev.length === sieOffers && ev.length > 0
+      && ev.every((r) => /^[0-9a-f-]{36}$/.test(String(r[7])) && typeof r[8] === "number" && /^[0-9a-f]{64}$/.test(String(r[9]))) && firstEv?.hash === ev[0][9],
+      { rows: ev.length, sieOffers, first: ev[0] });
+    const naacAuditAfter = (await admin.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "report_exported").eq("college_id", sieId).eq("payload->>report", "naac")).count ?? 0;
+    check("NAAC export is audited", naacAuditAfter === naacAuditBefore + 1, { naacAuditBefore, naacAuditAfter });
+    const wx = await download("officer@wit.demo", "/api/officer/export/naac.xlsx");
+    const witEv = wx.status === 200 ? (sheets(wx.buf).Evidence ?? []).map((r) => String(r[6])) : [];
+    check("NAAC is tenant-scoped: WIT's workbook has none of SIE's offers; dept_coord → 403", wx.status === 200 && !ev.some((r) => witEv.includes(String(r[6])))
+      && (await download("coord.cse@sie.demo", "/api/officer/export/naac.xlsx")).status === 403);
+    check("existing /api/officer/reports/export/naac still works", (await download("officer@sie.demo", "/api/officer/reports/export/naac")).status === 200);
+    }
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {
