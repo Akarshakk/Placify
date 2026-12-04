@@ -78,6 +78,20 @@ async function main() {
   const idOf = async (email: string) => (await admin.from("profiles").select("id").eq("email", email).single()).data!.id as string;
   const [testerId, rahulId, coordCseId, coordTestId] = await Promise.all([TESTER, "rahul@sie.demo", "coord.cse@sie.demo", COORD].map(idOf));
 
+  // The demo DB is shared: another test:api run (another machine) uses the same test accounts, and overlapping runs break
+  // each other. Wait until no run looks active: no tester activity for 2 min, no [TEST] drives, no qtest.* accounts.
+  for (let waited = 0; ; waited += 15) {
+    const [recent, drives, qtest] = await Promise.all([
+      admin.from("audit_log").select("id", { count: "exact", head: true }).eq("actor_id", testerId).gte("created_at", new Date(Date.now() - 120_000).toISOString()),
+      admin.from("drives").select("id", { count: "exact", head: true }).like("title", "[TEST]%"),
+      admin.from("profiles").select("id", { count: "exact", head: true }).like("email", "qtest.%"),
+    ]);
+    if (!recent.count && !drives.count && !qtest.count) break;
+    if (waited >= Number(process.env.TEST_WAIT_SEC ?? 900)) throw new Error("another test:api run still looks active (tester activity / [TEST] drives / qtest accounts); run npm run test:cleanup if it died");
+    if (!waited) console.log("another test:api run looks active on the shared demo DB; waiting for it to finish…");
+    await new Promise((r) => setTimeout(r, 15_000));
+  }
+
   const snapshot: Snapshot = {
     startedAt: new Date().toISOString(),
     tester: {
@@ -858,6 +872,47 @@ async function main() {
     check("GET /api/officer/mock/summary: per-round averages, weak topics, students needing help, before-vs-after", mks.status === 200
       && ["aptitude", "coding", "interview"].every((r) => typeof mks.body.data.avgPerRound[r] === "number") && mks.body.data.topWeakTopics.length > 0
       && mks.body.data.needingHelp.every((x: { latest_pct: number }) => x.latest_pct < 50) && typeof mks.body.data.beforeVsAfter.retakers === "number", mks.body.data?.avgPerRound);
+
+    // ── Phase 15B: Excel + PDF exports (attachments, audited; parsed back with xlsx). Read-only apart from audit rows.
+    const XLSX = await import("xlsx");
+    const download = async (email: string, path: string) => {
+      const res = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await login(email)}` } });
+      return { status: res.status, type: res.headers.get("content-type") ?? "", disposition: res.headers.get("content-disposition") ?? "", buf: Buffer.from(await res.arrayBuffer()) };
+    };
+    const sheets = (buf: Buffer) => {
+      const wb = XLSX.read(buf);
+      return Object.fromEntries(wb.SheetNames.map((n) => [n, XLSX.utils.sheet_to_json<(string | number | null)[]>(wb.Sheets[n], { header: 1, defval: null })]));
+    };
+    const exportsBefore = (await admin.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "report_exported").eq("college_id", sieId)).count ?? 0;
+    const hx = await download("officer@sie.demo", "/api/officer/export/heatmap.xlsx?batch=2027");
+    const hxSheets = hx.status === 200 ? sheets(hx.buf) : {};
+    check("export heatmap.xlsx: attachment, SQL row with a % per branch", hx.status === 200 && /spreadsheetml/.test(hx.type) && /attachment; filename="heatmap-2027.xlsx"/.test(hx.disposition)
+      && hxSheets["Heatmap 2027"]?.some((r) => r[0] === "SQL" && r.length >= 3) && !!hxSheets["Biggest gaps"], Object.keys(hxSheets));
+    const sx = await download("officer@sie.demo", "/api/officer/export/students.xlsx?batch=2027");
+    const sxRows = sx.status === 200 ? Object.values(sheets(sx.buf))[0] : [];
+    check("export students.xlsx: has rows, no gender/category column", sx.status === 200 && sxRows.length > 100
+      && !sxRows[0].some((h) => /gender|category|date of birth|dob/i.test(String(h))), sxRows[0]);
+    const rx = await download("officer@sie.demo", "/api/officer/export/at-risk.xlsx?batch=2027");
+    const rxRows = rx.status === 200 ? sheets(rx.buf)["At risk (approved)"] ?? [] : [];
+    const approvedFlags = (await admin.from("risk_scores").select("student_id, students!inner(batch)").eq("college_id", sieId).eq("students.batch", 2027).not("approval_id", "is", null)).data ?? [];
+    check("export at-risk.xlsx: only approved flags", rx.status === 200 && rxRows.length - 1 === new Set(approvedFlags.map((r) => r.student_id)).size
+      && rxRows.slice(1).every((r) => r[7] !== null), { rows: rxRows.length - 1, approved: approvedFlags.length });
+    const mx = await download("officer@sie.demo", "/api/officer/export/mock-report.xlsx?batch=2027");
+    check("export mock-report.xlsx: Summary, Weak topics, Needing help, Before vs after", mx.status === 200
+      && ["Summary", "Weak topics", "Needing help", "Before vs after"].every((n) => n in sheets(mx.buf)));
+    const rpdf = await download("officer@sie.demo", "/api/officer/export/report.pdf?batch=2027");
+    const pages = (rpdf.buf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    check("export report.pdf: application/pdf, 2 pages", rpdf.status === 200 && rpdf.type === "application/pdf" && rpdf.buf.subarray(0, 4).toString() === "%PDF" && pages === 2, { status: rpdf.status, pages, bytes: rpdf.buf.length });
+    const exportsAfter = (await admin.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "report_exported").eq("college_id", sieId)).count ?? 0;
+    check("each export is audited (report_exported)", exportsAfter - exportsBefore === 5, { before: exportsBefore, after: exportsAfter });
+    check("exports: unknown file → 404, student → 403, dept_coord students.xlsx → 403, dept_coord heatmap.xlsx → 200",
+      (await download("officer@sie.demo", "/api/officer/export/secrets.xlsx")).status === 404 && (await download(TESTER, "/api/officer/export/report.pdf")).status === 403
+      && (await download("coord.cse@sie.demo", "/api/officer/export/students.xlsx")).status === 403 && (await download("coord.cse@sie.demo", "/api/officer/export/heatmap.xlsx")).status === 200);
+    const ux = await download("univ@mtu.demo", "/api/university/export/rollup.xlsx");
+    const uxRows = ux.status === 200 ? sheets(ux.buf).Colleges ?? [] : [];
+    check("export university rollup.xlsx: one aggregate row per college, no student names", ux.status === 200 && uxRows.length === 3
+      && uxRows[0].join("|") === "College|Students|Placed|Placement %|Students with a verified skill %", uxRows);
+    check("rollup.xlsx: officer → 403", (await download("officer@sie.demo", "/api/university/export/rollup.xlsx")).status === 403);
 
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
