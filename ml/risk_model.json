@@ -1,0 +1,85 @@
+{
+  "version": "lr-2026-12-04",
+  "trainedAt": "2026-12-04T15:46:27.357Z",
+  "features": [
+    "cgpa",
+    "active_backlogs",
+    "verified_coverage",
+    "mock_avg",
+    "mock_trend",
+    "path_completion",
+    "days_since_evidence",
+    "shortlist_rate"
+  ],
+  "means": [
+    7.314,
+    0.3167,
+    0.5395,
+    54.8128,
+    2.7899,
+    0.5528,
+    61.6583,
+    0.3057
+  ],
+  "stds": [
+    0.9066,
+    0.7886,
+    0.231,
+    14.5515,
+    5.1759,
+    0.2421,
+    40.9215,
+    0.1515
+  ],
+  "coef": [
+    0.344,
+    -0.2838,
+    0.1026,
+    0.1845,
+    0.0561,
+    0.1974,
+    -0.0709,
+    0.0637
+  ],
+  "intercept": 1.0355,
+  "metrics": {
+    "accuracy": 0.8167,
+    "auc": 0.7792,
+    "brier": 0.1516,
+    "calibration": [
+      {
+        "bin": "0.0-0.2",
+        "n": 4,
+        "predicted": 0.145,
+        "observed": 0
+      },
+      {
+        "bin": "0.2-0.4",
+        "n": 20,
+        "predicted": 0.296,
+        "observed": 0.2
+      },
+      {
+        "bin": "0.4-0.6",
+        "n": 23,
+        "predicted": 0.501,
+        "observed": 0.478
+      },
+      {
+        "bin": "0.6-0.8",
+        "n": 61,
+        "predicted": 0.721,
+        "observed": 0.82
+      },
+      {
+        "bin": "0.8-1.0",
+        "n": 72,
+        "predicted": 0.871,
+        "observed": 0.847
+      }
+    ],
+    "trainRows": 720,
+    "testRows": 180
+  },
+  "note": "Trained on synthetic demo data; retrain on the college's real history at pilot"
+}

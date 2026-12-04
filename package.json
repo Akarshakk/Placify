@@ -23,7 +23,8 @@
     "record:fixtures": "tsx scripts/record-fixtures.ts",
     "test:connectors": "tsx scripts/test-connectors.ts",
     "test:unit": "vitest run",
-    "recompute": "tsx scripts/recompute.ts"
+    "recompute": "tsx scripts/recompute.ts",
+    "train:risk": "tsx scripts/train-risk.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

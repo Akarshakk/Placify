@@ -2,11 +2,12 @@
 // A Record over every ApprovalType, so a new type can't be forgotten; null = nothing to execute yet.
 import type { ApprovalExecutor, ApprovalType } from "@/lib/approvals";
 import { executeShortlist } from "@/lib/agents/shortlist";
+import { executeRiskFlag } from "@/lib/risk";
 
 export const approvalExecutors: Record<ApprovalType, ApprovalExecutor | null> = {
   shortlist: executeShortlist,
   eligibility_override: null, // decided through appeals (Phase 8); seeded proposals are informational
-  risk_flag: null, // Phase 12
+  risk_flag: executeRiskFlag,
   slot_allocation: null, // Phase 16
   fairness_review: null, // Phase 14
 };

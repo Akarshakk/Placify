@@ -535,6 +535,54 @@ async function main() {
     check("officer path summary: distribution + stuck skills", pSum.status === 200 && pSum.body.data.withPath > 0 && pSum.body.data.stuckSkills.length > 0, pSum.body);
     check("student can't read path summary → 403", (await api(TESTER, "GET", "/api/officer/paths/summary")).status === 403);
 
+    // ── Phase 12: risk agent (one approval; only the tester is approved + notified)
+    const p12Start = new Date().toISOString();
+    const testerMentor = (await admin.from("students").select("mentor_id").eq("id", testerId).single()).data!.mentor_id;
+    cleanup.push(async () => {
+      await admin.from("risk_scores").delete().eq("college_id", sieId).gte("created_at", p12Start);
+      await admin.from("approvals").delete().eq("type", "risk_flag").gte("created_at", p12Start);
+      await admin.from("notifications").delete().gte("created_at", p12Start).in("title", ["Approval needed: risk flag",
+        "A few steps to strengthen your placement chances", "A mentor has been assigned to you"]);
+      await admin.from("students").update({ mentor_id: testerMentor }).eq("id", testerId);
+    });
+    await admin.from("students").update({ outcome: null, ctc_lpa: null }).eq("id", testerId); // Phase 9 placed the tester; unplaced students only are scored
+    check("student cannot run the risk agent → 403", (await api(TESTER, "POST", "/api/officer/risk/run", { batch: 2027 })).status === 403);
+    const t12 = Date.now();
+    const riskRun = await api("officer@sie.demo", "POST", "/api/officer/risk/run", { batch: 2027 });
+    const riskApproval = riskRun.body.data?.approval;
+    check(`risk run → ONE pending risk_flag approval with forecast + reasons (${Date.now() - t12} ms)`, riskRun.status === 201 && riskApproval?.type === "risk_flag"
+      && riskApproval.status === "pending" && riskApproval.payload.forecast > 0 && riskApproval.payload.interval[0] <= riskApproval.payload.forecast
+      && riskApproval.payload.highRisk.every((h: { reasons: string[] }) => h.reasons.length > 0 && h.reasons.length <= 3)
+      && /synthetic/.test(riskApproval.payload.note), riskRun.body.data && { ...riskRun.body.data, approval: riskApproval?.payload && { ...riskApproval.payload, highRisk: riskApproval.payload.highRisk.length } });
+    check("risk reasons never say 'failing'", !/fail/i.test(JSON.stringify(riskApproval?.payload?.highRisk ?? [])));
+    const pendingRisk = ((await api("officer@sie.demo", "GET", "/api/approvals?status=pending")).body.data ?? []).filter((a: { type: string; created_at: string }) => a.type === "risk_flag" && a.created_at >= p12Start);
+    check("exactly one risk_flag approval per run", pendingRisk.length === 1, pendingRisk.length);
+    const testerDb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      { global: { headers: { Authorization: `Bearer ${await login(TESTER)}` } }, auth: { persistSession: false } });
+    const ownBefore = await testerDb.from("risk_scores").select("id");
+    const storedTester = (await admin.from("risk_scores").select("id").eq("student_id", testerId).gte("created_at", p12Start)).data ?? [];
+    check("RLS: student can't see their score before officer approval", !ownBefore.error && ownBefore.data?.length === 0 && storedTester.length === 1, { rls: ownBefore.data, stored: storedTester.length });
+    const riskList = await api("officer@sie.demo", "GET", "/api/officer/risk?batch=2027");
+    check("officer risk list: forecast + bands + model version", riskList.status === 200 && riskList.body.data.students.length === riskRun.body.data?.scored
+      && riskList.body.data.model.version === riskApproval?.payload?.model_version, riskList.body.data && { ...riskList.body.data, students: riskList.body.data.students.length });
+    const riskModelRes = await api("coord.cse@sie.demo", "GET", "/api/officer/risk/model");
+    check("model card: AUC > 0.7 + synthetic-data note", riskModelRes.status === 200 && riskModelRes.body.data.metrics.auc > 0.7
+      && riskModelRes.body.data.note.includes("synthetic demo data"), riskModelRes.body.data?.metrics);
+    const riskDecide = await api("officer@sie.demo", "POST", `/api/approvals/${riskApproval?.id}/decide`,
+      { decision: "approved", note: "Reviewed; flag only the tester", payloadOverride: { highRisk: [{ student_id: testerId }] } });
+    check("approve with edited list → only that student notified", riskDecide.status === 200 && riskDecide.body.data.result?.notified === 1, riskDecide.body);
+    const ownAfter = await testerDb.from("risk_scores").select("prob_placed, band, reasons, notified_at");
+    check("RLS: after approval the student sees their own score", ownAfter.data?.length === 1 && !!ownAfter.data[0].notified_at, ownAfter);
+    const riskNote = (await admin.from("notifications").select("body").eq("user_id", testerId).eq("title", "A few steps to strengthen your placement chances").gte("created_at", p12Start)).data ?? [];
+    check("student got a gentle notification (no 'failing')", riskNote.length === 1 && !/fail/i.test(riskNote[0].body), riskNote);
+    const othersNotified = (await admin.from("risk_scores").select("id", { count: "exact", head: true }).eq("college_id", sieId).gte("created_at", p12Start).not("notified_at", "is", null)).count;
+    check("nobody else was stamped as notified", othersNotified === 1, othersNotified);
+    const coordId = (await admin.from("profiles").select("id").eq("email", "coord.cse@sie.demo").single()).data!.id;
+    check("assign mentor (staff of same college)", (await api("officer@sie.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: coordId })).body.data?.mentor_id === coordId);
+    const witOfficer = (await admin.from("profiles").select("id").eq("email", "officer@wit.demo").single()).data!.id;
+    check("mentor from another college → 400", (await api("officer@sie.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: witOfficer })).status === 400);
+    check("officer@wit can't assign SIE student's mentor → 404", (await api("officer@wit.demo", "POST", `/api/officer/students/${testerId}/mentor`, { mentor_id: witOfficer })).status === 404);
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {

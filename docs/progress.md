@@ -313,3 +313,47 @@
 
 **MANUAL**
 - None.
+
+## Phase 12 — Predictive placement agent (explainable logistic regression)
+**Status:** done
+
+**Built**
+- `src/lib/engines/risk.ts` (pure):
+  - Training pieces: seeded PRNG, standardize, L2 logistic regression by batch gradient descent (zero init, so it's deterministic), stratified 80/20 split, AUC (rank-sum), Brier, 5 calibration bins.
+  - Prediction: `predict` gives probability, band and per-feature contribution (coef × z); `band` is High < 0.4, Medium 0.4–0.65, Low > 0.65.
+  - `reasons` gives the top 3 negative contributions in plain words, never "failing".
+  - `forecast` is the mean probability with a deterministic bootstrap 90% interval.
+- `npm run train:risk` (`scripts/train-risk.ts`) → `ml/risk_model.json` with version, features, means/stds, coefficients, metrics, and note "Trained on synthetic demo data; retrain on the college's real history at pilot". On the seed data: **AUC 0.779, accuracy 0.817, Brier 0.152** (180 held-out rows). The script exits non-zero if AUC ≤ 0.7.
+- `ml/train_risk.py`: an optional scikit-learn cross-check, not used at runtime.
+- `src/lib/risk.ts`:
+  - `featuresFor` bulk-loads a batch in a few chunked queries:
+    - coverage = Phase 7 match score for the target role;
+    - mock average and the trend between the last two attempts;
+    - completion of the latest active path;
+    - days since the newest evidence;
+    - shortlist rate over decided applications.
+  - A missing feature is imputed with the model mean, so it never becomes a reason.
+  - `runRisk`: scores the batch's **unplaced** students, replaces un-notified scores, proposes **one** `risk_flag` `{batch, forecast, interval, highRisk:[{student_id,name,branch,prob,reasons}], model_version, note, method}`, audited as the agent.
+  - `executeRiskFlag` (registered in `executors.ts`) stamps `approval_id` + `notified_at` only for the approved list (`payloadOverride.highRisk` replaces it) and sends a gentle notification linking to `/student/targets`.
+- Migration `0012_risk_rls.sql` (applied): students read their own `risk_scores` only when `notified_at is not null`. Staff access is unchanged; writes are service-role only.
+- Routes:
+  - `POST /api/officer/risk/run {batch}` (officer/college_admin) → 201.
+  - `GET /api/officer/risk?batch`: forecast, interval, bands, latest score per student with reasons, model version.
+  - `GET /api/officer/risk/model`: the model card.
+  - `POST /api/officer/students/:id/mentor {mentor_id|null}`: the mentor must be staff of the same college; audited, and the student is notified.
+
+**Decisions / deviations**
+- The officer's edited list may also *add* a student who was scored in the same run (a human judgment), not only remove students. Scores from other runs are never touched.
+- Placed / higher-studies students are not scored.
+- No student-facing risk route was added: RLS already allows the read after approval. The gap report is what the notification links to.
+
+**Tests:** typecheck ✅, lint ✅, test:unit ✅ 88/88 (+6: AUC, training sign recovery, stratified split, imputation, reasons/bands, forecast), test:rls ✅, test:api ✅ 196/196.
+- The 14 new API checks cover:
+  - Student 403. The run creates exactly one pending `risk_flag` with forecast/interval/≤3 reasons/synthetic note, and no reason says "failing".
+  - **RLS:** the tester's stored score is invisible to the tester before approval. After approval with an edited list containing only the tester, the tester sees it and got one gentle notification, and nobody else was stamped.
+  - Officer list and model card (AUC > 0.7). Mentor assignment, a cross-college mentor → 400, the WIT officer → 404.
+- Run time for 170 students is about 3 s. Live LLM calls: 0.
+
+**MANUAL**
+- Optional: `python3 ml/train_risk.py` (needs pandas + scikit-learn) to cross-check coefficients.
+- Retrain on the college's real history at pilot (`npm run train:risk` after replacing `ml/training_data.csv`).
