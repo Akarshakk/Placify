@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CampusSyncMark, Logo } from "@/components/brand";
 import { BadgeCheck, Building, CalendarCheck, Code, Lock, Play, Scale, Target, UserCheck } from "@/components/icons";
 import LandingMotion from "@/components/landing-motion";
+import VoicesShowcase from "@/components/landing-voices";
 import { PHOTOS, sized } from "@/components/photos";
 import s from "./landing.module.css";
 
@@ -58,32 +59,34 @@ const FOOT = [
 ];
 
 export default function Home() {
-  return (
-    <LandingMotion>
-      <header className={s.header}>
-        <div className={`${s.container} ${s.headerInner}`}>
-          <Logo />
-          <nav aria-label="Main" className={s.nav}>
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href}>
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className={s.headerActions}>
-            <Link href="/login" className={s.login}>
-              Log in
-            </Link>
-            <Link href="/signup" className={`${s.btn} ${s.btnGold} ${s.btnSm}`}>
-              Sign up
-            </Link>
-          </div>
+  const header = (
+    <header className={s.header} data-header>
+      <div className={`${s.container} ${s.headerInner}`}>
+        <Logo />
+        <nav aria-label="Main" className={s.nav}>
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className={s.headerActions}>
+          <Link href="/login" className={s.login}>
+            Log in
+          </Link>
+          <Link href="/signup" className={`${s.btn} ${s.btnGold} ${s.btnSm}`}>
+            Sign up
+          </Link>
         </div>
-      </header>
+      </div>
+    </header>
+  );
 
+  return (
+    <LandingMotion header={header} className={s.page}>
       <main>
-        <section className={s.hero} aria-labelledby="hero-title">
-          <div className={s.heroMedia}>
+        <section className={s.hero} aria-labelledby="hero-title" data-hero-section>
+          <div className={s.heroMedia} data-hero-media>
             <Image
               data-hero-photo
               src={sized(PHOTOS.classroom.src, 2400)}
@@ -98,55 +101,64 @@ export default function Home() {
           <div className={s.heroShade} aria-hidden="true" />
 
           <div className={`${s.container} ${s.heroInner}`} data-hero>
-            <h1 id="hero-title" className={s.heroTitle}>
-              <span className={s.mask}><span data-hero-line>Skills you can prove.</span></span>
-              <span className={s.mask}><span data-hero-line>Placements you can explain.</span></span>
-            </h1>
-            <p data-hero-fade className={s.heroText}>
-              CampusSync turns repos, contests and certificates into a verified skill profile, then runs eligibility,
-              drives and shortlists. A T&amp;P officer approves every decision that affects a student.
-            </p>
-            <div data-hero-fade className={s.heroActions}>
-              <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
-                Create student account
-              </Link>
-              <a href="#platform" className={s.watch}>
-                <Play size={36} />
-                See how it works
-              </a>
+            <div data-hero-copy>
+              <h1 id="hero-title" className={s.heroTitle}>
+                <span className={s.mask}><span data-hero-line>Skills you can prove.</span></span>
+                <span className={s.mask}><span data-hero-line>Placements you can explain.</span></span>
+              </h1>
+              <p data-hero-fade className={s.heroText}>
+                CampusSync turns repos, contests and certificates into a verified skill profile, then runs eligibility,
+                drives and shortlists. A T&amp;P officer approves every decision that affects a student.
+              </p>
+              <div data-hero-fade className={s.heroActions}>
+                <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
+                  Create student account
+                </Link>
+                <a href="#platform" className={s.watch}>
+                  <Play size={36} />
+                  See how it works
+                </a>
+              </div>
             </div>
           </div>
-        </section>
 
-        <section className={`${s.container} ${s.pillarsWrap}`} aria-label="What CampusSync stands for" data-pillars>
-          <ul className={s.pillars}>
-            {PILLARS.map(({ icon: Icon, title, text }) => (
-              <li key={title}>
-                <Icon size={30} className={s.goldIcon} />
-                <h2>{title}</h2>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ul>
+          {/* What CampusSync stands for: a row along the foot of the photo, aligned with the headline. */}
+          <div className={`${s.container} ${s.pillarsWrap}`} data-pillars>
+            <ul className={s.pillars} aria-label="What CampusSync stands for">
+              {PILLARS.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <h2>
+                    <Icon size={22} className={s.goldIcon} />
+                    {title}
+                  </h2>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section id="platform" className={`${s.container} ${s.platform}`} aria-labelledby="platform-title">
-          <div id="students" className={s.platformCopy}>
-            <span className={s.rule} aria-hidden="true" />
-            <h2 id="platform-title" className={s.h2}>
-              Real proof.
-              <br />
-              Ready before the drive.
-            </h2>
-            <p>
-              Students link what they have already built and practise with mock drives. Officers see which skills
-              the batch is missing while there is still time to train.
-            </p>
-            <Link href="/signup" className={`${s.btn} ${s.btnNavy}`}>
-              Get started
-            </Link>
+          <div id="students" className={s.sectionHead} data-reveal>
+            <div>
+              <span className={s.rule} aria-hidden="true" />
+              <h2 id="platform-title" className={s.h2}>
+                Real proof.
+                <br />
+                Ready before the drive.
+              </h2>
+            </div>
+            <div className={s.headSide}>
+              <p>
+                Students link what they have already built and practise with mock drives. Officers see which skills
+                the batch is missing while there is still time to train.
+              </p>
+              <Link href="/signup" className={`${s.btn} ${s.btnNavy}`}>
+                Get started
+              </Link>
+            </div>
           </div>
-          <ul className={s.programs}>
+          <ul className={s.programs} data-stagger>
             {PROGRAMS.map(({ icon: Icon, title, text }) => (
               <li key={title}>
                 <Icon size={26} className={s.goldIcon} />
@@ -159,29 +171,33 @@ export default function Home() {
           </ul>
         </section>
 
+        {/* Each figure carries a small picture of what it counts. The first is the problem; the rest are the answer. */}
         <section className={s.container} aria-label="Key numbers">
-          <ul className={s.stats}>
-            {STATS.map((st) => (
-              <li key={st.label}>
-                <strong data-count={st.count} data-suffix={st.suffix}>
-                  {st.count}
-                  {st.suffix}
-                </strong>
-                <span>{st.label}</span>
+          <ul className={s.bento} data-bento>
+            {STATS.map((st, i) => (
+              <li key={st.label} className={s.tile}>
+                <div className={s.tileText}>
+                  <strong data-count={st.count} data-suffix={st.suffix}>
+                    {st.count}
+                    {st.suffix}
+                  </strong>
+                  <span>{st.label}</span>
+                </div>
+                <StatPicture index={i} />
               </li>
             ))}
           </ul>
         </section>
 
         <section id="officers" className={`${s.container} ${s.community}`} aria-labelledby="community-title">
-          <div className={s.gallery}>
+          <div className={s.gallery} data-gallery>
             {GALLERY.map((p) => (
-              <figure key={p.src} className={s.frame}>
+              <figure key={p.src} className={s.frame} data-frame>
                 <Image data-parallax src={sized(p.src, 900)} alt={p.alt} fill unoptimized className={s.frameImg} />
               </figure>
             ))}
           </div>
-          <div className={s.communityCopy}>
+          <div className={s.communityCopy} data-reveal>
             <span className={s.rule} aria-hidden="true" />
             <h2 id="community-title" className={s.h2}>
               One placement season.
@@ -199,33 +215,35 @@ export default function Home() {
         </section>
 
         <section id="voices" className={`${s.container} ${s.voices}`} aria-labelledby="voices-title">
-          <h2 id="voices-title" className={`${s.h2} ${s.center}`}>
-            How it feels to use
-          </h2>
-          <ul className={s.quotes}>
-            {VOICES.map((v) => (
-              <li key={v.who}>
-                <span className={s.quoteMark} aria-hidden="true">
-                  &ldquo;
-                </span>
-                <blockquote>{v.quote}</blockquote>
-                <p>{v.who}</p>
-              </li>
-            ))}
-          </ul>
-          <p className={s.note}>Walkthroughs of the prototype&apos;s demo journeys, not customer testimonials.</p>
+          <div className={s.sectionHead} data-reveal>
+            <div>
+              <span className={s.rule} aria-hidden="true" />
+              <h2 id="voices-title" className={s.h2}>
+                How it feels to use
+              </h2>
+            </div>
+            <p className={s.note}>Walkthroughs of the prototype&apos;s demo journeys, not customer testimonials.</p>
+          </div>
+          <div className={s.showcase} data-reveal>
+            <VoicesShowcase voices={VOICES} />
+          </div>
         </section>
 
-        <section className={s.container} aria-labelledby="cta-title">
-          <div className={s.cta}>
-            <CampusSyncMark size={50} tone="ink" />
-            <div>
-              <h2 id="cta-title">Placement season starts early. So should the proof.</h2>
-              <p>Students can sign up today. Officers and recruiters get access from their placement cell.</p>
+        {/* Closing call: opens the navy footer as one large, left-set statement. */}
+        <section className={s.closing} aria-labelledby="cta-title">
+          <div className={`${s.container} ${s.closingInner}`}>
+            <div className={s.closingHead} data-reveal>
+              <CampusSyncMark size={44} tone="light" />
+              <h2 id="cta-title">
+                <span>Placement season starts early.</span> <span>So should the proof.</span>
+              </h2>
             </div>
-            <Link href="/signup" className={`${s.btn} ${s.btnWhite}`}>
-              Create student account
-            </Link>
+            <div className={s.closingSide} data-reveal>
+              <p>Students can sign up today. Officers and recruiters get access from their placement cell.</p>
+              <Link href="/signup" className={`${s.btn} ${s.btnGold}`}>
+                Create student account
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -262,5 +280,43 @@ export default function Home() {
         </div>
       </footer>
     </LandingMotion>
+  );
+}
+
+// Pictures for the four figures, drawn in CSS and animated by LandingMotion.
+function StatPicture({ index }: { index: number }) {
+  if (index === 0) {
+    // 100 graduates, 56.35 of them employable: 56 full dots and one at 35%.
+    return (
+      <div className={s.dots} data-dots aria-hidden="true">
+        {Array.from({ length: 100 }, (_, i) => (
+          <i key={i} className={i < 56 ? s.dotOn : i === 56 ? s.dotPart : undefined} />
+        ))}
+      </div>
+    );
+  }
+  if (index === 1) {
+    return (
+      <div className={s.rounds} data-rounds aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+    );
+  }
+  if (index === 2) {
+    return (
+      <div className={s.meter} aria-hidden="true">
+        <i className={s.meterFill} data-meter />
+        <i className={s.meterLine} />
+      </div>
+    );
+  }
+  return (
+    <div className={s.chain} data-chain aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <i key={i} />
+      ))}
+    </div>
   );
 }

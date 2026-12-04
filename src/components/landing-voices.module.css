@@ -1,0 +1,422 @@
+/* "How it feels to use": navy showcase with role tabs, a large quote and a product scene. */
+.panel {
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: 28px;
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* ---- tabs with a filling progress line ---- */
+.tabs {
+  display: flex;
+  gap: clamp(20px, 3vw, 40px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tab {
+  position: relative;
+  padding: 0 0 18px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #8f9bb3;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--white);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+.progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+}
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: fill 8s linear forwards;
+}
+.panel[data-running="false"] .progressFill,
+.panel:hover .progressFill,
+.panel:focus-within .progressFill {
+  animation-play-state: paused;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- quote + scene ---- */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  min-height: 400px;
+  padding-top: clamp(32px, 4vw, 52px);
+}
+.quote blockquote {
+  text-indent: -0.42em; /* hang the opening mark */
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(26px, 2.7vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.quote blockquote::before {
+  content: "\201C";
+  color: var(--gold);
+}
+.quote blockquote::after {
+  content: "\201D";
+  color: var(--gold);
+}
+.quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ecd9a8;
+  animation: rise 0.7s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.quote figcaption::before {
+  content: "";
+  width: 28px;
+  height: 1.5px;
+  background: var(--gold);
+}
+.scene {
+  animation: rise 0.8s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* ---- scene card ---- */
+.card {
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.6);
+}
+.cardTitle {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.rows {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #f7f5ef;
+  font-size: 15px;
+  font-weight: 500;
+}
+.focus {
+  box-shadow: inset 0 0 0 1px #e6d3a3;
+}
+.muted {
+  color: var(--muted);
+}
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.verified {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+.claimed {
+  background: var(--claimed-bg);
+  color: var(--claimed);
+}
+.plain {
+  background: #eef1f6;
+  color: var(--navy);
+}
+
+.tick circle {
+  fill: var(--verified);
+}
+.tick path {
+  stroke: var(--white);
+}
+
+/* Claimed turns Verified once the steps below have landed. */
+.flip {
+  display: inline-grid;
+  justify-items: end;
+}
+.flip > * {
+  grid-area: 1 / 1;
+}
+.flipFrom {
+  animation: out 0.35s 2.5s ease forwards;
+}
+.flipTo {
+  opacity: 0;
+  animation: pop 0.5s 2.6s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+@keyframes out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staged appearance inside a scene. */
+.step1,
+.step2,
+.step3,
+.step4 {
+  opacity: 0;
+  animation: appear 0.5s ease forwards;
+}
+.step1 {
+  animation-delay: 0.7s;
+}
+.step2 {
+  animation-delay: 1.2s;
+}
+.step3 {
+  animation-delay: 1.7s;
+}
+.step4 {
+  animation-delay: 3s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- officer: selection-rate bars against the four-fifths line ---- */
+.bar {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 14px;
+  font-size: 13.5px;
+}
+.barName {
+  font-weight: 500;
+}
+.barTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: #eef0f4;
+}
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: inherit;
+  background: var(--navy);
+  transform-origin: left;
+  animation: grow 0.9s var(--d) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.barFlag {
+  background: #c98a00;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.threshold {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: 68.8%; /* 0.8 × the top group's rate */
+  width: 2px;
+  border-radius: 2px;
+  background: var(--gold-deep);
+}
+.barRatio {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff8e6;
+  font-size: 13.5px;
+}
+.approve {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--verified);
+}
+
+/* ---- recruiter: search with reasons on every result ---- */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.searchIcon {
+  color: var(--muted);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--verified);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--white);
+}
+.results {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.result {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7f5ef;
+}
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-soft), #dfe5ef);
+}
+.resultMain {
+  display: grid;
+  gap: 8px;
+}
+.resultName {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .panel *,
+  .panel *::before {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+}
+@media (max-width: 640px) {
+  .panel {
+    border-radius: 20px;
+  }
+  .tabs {
+    overflow-x: auto;
+  }
+  .card {
+    padding: 16px;
+  }
+}
