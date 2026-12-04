@@ -2,6 +2,7 @@ import { AppError, getCollegeContext, ok, withHandler } from "@/lib/api";
 import { auditUser } from "@/lib/audit";
 import { loadDrive } from "@/lib/drives";
 import { PUBLISHED, reasonTexts } from "@/lib/eligibility";
+import { storeApplicationResume } from "@/lib/resume";
 
 /**
  * One-click apply. Needs a published drive and my latest decision to be eligible under the drive's ACTIVE
@@ -24,5 +25,7 @@ export const POST = withHandler(async (_req: Request, { params }: RouteContext<"
       .select("id, stage, created_at").single();
   if (error) throw new AppError(error.code === "23505" ? 409 : 500, error.code === "23505" ? "You have already applied" : "Could not apply", error.message);
   await auditUser(ctx, existing ? "application_reopened" : "application_created", "applications", data.id, { drive_id: drive.id, rule_version: dec.rule_version });
-  return ok(data, existing ? 200 : 201);
+  // Resume PDF tailored to the drive's JD → storage evidence/<uid>/resumes/<application>.pdf. Fail-soft: the application stands without it.
+  const resume_url = await storeApplicationResume(ctx, data.id, (drive.jd_id as string | null) ?? null).catch((e: Error) => (console.error(`[apply] resume not stored: ${e.message}`), null));
+  return ok({ ...data, resume_url }, existing ? 200 : 201);
 });

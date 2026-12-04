@@ -82,7 +82,7 @@ const SOURCE_P = { github: 0.8, leetcode: 0.6, codeforces: 0.25, credly: 0.3, co
 const CATEGORIES = [["GEN", 45], ["OBC", 27], ["SC", 12], ["ST", 6], ["EWS", 10]] as const;
 
 // ── generated tables ──────────────────────────────────────────────────
-const T: Record<string, Row[]> = {};
+export const T: Record<string, Row[]> = {};
 const add = (table: string, row: Row) => ((T[table] ??= []).push(row), row);
 const authUsers: AuthUser[] = [];
 const logins: { email: string; role: string; who: string }[] = [];
@@ -353,7 +353,7 @@ function addDrive(c: College, company: Row, officerId: string, d: { role: string
 }
 
 // ── generation ────────────────────────────────────────────────────────
-function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "leetcode" | "codeforces", string | undefined> }) {
+export function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "leetcode" | "codeforces", string | undefined> }) {
   faker.seed(2026);
   const universityId = uuid();
   add("universities", { id: universityId, name: "Mumbai Technical University (Demo)", created_at: ONBOARD });

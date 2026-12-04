@@ -54,6 +54,44 @@ async function dropTestDrives(db: SupabaseClient) {
   return ids.length;
 }
 
+/**
+ * The tester's sources, evidence and skills exactly as the seed made them (the seed is deterministic). Used when the tester
+ * carries the hero's GitHub repos: that happens when two test:api runs overlap on the shared DB and one run's snapshot
+ * captures the other run's temporary state (Phase 6 borrows the hero's handle).
+ */
+export async function resetTesterToSeed(db: SupabaseClient) {
+  const { env } = await import("@/lib/env");
+  const tester = (await db.from("profiles").select("id").eq("email", TESTER).maybeSingle()).data;
+  if (!tester) return false;
+  const skills = await must(db.from("skills").select("id, slug"), "skills");
+  const seed = await import("./seed");
+  if (!seed.T.evidence?.length) seed.generate(new Map(skills.map((k) => [k.slug as string, k.id as string])),
+    { hero: { github: env.HERO_GITHUB_USERNAME, leetcode: env.HERO_LEETCODE_USERNAME, codeforces: env.HERO_CODEFORCES_HANDLE } });
+  const mine = (t: string) => (seed.T[t] ?? []).filter((r) => r.student_id === tester.id);
+  const [sources, evidence, studentSkills, history] = ["sources", "evidence", "student_skills", "skill_state_history"].map(mine);
+  if (!sources.length && !evidence.length) throw new Error("resetTesterToSeed: the generated seed has no rows for the tester (seed changed?); run npm run reset:demo");
+  await must(db.from("skill_state_history").delete().eq("student_id", tester.id), "tester history");
+  await must(db.from("student_skills").delete().eq("student_id", tester.id), "tester skills");
+  await must(db.from("evidence").delete().eq("student_id", tester.id), "tester evidence");
+  await must(db.from("sources").delete().eq("student_id", tester.id), "tester sources");
+  await must(db.from("sources").insert(sources), "tester sources");
+  if (evidence.length) await must(db.from("evidence").insert(evidence), "tester evidence");
+  if (studentSkills.length) await must(db.from("student_skills").insert(studentSkills), "tester skills");
+  if (history.length) await must(db.from("skill_state_history").insert(history), "tester history");
+  const { recomputeStudentSkills } = await import("@/lib/skills");
+  await recomputeStudentSkills(tester.id, { reason: "test:cleanup reset tester to seed" });
+  return true;
+}
+
+/** True when the tester holds evidence from the hero's GitHub account (see resetTesterToSeed). */
+export async function testerContaminated(db: SupabaseClient) {
+  const { env } = await import("@/lib/env");
+  const tester = (await db.from("profiles").select("id").eq("email", TESTER).maybeSingle()).data;
+  if (!tester || !env.HERO_GITHUB_USERNAME) return false;
+  const { count } = await db.from("evidence").select("id", { count: "exact", head: true }).eq("student_id", tester.id).ilike("url", `https://github.com/${env.HERO_GITHUB_USERNAME}/%`);
+  return !!count;
+}
+
 export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapshot | null) {
   const t0 = Date.now();
   const log: string[] = [];
@@ -119,6 +157,9 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
       }
       await must(db.from("notifications").delete().eq("user_id", tester.id).gte("created_at", since), "notifications");
     }
+    // Resume PDFs stored when the tester applied through the API.
+    const resumes = (await db.storage.from("evidence").list(`${tester.id}/resumes`, { limit: 1000 })).data ?? [];
+    if (resumes.length) await db.storage.from("evidence").remove(resumes.map((f) => `${tester.id}/resumes/${f.name}`));
     if (snapshot) {
       const t = snapshot.tester;
       await must(db.from("evidence").delete().eq("student_id", tester.id).not("id", "in", inList(t.evidence.map((e) => e.id as string))), "tester evidence");
@@ -147,6 +188,7 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
   // Skills that leaned on removed evidence (the tester is restored from its snapshot above).
   const { recomputeStudentSkills } = await import("@/lib/skills");
   for (const id of touched.filter((x) => x !== tester?.id || !snapshot)) await recomputeStudentSkills(id, { reason: "test:cleanup removed test evidence" });
+  if (await testerContaminated(db)) log.push(`tester carried the hero's repos → reset to seed: ${await resetTesterToSeed(db)}`);
   log.push(`done in ${Date.now() - t0} ms${snapshot ? " (restored from snapshot)" : ""}`);
   return log;
 }

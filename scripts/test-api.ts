@@ -6,7 +6,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { config } from "dotenv";
-import { cleanupTestArtefacts, SNAPSHOT_FILE, type Snapshot } from "./test-cleanup";
+import { cleanupTestArtefacts, resetTesterToSeed, SNAPSHOT_FILE, testerContaminated, type Snapshot } from "./test-cleanup";
 
 config({ path: ".env.local", quiet: true });
 if (process.env.DEMO_FREEZE === "1") {
@@ -91,6 +91,9 @@ async function main() {
     if (!waited) console.log("another test:api run looks active on the shared demo DB; waiting for it to finish…");
     await new Promise((r) => setTimeout(r, 15_000));
   }
+
+  // A tester left holding the hero's repos by an earlier overlapping run would be "restored" that way by this run too.
+  if (await testerContaminated(admin)) console.log(`[preflight] tester carried the hero's repos → reset to seed: ${await resetTesterToSeed(admin)}`);
 
   const snapshot: Snapshot = {
     startedAt: new Date().toISOString(),
@@ -1021,6 +1024,37 @@ async function main() {
       const revoke = await api("officer@sie.demo", "POST", `/api/officer/recruiters/${recId}/access`, { drive_id: p17Drive.id, grant: false });
       check("17: revoke → drive gone, search with it → 404, search → 0", revoke.status === 200 && (await api(recEmail, "GET", "/api/recruiter/drives")).body.data?.length === 0
         && (await search(`skills=${slug}&drive_id=${p17Drive.id}`)).status === 404 && (await search(`skills=${slug}`)).body.data?.total === 0);
+    }
+
+    // ── Phase 17B: resume PDF / LaTeX / Open in Overleaf, and the PDF stored on apply. Read-only (storage files removed by the teardown).
+    {
+      const pdfR = await download(TESTER, "/api/students/me/resume.pdf");
+      check("GET /api/students/me/resume.pdf → application/pdf > 2 KB", pdfR.status === 200 && pdfR.type === "application/pdf" && pdfR.buf.subarray(0, 4).toString() === "%PDF"
+        && pdfR.buf.length > 2048, { status: pdfR.status, type: pdfR.type, bytes: pdfR.buf.length });
+      const texR = await download(TESTER, "/api/students/me/resume.tex");
+      const tex = texR.buf.toString("utf8");
+      const testerEmail = TESTER;
+      check("GET /api/students/me/resume.tex: \\section, escaped % and &, no email by default", texR.status === 200 && /\\section\{Skills\}/.test(tex) && tex.includes("\\%")
+        && !/(?<!\\)[&%]/.test(tex.replace(/^%.*$/gm, "")) && !tex.includes(testerEmail) && tex.trim().endsWith("\\end{document}"), tex.slice(0, 400));
+      const texContact = (await download(TESTER, "/api/students/me/resume.tex?include_contact=true&include_claimed=true")).buf.toString("utf8");
+      check("resume.tex?include_contact=true adds the email; include_claimed marks claimed skills as not verified", texContact.includes(testerEmail)
+        && /Also learning \(not yet verified\)/.test(texContact));
+      const nimbusJdId = (await admin.from("drives").select("jd_id").eq("id", nimbusReal.id).single()).data!.jd_id as string;
+      const witJd = (await admin.from("jds").select("id").neq("college_id", sieId).limit(1).single()).data!.id as string;
+      check("resume tailored to a JD of my college → 200; another college's JD → 404; unknown option → 400",
+        (await download(TESTER, `/api/students/me/resume.pdf?jd_id=${nimbusJdId}`)).status === 200 && (await download(TESTER, `/api/students/me/resume.tex?jd_id=${witJd}`)).status === 404
+        && (await download(TESTER, "/api/students/me/resume.pdf?gender=F")).status === 400);
+      const ol = await download(TESTER, "/api/students/me/resume/overleaf");
+      const olHtml = ol.buf.toString("utf8");
+      const snip = /name="encoded_snip" value="([^"]*)"/.exec(olHtml)?.[1] ?? "";
+      check("GET /api/students/me/resume/overleaf → HTML form posting encoded_snip to overleaf.com/docs", ol.status === 200 && /text\/html/.test(ol.type)
+        && /<form[^>]+method="post"[^>]+action="https:\/\/www\.overleaf\.com\/docs"/.test(olHtml) && /name="snip_name"/.test(olHtml)
+        && decodeURIComponent(snip.replace(/&amp;/g, "&")).includes("\\documentclass"), olHtml.slice(0, 300));
+      check("resume routes: officer → 403", (await download("officer@sie.demo", "/api/students/me/resume.pdf")).status === 403);
+      const applied = (await admin.from("applications").select("id, resume_url, drives!inner(title)").eq("student_id", testerId).eq("drives.title", "[TEST] Backend Developer").maybeSingle()).data;
+      const stored = applied?.resume_url ? await admin.storage.from("evidence").download(applied.resume_url) : null;
+      check("apply stored the resume PDF at evidence/<uid>/resumes/<application>.pdf and set resume_url", applied?.resume_url === `${testerId}/resumes/${applied?.id}.pdf`
+        && !!stored?.data && Buffer.from(await stored.data.arrayBuffer()).subarray(0, 4).toString() === "%PDF", applied);
     }
 
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
