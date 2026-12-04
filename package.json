@@ -26,7 +26,8 @@
     "recompute": "tsx scripts/recompute.ts",
     "train:risk": "tsx scripts/train-risk.ts",
     "import:jobs": "tsx scripts/import-jobs-csv.ts",
-    "test:cleanup": "tsx scripts/test-cleanup.ts"
+    "test:cleanup": "tsx scripts/test-cleanup.ts",
+    "docs:api": "tsx scripts/gen-api-docs.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

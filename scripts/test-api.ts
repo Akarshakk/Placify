@@ -56,11 +56,19 @@ async function main() {
     }
     return tokens.get(email)!;
   };
+  // API_EXAMPLES=<file>: record the first successful response per method + path (never the hero's) for npm run docs:api.
+  const examples = new Map<string, { as: string | null; request?: unknown; status: number; response: unknown }>();
+  const record = (as: string | null, method: string, path: string, body: unknown, r: Res) => {
+    const key = `${method} ${path.split("?")[0]}`;
+    if (process.env.API_EXAMPLES && r.status < 300 && r.body?.ok && as !== "rahul@sie.demo" && !examples.has(key))
+      examples.set(key, { as, request: body ?? (path.includes("?") ? `?${path.split("?")[1]}` : undefined), status: r.status, response: r.body });
+    return r;
+  };
   const api = async (email: string | null, method: string, path: string, body?: unknown): Promise<Res> => {
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (email) headers.authorization = `Bearer ${await login(email)}`;
     const res = await fetch(`${base}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    return { status: res.status, body: await res.json().catch(() => ({ ok: false })) };
+    return record(email, method, path, body, { status: res.status, body: await res.json().catch(() => ({ ok: false })) });
   };
   const cleanup: (() => PromiseLike<unknown>)[] = [];
   const hooks: (() => Promise<void>)[] = []; // post-cleanup checks
@@ -727,7 +735,7 @@ async function main() {
     const anon = async (path: string, body?: unknown) => {
       const res = await fetch(`${base}${path}`, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.99.${tag.length}.1` },
         body: body === undefined ? undefined : JSON.stringify(body) });
-      return { status: res.status, body: await res.json().catch(() => ({ ok: false })) } as Res;
+      return record(null, body === undefined ? "GET" : "POST", path, body, { status: res.status, body: await res.json().catch(() => ({ ok: false })) } as Res);
     };
     const feat = await anon("/api/meta/features");
     check("GET /api/meta/features (public): codeRunner / mail / liveJobs", feat.status === 200 && ["judge0", "local-dev", "none"].includes(feat.body.data?.codeRunner)
@@ -935,6 +943,7 @@ async function main() {
   check("/api/audit/verify ok for SIE", verify.status === 200 && verify.body.data.ok === true, verify.body);
   check("student /api/audit/verify → 403", (await api("rahul@sie.demo", "GET", "/api/audit/verify")).status === 403);
 
+  if (process.env.API_EXAMPLES) writeFileSync(process.env.API_EXAMPLES, JSON.stringify(Object.fromEntries(examples), null, 1));
   if (server?.pid) process.kill(-server.pid);
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
