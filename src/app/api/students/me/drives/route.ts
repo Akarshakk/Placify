@@ -1,5 +1,6 @@
 import { AppError, getCollegeContext, ok, withHandler } from "@/lib/api";
 import { PUBLISHED, reasonTexts } from "@/lib/eligibility";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Decision = { id: string; drive_id: string; rule_version: number; eligible: boolean; failed_clauses: unknown; inputs: Record<string, unknown> | null; created_at: string };
 
@@ -17,8 +18,13 @@ export const GET = withHandler(async () => {
   const [{ data: decisions }, { data: apps }] = await Promise.all([
     ctx.db.from("eligibility_decisions").select("id, drive_id, rule_version, eligible, failed_clauses, inputs, created_at")
       .eq("student_id", ctx.userId).in("drive_id", ids).order("created_at").returns<Decision[]>(),
-    ctx.db.from("applications").select("id, drive_id, stage, created_at").eq("student_id", ctx.userId).in("drive_id", ids),
+    ctx.db.from("applications").select("id, drive_id, stage, stage_history, created_at").eq("student_id", ctx.userId).in("drive_id", ids),
   ]);
+  // Offers aren't readable by students under RLS; my own applications' offers via the service role.
+  const appIds = (apps ?? []).map((a) => a.id);
+  const { data: offers } = appIds.length
+    ? await createAdminClient().from("offers").select("id, application_id, ctc_lpa, accepted, created_at").in("application_id", appIds)
+    : { data: [] };
   const latest = (decisions ?? []).reduce((m, d) => m.set(d.drive_id, d), new Map<string, Decision>());
   const decisionIds = [...latest.values()].map((d) => d.id);
   const { data: appeals } = decisionIds.length
@@ -36,7 +42,7 @@ export const GET = withHandler(async () => {
         reasons: reasonTexts(dec.failed_clauses), viaOverride: !!override, overrideComment: override?.comment ?? null,
         appeal: (appeals ?? []).filter((a) => a.decision_id === dec.id).at(-1) ?? null,
       } : null,
-      application: apps?.find((a) => a.drive_id === d.id) ?? null,
+      application: ((a) => a && { ...a, offer: offers?.find((o) => o.application_id === a.id) ?? null })(apps?.find((a) => a.drive_id === d.id)) ?? null,
     };
   }));
 });

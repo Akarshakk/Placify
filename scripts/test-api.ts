@@ -318,6 +318,88 @@ async function main() {
       && jdRes.body.data.suggestedRule.all.some((c: { field: string }) => c.field === "cgpa"), jdRes.body);
     check("JD for another college's company → 404",
       (await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: witCo.id, role: "Backend Developer", text: jdText })).status === 404);
+    // ── Phase 9: drives, applications, shortlist approvals, offers
+    const nimbusDrive = (await admin.from("drives").select("id, title").eq("college_id", sieId).eq("title", "Nimbus Systems – Backend Developer").single()).data!;
+    const orbitlyDrive = (await admin.from("drives").select("id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
+    const p9Start = new Date().toISOString();
+    const nimbusApps = (await admin.from("applications").select("*").eq("drive_id", nimbusDrive.id)).data ?? [];
+    const rahulRow = (await admin.from("students").select("outcome, ctc_lpa").eq("id", rahulId).single()).data!;
+    const testDrives: string[] = [];
+    cleanup.push(async () => {
+      await admin.from("applications").delete().eq("drive_id", nimbusDrive.id).not("id", "in", `(${nimbusApps.map((a) => a.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
+      if (nimbusApps.length) await admin.from("applications").upsert(nimbusApps, { onConflict: "id" }); // explicit stage_history → trigger doesn't append
+      await admin.from("students").update(rahulRow).eq("id", rahulId);
+      await admin.from("approvals").delete().eq("type", "shortlist").gte("created_at", p9Start);
+      for (const id of testDrives) {
+        await admin.from("drives").update({ active_rule_id: null }).eq("id", id);
+        await admin.from("eligibility_decisions").delete().eq("drive_id", id);
+        await admin.from("eligibility_rules").delete().eq("drive_id", id);
+        await admin.from("drives").delete().eq("id", id);
+      }
+      await admin.from("notifications").delete().gte("created_at", p9Start).in("title", ["Approval needed: shortlist", "You're shortlisted", "You've moved to the interview round",
+        "You have an offer!", "Offer accepted", "New drive open for you"]);
+    });
+    const blocked = await api("rahul@sie.demo", "POST", `/api/students/me/drives/${orbitlyDrive.id}/apply`);
+    check("apply blocked when ineligible (403 + reasons)", blocked.status === 403 && JSON.stringify(blocked.body.error).includes("7.4 < 7.5"), blocked.body);
+    const applied = await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`);
+    check("apply works when eligible", applied.status === 201 && applied.body.data.stage === "applied", applied.body);
+    check("apply twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).status === 409);
+    check("withdraw → withdrawn", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/withdraw`)).body.data?.stage === "withdrawn");
+    check("re-apply after withdraw → applied", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).body.data?.stage === "applied");
+    const rahulApp = (await admin.from("applications").select("id, stage_history").eq("drive_id", nimbusDrive.id).eq("student_id", rahulId).single()).data!;
+    check("stage_history records applied → withdrawn → applied", rahulApp.stage_history.map((h: { stage: string }) => h.stage).join() === "applied,withdrawn,applied"
+      && rahulApp.stage_history.every((h: { by: string | null }) => h.by === rahulId), rahulApp.stage_history);
+    check("student cannot propose shortlists → 403", (await api("rahul@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/propose-shortlist`, {})).status === 403);
+    const slProposal = await api("officer@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/propose-shortlist`, {});
+    const proposed = (slProposal.body.data?.approval?.payload?.students ?? []) as { id: string; name: string; score: number; reasons: string[] }[];
+    check("propose-shortlist → pending approval, ranked with reasons", slProposal.status === 201 && slProposal.body.data.approval.status === "pending"
+      && proposed.length === slProposal.body.data.applicants && proposed.every((s) => s.reasons.length > 0 && /^Matches \d+ of/.test(s.reasons[0]))
+      && proposed.every((s, i) => i === 0 || proposed[i - 1].score >= s.score) && slProposal.body.data.approval.payload.method.includes("no hidden factors"),
+      slProposal.body.data && { ...slProposal.body.data, approval: { ...slProposal.body.data.approval, payload: { ...slProposal.body.data.approval.payload, students: proposed.length } } });
+    const other = proposed.find((s) => s.id !== rahulId)!;
+    const approve = await api("officer@sie.demo", "POST", `/api/approvals/${slProposal.body.data?.approval?.id}/decide`,
+      { decision: "approved", note: "Edited list", payloadOverride: { students: [{ id: rahulId }, { id: other?.id }] } });
+    check("approve with edited list → executor shortlists exactly those 2", approve.status === 200 && approve.body.data.executed && approve.body.data.result.shortlisted === 2, approve.body);
+    const stagesNow = (await admin.from("applications").select("student_id, stage").eq("drive_id", nimbusDrive.id)).data ?? [];
+    const shortlistedNow = stagesNow.filter((a) => a.stage === "shortlisted").map((a) => a.student_id).sort();
+    check("only the edited students are shortlisted; the rest stay applied", shortlistedNow.join() === [rahulId, other?.id].sort().join()
+      && stagesNow.filter((a) => a.stage === "applied").length === proposed.length - 2, { shortlistedNow, applied: stagesNow.filter((a) => a.stage === "applied").length });
+    const storedOverride = (await admin.from("approvals").select("payload_override").eq("id", slProposal.body.data?.approval?.id).single()).data;
+    check("officer edit stored with the decision", (storedOverride?.payload_override as { students: unknown[] } | null)?.students.length === 2, storedOverride);
+    const staged = await api("officer@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/stage`, { application_ids: [rahulApp.id], stage: "interview" });
+    check("officer moves Rahul to interview", staged.status === 200 && staged.body.data.updated === 1, staged.body);
+    const fb = await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${rahulApp.id}/feedback`, { round: "Technical interview", rating: 4, comment: "Solid SQL" });
+    check("recruiter feedback on own drive → 201", fb.status === 201 && fb.body.data.rating === 4, fb.body);
+    const orbApp = (await admin.from("applications").select("id").eq("drive_id", orbitlyDrive.id).limit(1).maybeSingle()).data;
+    if (orbApp) check("recruiter feedback on another drive → 404", (await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${orbApp.id}/feedback`, { round: "HR", rating: 3 })).status === 404);
+    check("student cannot post recruiter feedback → 403", (await api("rahul@sie.demo", "POST", `/api/recruiter/applications/${rahulApp.id}/feedback`, { round: "HR", rating: 3 })).status === 403);
+    const offer = await api("officer@sie.demo", "POST", `/api/officer/applications/${rahulApp.id}/offer`, { ctc_lpa: 9.5 });
+    check("offer recorded → stage offer", offer.status === 201, offer.body);
+    check("second offer on same application → 409", (await api("officer@sie.demo", "POST", `/api/officer/applications/${rahulApp.id}/offer`, { ctc_lpa: 10 })).status === 409);
+    const myOffer = (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === nimbusDrive.id)?.application;
+    check("/drives shows the application at 'offer' with the offer", myOffer?.stage === "offer" && myOffer.offer?.id === offer.body.data?.id, myOffer);
+    check("officer@wit cannot see the offer's student → other student can't respond (404)",
+      (await api("student1@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: true })).status === 404);
+    const acc = await api("rahul@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: true });
+    const placed = (await admin.from("students").select("outcome, ctc_lpa").eq("id", rahulId).single()).data;
+    check("Rahul accepts → outcome placed, ctc 9.5", acc.status === 200 && placed?.outcome === "placed" && Number(placed.ctc_lpa) === 9.5, { acc: acc.body, placed });
+    check("respond twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: false })).status === 409);
+    // Drive lifecycle: draft → rule → publish (notifies eligible) → complete
+    const nimbusCo = (await admin.from("drives").select("company_id, jd_id").eq("id", nimbusDrive.id).single()).data!;
+    const created = await api("officer@sie.demo", "POST", "/api/officer/drives", { company_id: nimbusCo.company_id, jd_id: nimbusCo.jd_id, title: "api-test drive",
+      drive_date: new Date(Date.now() + 30 * 86400_000).toISOString(), rounds: [{ name: "Online test", type: "aptitude" }, { name: "Tech interview", type: "interview" }] });
+    if (created.body.data?.id) testDrives.push(created.body.data.id);
+    const td = created.body.data?.id as string;
+    check("create drive → draft", created.status === 201 && created.body.data.status === "draft", created.body);
+    check("PATCH drive title", (await api("officer@sie.demo", "PATCH", `/api/officer/drives/${td}`, { title: "api-test drive (edited)" })).body.data?.title === "api-test drive (edited)");
+    check("publish without a rule → 409", (await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/publish`)).status === 409);
+    await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/rules`, { rule: { all: [{ field: "batch", op: "==", value: 2027 }, { field: "cgpa", op: ">=", value: 8.5 }] } });
+    const pub = await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/publish`);
+    check("publish → evaluates + notifies eligible students", pub.status === 200 && pub.body.data.notified > 0 && pub.body.data.notified === pub.body.data.evaluation?.eligible, pub.body);
+    check("complete drive", (await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/complete`)).body.data?.status === "completed");
+    check("apply to a completed drive → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${td}/apply`)).status === 409);
+    check("officer@wit cannot publish SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${td}/publish`)).status === 404);
+
     // ── Phase 8: eligibility rules, decisions, appeals, re-evaluation
     const orbitly = (await admin.from("drives").select("id, active_rule_id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
     const p8Start = new Date().toISOString();

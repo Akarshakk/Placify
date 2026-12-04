@@ -98,6 +98,7 @@ export type Database = {
           id: string
           resume_url: string | null
           stage: Database["public"]["Enums"]["app_stage"]
+          stage_history: NonNullable<Json>
           student_id: string
           updated_at: string
         }
@@ -109,6 +110,7 @@ export type Database = {
           id?: string
           resume_url?: string | null
           stage?: Database["public"]["Enums"]["app_stage"]
+          stage_history?: NonNullable<Json>
           student_id: string
           updated_at?: string
         }
@@ -119,6 +121,7 @@ export type Database = {
           id?: string
           resume_url?: string | null
           stage?: Database["public"]["Enums"]["app_stage"]
+          stage_history?: NonNullable<Json>
           student_id?: string
           updated_at?: string
         }
@@ -162,6 +165,7 @@ export type Database = {
           id: string
           note: string | null
           payload: Json | null
+          payload_override: Json | null
           proposed_by: string | null
           status: Database["public"]["Enums"]["approval_status"]
           type: string
@@ -175,6 +179,7 @@ export type Database = {
           id?: string
           note?: string | null
           payload?: Json | null
+          payload_override?: Json | null
           proposed_by?: string | null
           status?: Database["public"]["Enums"]["approval_status"]
           type: string
@@ -187,6 +192,7 @@ export type Database = {
           id?: string
           note?: string | null
           payload?: Json | null
+          payload_override?: Json | null
           proposed_by?: string | null
           status?: Database["public"]["Enums"]["approval_status"]
           type?: string
@@ -1428,6 +1434,69 @@ export type Database = {
             columns: ["recruiter_id"]
             isOneToOne: false
             referencedRelation: "recruiters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruiter_feedback: {
+        Row: {
+          application_id: string
+          college_id: string
+          comment: string | null
+          created_at: string
+          id: string
+          rating: number
+          recruiter_id: string
+          round: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          college_id: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          recruiter_id: string
+          round: string
+        }
+        Update: {
+          application_id?: string
+          college_id?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          recruiter_id?: string
+          round?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_feedback_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruiter_feedback_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruiter_feedback_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "v_university_rollup"
+            referencedColumns: ["college_id"]
+          },
+          {
+            foreignKeyName: "recruiter_feedback_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

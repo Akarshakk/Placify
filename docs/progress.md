@@ -158,3 +158,46 @@
 
 **MANUAL**
 - None new.
+
+## Phase 9 — Drives, applications, offers, approval executors
+**Status:** done
+
+**Built**
+- Migration `0010_drives_workflow.sql` (applied):
+  - `applications.stage_history jsonb` (backfilled), kept by a trigger that appends `{stage, at, by: auth.uid()}` on every stage change by any writer. Students can only update `stage`, yet their withdraw/re-apply is still recorded. A writer that sets `stage_history` explicitly (restores) is left alone.
+  - `recruiter_feedback` (RLS: staff and the owning recruiter read; writes are service-role only, after an access check).
+  - `approvals.payload_override`.
+- Officer drive routes: `POST /api/officer/drives` (creates a draft; company/JD must belong to the college), `PATCH /:id`, `POST /:id/publish` (needs an active rule; evaluates it if never evaluated, then notifies the currently-eligible students), `POST /:id/complete`, `POST /:id/stage {application_ids, stage}`, `POST /api/officer/applications/:id/offer {ctc_lpa}`.
+- Student routes:
+  - `POST /api/students/me/drives/:id/apply`: drive published, latest decision for the **active** rule eligible, else 403 with reasons. A withdrawn application is re-opened; a duplicate → 409.
+  - `POST /:id/withdraw`: only from `applied`.
+  - `POST /api/students/me/offers/:id/respond {accept}`: accept sets `outcome=placed` and `ctc_lpa`.
+  - `GET /api/students/me/drives` now includes stage_history and the offer.
+- Shortlisting agent `src/lib/agents/shortlist.ts`:
+  - Pure `rankApplicants`: score desc, then more verified required skills, then mean confidence.
+  - `proposeShortlist` → one `shortlist` approval `{drive_id, students:[{id,name,score,reasons}], method:"explainable match score; no hidden factors"}`, plus warnings for applicants no longer eligible.
+  - `executeShortlist`: the officer's `payloadOverride.students` replaces the list; the drive id always comes from the proposal. Only `applied` applications move. The executor notifies students, audits, then calls `fairnessCheck` (`src/lib/fairness.ts` stub for Phase 14).
+- `POST /api/approvals/:id/decide` accepts an optional `payloadOverride` (stored on the approval; 400 with a rejection).
+- `src/lib/executors.ts`: a `Record<ApprovalType, executor | null>` registry. `shortlist` is wired; `risk_flag` (P12), `slot_allocation` (P16), `fairness_review` (P14) and `eligibility_override` are typed nulls, so a new type can't be forgotten. It moved out of approvals.ts.
+- Recruiter: `POST /api/recruiter/applications/:id/feedback {round, rating 1-5, comment}`. Without approved `recruiter_access` to that drive → 404.
+- Seed: the shortlist approval uses the new payload shape; seeded applications get a realistic `stage_history` (applied → … → final stage spread between created/updated, for time-to-shortlist).
+
+**Decisions / deviations**
+- New drives start as `draft`; publish requires an active rule (409 otherwise). Students can't read `offers` under RLS, so offer reads/responses use the service role after an ownership check.
+- Round types follow the spec (`aptitude|coding|interview|gd|hr`). Seeded drives keep their older `test` round type.
+- Stage moves skip `withdrawn`/`offer` applications and report them as skipped. An offer can't be made on a withdrawn, rejected or already-offered application.
+- I added no RLS SQL test for `recruiter_feedback`: it has no client write path, and the staff read policy reuses `is_staff`.
+
+**Tests**
+- typecheck ✅, lint ✅, test:unit ✅ 71/71 (+2 ranking/tie-break/filters/reasons), test:rls ✅ ALL PASS, test:api ✅ 131/131.
+- The 28 new API checks cover:
+  - Apply: blocked when ineligible (403 with "7.4 < 7.5"); works when eligible; twice → 409; withdraw/re-apply; stage_history `applied,withdrawn,applied` with `by`=Rahul.
+  - Shortlist: a student can't propose (403). The proposal ranks every applicant with reasons. Approving with an edited list of 2 shortlists exactly those 2, the rest stay applied, and the override is stored.
+  - Interview stage and recruiter feedback (own drive 201, other drive 404, student 403).
+  - Offer → 201, a second offer → 409, and /drives shows it. Another student responding → 404. Rahul accepts → placed at 9.5 LPA; responding twice → 409.
+  - Drive lifecycle: create draft, PATCH, publish without rule → 409, publish → notified = eligible count, complete; apply to a completed drive → 409; the WIT officer → 404.
+- The cleanup restores Nimbus applications, Rahul's outcome and the test drive (verified after the run).
+- Live LLM calls: 0.
+
+**MANUAL**
+- None new.

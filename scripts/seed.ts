@@ -317,6 +317,14 @@ const R = {
   skill: (slug: string): Clause => ({ skill: slug, state: "verified" }),
 };
 
+/** applied → … → final stage, spread evenly between created and updated (time-to-shortlist reads this). */
+function stageHistory(stage: string, created: string, updated: string) {
+  const ORDER = ["applied", "shortlisted", "test", "interview", "offer"];
+  const path = ORDER.includes(stage) ? ORDER.slice(0, ORDER.indexOf(stage) + 1) : ["applied", stage];
+  const t0 = Date.parse(created), t1 = Date.parse(updated);
+  return path.map((st, i) => ({ stage: st, at: new Date(path.length === 1 ? t0 : t0 + ((t1 - t0) * i) / (path.length - 1)).toISOString(), by: null }));
+}
+
 function jdText(company: string, role: string, slug: string, ctc: number, city: string) {
   const r = roleBySlug.get(slug)!;
   const req = r.skills.filter((x) => x.required).map((x) => skillName.get(x.slug));
@@ -560,7 +568,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
         }
       }
       const app = add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: drive.id, stage,
-        resume_url: null, created_at: at(p.day - 14), updated_at: at(p.day + 3) });
+        resume_url: null, created_at: at(p.day - 14), updated_at: at(p.day + 3), stage_history: stageHistory(stage, at(p.day - 14), at(p.day + 3)) });
       if (stage === "offer") {
         const accepted = chance(0.85);
         add("offers", { id: uuid(), college_id: A.id, application_id: app.id, ctc_lpa: p.ctc, accepted, created_at: at(p.day + 5) });
@@ -576,7 +584,9 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   for (const d of upcoming.filter((x) => x.status === "published")) {
     for (const s of final) {
       if (s === hero || placedNow.has(s.id) || !decisions.get(`${s.id}:${d.drive.id}`)!.eligible || !chance(0.3)) continue;
-      add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id, stage: "applied", resume_url: null, created_at: at(-int(1, 6)), updated_at: at(-1) });
+      const created = at(-int(1, 6));
+      add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id, stage: "applied", resume_url: null, created_at: created, updated_at: created,
+        stage_history: stageHistory("applied", created, created) });
     }
   }
 
@@ -607,8 +617,8 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   const nimbusApplicants = final.filter((s) => s !== hero && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible)
     .sort((a, b) => b.ability - a.ability).slice(0, 15);
   add("approvals", { id: uuid(), college_id: A.id, type: "shortlist", proposed_by: "shortlist-agent", status: "pending", created_at: at(-1),
-    payload: { drive_id: nimbus.drive.id, rule_id: nimbus.rule.id, candidates: nimbusApplicants.map((s, i) => ({
-      student_id: s.id, score: round(0.92 - i * 0.02), reasons: [`Eligible under rule v${nimbus.version}`, `${s.verified.size} verified skills`, `CGPA ${s.cgpa}`] })) } });
+    payload: { drive_id: nimbus.drive.id, drive: nimbus.drive.title, method: "explainable match score; no hidden factors", students: nimbusApplicants.map((s, i) => ({
+      id: s.id, name: s.name, score: Math.round(92 - i * 2), reasons: [`${s.verified.size} verified skills`, `Eligible under rule v${nimbus.version}`] })) } });
   const orbitly = upcoming[1];
   const nearMiss = final.filter((s) => s !== hero && s.backlogs === 0 && ["CSE", "IT"].includes(s.branch) && s.cgpa >= 7.2 && s.cgpa < 7.5);
   add("approvals", { id: uuid(), college_id: A.id, type: "eligibility_override", proposed_by: "eligibility-agent", status: "pending", created_at: at(-1),

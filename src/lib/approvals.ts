@@ -5,13 +5,15 @@ import { collegeOfficerIds, notify } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Known approval types. Later phases register an executor per type in `approvalExecutors`. */
-export type ApprovalType = "shortlist" | "risk_flag" | "slot_allocation" | "eligibility_override";
+export type ApprovalType = "shortlist" | "risk_flag" | "slot_allocation" | "eligibility_override" | "fairness_review";
 export type Decision = "approved" | "rejected" | "overridden";
 export type Approval = {
   id: string;
   college_id: string;
   type: ApprovalType;
   payload: Record<string, unknown>;
+  /** Officer's edited payload, stored with the decision; executors use it instead of `payload` when set. */
+  payload_override: Record<string, unknown> | null;
   proposed_by: string;
   status: "pending" | Decision;
   decided_by: string | null;
@@ -20,9 +22,8 @@ export type Approval = {
   created_at: string;
 };
 
-/** Runs an approved/overridden proposal. Register with `approvalExecutors[type] = fn` (Phase 8+). */
+/** Runs an approved/overridden proposal; the registry lives in src/lib/executors.ts. */
 export type ApprovalExecutor = (approval: Approval, ctx: AuthContext) => Promise<unknown>;
-export const approvalExecutors: Partial<Record<ApprovalType, ApprovalExecutor>> = {};
 
 /** Insert a pending approval (service role: proposers are agents), audit it, notify the college's officers. */
 export async function proposeAction(p: { collegeId: string; type: ApprovalType; payload: Record<string, unknown>; proposedBy: string }) {
@@ -47,7 +48,8 @@ export async function proposeAction(p: { collegeId: string; type: ApprovalType; 
  * so an approval from another college is simply "not found". Returns the decided row (payload included)
  * for the caller to execute.
  */
-export async function decideAction(id: string, decision: Decision, note: string | null, ctx: AuthContext): Promise<Approval> {
+export async function decideAction(id: string, decision: Decision, note: string | null, ctx: AuthContext,
+  payloadOverride: Record<string, unknown> | null = null): Promise<Approval> {
   requireRole(ctx, "officer", "college_admin");
   const { data: current, error } = await ctx.db.from("approvals").select("*").eq("id", id).maybeSingle<Approval>();
   if (error) throw new AppError(500, "Could not load approval", error.message);
@@ -56,7 +58,7 @@ export async function decideAction(id: string, decision: Decision, note: string 
 
   const { data: updated, error: updErr } = await ctx.db
     .from("approvals")
-    .update({ status: decision, decided_by: ctx.userId, decided_at: new Date().toISOString(), note })
+    .update({ status: decision, decided_by: ctx.userId, decided_at: new Date().toISOString(), note, payload_override: payloadOverride })
     .eq("id", id)
     .eq("status", "pending") // optimistic guard against a concurrent decision
     .select()
@@ -64,6 +66,6 @@ export async function decideAction(id: string, decision: Decision, note: string 
   if (updErr) throw new AppError(500, "Could not record decision", updErr.message);
   if (!updated) throw new AppError(409, "Approval was decided concurrently");
 
-  await auditUser(ctx, `approval_${decision}`, "approvals", id, { type: updated.type, note });
+  await auditUser(ctx, `approval_${decision}`, "approvals", id, { type: updated.type, note, edited: payloadOverride !== null });
   return updated;
 }
