@@ -423,6 +423,16 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     Object.assign(authUsers.find((u) => u.id === s.id)!, { email, password: true });
     logins.push({ email, role: "student", who: `${s.name} (${s.branch} ${s.batch}, CGPA ${s.cgpa})` });
   });
+  // Test-only student for test:api's mutating flows (appeals, applications, offers, mocks, quizzes), so the
+  // demo hero never accumulates test leftovers. Mirrors Rahul's eligibility (CSE 2027, CGPA 7.4, no backlogs).
+  const tester = current.filter((s) => s !== hero && s.batch === 2027 && s.branch === "CSE")[5];
+  Object.assign(tester, { name: "API Test Student", cgpa: 7.4, backlogs: 0, email: "apitest@sie.demo" });
+  Object.assign(tester.row, { full_name: "API Test Student", cgpa: 7.4, active_backlogs: 0, past_backlogs: 0, target_role: "backend" });
+  Object.assign(T.profiles.find((p) => p.id === tester.id)!, { full_name: "API Test Student", email: "apitest@sie.demo" });
+  Object.assign(authUsers.find((u) => u.id === tester.id)!, { email: "apitest@sie.demo", password: true });
+  logins.push({ email: "apitest@sie.demo", role: "student", who: "TEST-ONLY student used by npm run test:api (CSE 2027, CGPA 7.4); not for demos" });
+  /** Hero + tester: kept out of seeded applications, appeals, approvals and past placements. */
+  const special = new Set([hero, tester]);
 
   for (const s of current) {
     if (s === hero) continue;
@@ -530,7 +540,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
     const minCgpa = p.ctc >= 9 ? 7.5 : 6.5;
     const { drive } = addDrive(A, company.get(p.co)!, officerA,
       { ...p, status: "completed", rules: [[R.cgpa(minCgpa), R.maxBacklogs(p.ctc >= 9 ? 0 : 1), b27]] });
-    const pool = final.filter((s) => s !== hero && !placedNow.has(s.id) && s.cgpa >= minCgpa && s.backlogs <= (p.ctc >= 9 ? 0 : 1));
+    const pool = final.filter((s) => !special.has(s) && !placedNow.has(s.id) && s.cgpa >= minCgpa && s.backlogs <= (p.ctc >= 9 ? 0 : 1));
     const applicants = p.fairness ? pool.filter((s) => s.gender).slice(0, 90) : pool.filter(() => chance(0.45));
     // Fairness demo: every category is shortlisted at the same rate (~44%); inside each category women are
     // shortlisted at ~0.55× the men's rate → gender impact ratio ≈ 0.67 (< 0.8, flagged); category min/max ≈ 0.86 (fine).
@@ -583,7 +593,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   // Open drives: some eligible students already applied (not the hero).
   for (const d of upcoming.filter((x) => x.status === "published")) {
     for (const s of final) {
-      if (s === hero || placedNow.has(s.id) || !decisions.get(`${s.id}:${d.drive.id}`)!.eligible || !chance(0.3)) continue;
+      if (special.has(s) || placedNow.has(s.id) || !decisions.get(`${s.id}:${d.drive.id}`)!.eligible || !chance(0.3)) continue;
       const created = at(-int(1, 6));
       add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id, stage: "applied", resume_url: null, created_at: created, updated_at: created,
         stage_history: stageHistory("applied", created, created) });
@@ -614,13 +624,13 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   add("workshops", { id: uuid(), college_id: A.id, skill_id: skillId.get("sql"), title: "SQL Bootcamp — CSE batch 2027", date: dateOnly(-42), before_pct: 60, after_pct: 25, created_at: at(-50) });
 
   // Approvals (pending) + appeals (pending)
-  const nimbusApplicants = final.filter((s) => s !== hero && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible)
+  const nimbusApplicants = final.filter((s) => !special.has(s) && decisions.get(`${s.id}:${nimbus.drive.id}`)!.eligible)
     .sort((a, b) => b.ability - a.ability).slice(0, 15);
   add("approvals", { id: uuid(), college_id: A.id, type: "shortlist", proposed_by: "shortlist-agent", status: "pending", created_at: at(-1),
     payload: { drive_id: nimbus.drive.id, drive: nimbus.drive.title, method: "explainable match score; no hidden factors", students: nimbusApplicants.map((s, i) => ({
       id: s.id, name: s.name, score: Math.round(92 - i * 2), reasons: [`${s.verified.size} verified skills`, `Eligible under rule v${nimbus.version}`] })) } });
   const orbitly = upcoming[1];
-  const nearMiss = final.filter((s) => s !== hero && s.backlogs === 0 && ["CSE", "IT"].includes(s.branch) && s.cgpa >= 7.2 && s.cgpa < 7.5);
+  const nearMiss = final.filter((s) => !special.has(s) && s.backlogs === 0 && ["CSE", "IT"].includes(s.branch) && s.cgpa >= 7.2 && s.cgpa < 7.5);
   add("approvals", { id: uuid(), college_id: A.id, type: "eligibility_override", proposed_by: "eligibility-agent", status: "pending", created_at: at(-1),
     payload: { student_id: nearMiss[0].id, drive_id: orbitly.drive.id, rule_version: orbitly.version,
       reason: `CGPA ${nearMiss[0].cgpa} is just below 7.5, but the student has ${nearMiss[0].verified.size} verified skills; coordinator requests an exception.` } });

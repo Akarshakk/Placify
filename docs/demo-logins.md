@@ -17,6 +17,7 @@ Other students (`<rollno>@sie.demo`, `<rollno>@wit.demo`) exist for data only an
 | student3@sie.demo | student | Rajan Pothuvaal (CSE 2027, CGPA 7.39) |
 | student4@sie.demo | student | Arya Sethi (CSE 2027, CGPA 7.88) |
 | student5@sie.demo | student | Bankimchandra Verma (CSE 2027, CGPA 7.47) |
+| apitest@sie.demo | student | TEST-ONLY student used by npm run test:api (CSE 2027, CGPA 7.4); not for demos |
 
 ## Hero eligibility (open drives)
 

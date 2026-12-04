@@ -54,6 +54,7 @@ async function main() {
     return { status: res.status, body: await res.json().catch(() => ({ ok: false })) };
   };
   const cleanup: (() => PromiseLike<unknown>)[] = [];
+  const hooks: (() => Promise<void>)[] = []; // post-cleanup checks
   const sieId = (await admin.from("colleges").select("id").eq("code", "SIE").single()).data!.id as string;
 
   try {
@@ -178,6 +179,16 @@ async function main() {
     const sync = await api("rahul@sie.demo", "POST", "/api/students/me/identities/sync");
     check("identity sync runs (email-only user → nothing linked)", sync.status === 200 && Array.isArray(sync.body.data.linked), sync.body);
 
+    // Hero isolation: Rahul's demo-facing state must be byte-identical after the run.
+    const rahulState = async () => {
+      const id = (await admin.from("profiles").select("id").eq("email", "rahul@sie.demo").single()).data!.id as string;
+      const n = async (table: string, col = "student_id") => (await admin.from(table).select("id", { count: "exact", head: true }).eq(col, id)).count;
+      return JSON.stringify({ drives: (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data, appeals: await n("appeals"),
+        applications: await n("applications"), mocks: await n("mock_attempts"), quizzes: await n("quiz_attempts"), decisions: await n("eligibility_decisions"),
+        notifications: await n("notifications", "user_id"), evidence: await n("evidence") });
+    };
+    const rahulBefore = await rahulState();
+    hooks.push(async () => check("Rahul's drives/appeals/applications/mocks/notifications identical after the run", (await rahulState()) === rahulBefore));
     // ── Phase 5: connectors, ownership, uploads, attestation
     const rahulId = me.body.data.profile.id as string;
     const rahulSources = (await admin.from("sources").select("*").eq("student_id", rahulId)).data ?? [];
@@ -318,17 +329,40 @@ async function main() {
       && jdRes.body.data.suggestedRule.all.some((c: { field: string }) => c.field === "cgpa"), jdRes.body);
     check("JD for another college's company → 404",
       (await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: witCo.id, role: "Backend Developer", text: jdText })).status === 404);
+    // ── Test-only student for every mutating flow below (Phases 8–10). The demo hero is only read.
+    const TESTER = "apitest@sie.demo";
+    const testerId = (await admin.from("profiles").select("id").eq("email", TESTER).single()).data!.id as string;
+    const tStart = new Date().toISOString();
+    const testerSkills = (await admin.from("student_skills").select("*").eq("student_id", testerId)).data ?? [];
+    const testerEv = new Set(((await admin.from("evidence").select("id").eq("student_id", testerId)).data ?? []).map((e) => e.id));
+    const testerStudent = (await admin.from("students").select("outcome, ctc_lpa").eq("id", testerId).single()).data!;
+    cleanup.push(async () => {
+      for (const table of ["appeals", "eligibility_decisions", "applications", "mock_attempts", "quiz_attempts", "skill_state_history"]) {
+        await admin.from(table).delete().eq("student_id", testerId).gte("created_at", tStart);
+      }
+      const ev = ((await admin.from("evidence").select("id").eq("student_id", testerId)).data ?? []).filter((e) => !testerEv.has(e.id));
+      if (ev.length) await admin.from("evidence").delete().in("id", ev.map((e) => e.id));
+      await admin.from("student_skills").delete().eq("student_id", testerId);
+      if (testerSkills.length) await admin.from("student_skills").insert(testerSkills, { defaultToNull: false });
+      await admin.from("notifications").delete().eq("user_id", testerId).gte("created_at", tStart);
+      await admin.from("students").update(testerStudent).eq("id", testerId);
+    });
+    // Read-only hero check (the mutating version runs on the tester below).
+    const rahulOrb = (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data?.find((d: { title: string }) => d.title.startsWith("Orbitly"));
+    check("Rahul ineligible for Orbitly: \"CGPA 7.4 < 7.5 (rule v2)\", no appeal", rahulOrb?.decision?.eligible === false
+      && rahulOrb.decision.reasons.some((r: string) => r.includes("7.4 < 7.5")) && rahulOrb.decision.appeal === null, rahulOrb?.decision);
+
     // ── Phase 9: drives, applications, shortlist approvals, offers
     const nimbusDrive = (await admin.from("drives").select("id, title").eq("college_id", sieId).eq("title", "Nimbus Systems – Backend Developer").single()).data!;
     const orbitlyDrive = (await admin.from("drives").select("id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
     const p9Start = new Date().toISOString();
     const nimbusApps = (await admin.from("applications").select("*").eq("drive_id", nimbusDrive.id)).data ?? [];
-    const rahulRow = (await admin.from("students").select("outcome, ctc_lpa").eq("id", rahulId).single()).data!;
+    const testerRow = (await admin.from("students").select("outcome, ctc_lpa").eq("id", testerId).single()).data!;
     const testDrives: string[] = [];
     cleanup.push(async () => {
       await admin.from("applications").delete().eq("drive_id", nimbusDrive.id).not("id", "in", `(${nimbusApps.map((a) => a.id).join(",") || "00000000-0000-0000-0000-000000000000"})`);
       if (nimbusApps.length) await admin.from("applications").upsert(nimbusApps, { onConflict: "id" }); // explicit stage_history → trigger doesn't append
-      await admin.from("students").update(rahulRow).eq("id", rahulId);
+      await admin.from("students").update(testerRow).eq("id", testerId);
       await admin.from("approvals").delete().eq("type", "shortlist").gte("created_at", p9Start);
       for (const id of testDrives) {
         await admin.from("drives").update({ active_rule_id: null }).eq("id", id);
@@ -339,51 +373,51 @@ async function main() {
       await admin.from("notifications").delete().gte("created_at", p9Start).in("title", ["Approval needed: shortlist", "You're shortlisted", "You've moved to the interview round",
         "You have an offer!", "Offer accepted", "New drive open for you"]);
     });
-    const blocked = await api("rahul@sie.demo", "POST", `/api/students/me/drives/${orbitlyDrive.id}/apply`);
+    const blocked = await api(TESTER, "POST", `/api/students/me/drives/${orbitlyDrive.id}/apply`);
     check("apply blocked when ineligible (403 + reasons)", blocked.status === 403 && JSON.stringify(blocked.body.error).includes("7.4 < 7.5"), blocked.body);
-    const applied = await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`);
+    const applied = await api(TESTER, "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`);
     check("apply works when eligible", applied.status === 201 && applied.body.data.stage === "applied", applied.body);
-    check("apply twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).status === 409);
-    check("withdraw → withdrawn", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/withdraw`)).body.data?.stage === "withdrawn");
-    check("re-apply after withdraw → applied", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).body.data?.stage === "applied");
-    const rahulApp = (await admin.from("applications").select("id, stage_history").eq("drive_id", nimbusDrive.id).eq("student_id", rahulId).single()).data!;
-    check("stage_history records applied → withdrawn → applied", rahulApp.stage_history.map((h: { stage: string }) => h.stage).join() === "applied,withdrawn,applied"
-      && rahulApp.stage_history.every((h: { by: string | null }) => h.by === rahulId), rahulApp.stage_history);
-    check("student cannot propose shortlists → 403", (await api("rahul@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/propose-shortlist`, {})).status === 403);
+    check("apply twice → 409", (await api(TESTER, "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).status === 409);
+    check("withdraw → withdrawn", (await api(TESTER, "POST", `/api/students/me/drives/${nimbusDrive.id}/withdraw`)).body.data?.stage === "withdrawn");
+    check("re-apply after withdraw → applied", (await api(TESTER, "POST", `/api/students/me/drives/${nimbusDrive.id}/apply`)).body.data?.stage === "applied");
+    const testerApp = (await admin.from("applications").select("id, stage_history").eq("drive_id", nimbusDrive.id).eq("student_id", testerId).single()).data!;
+    check("stage_history records applied → withdrawn → applied", testerApp.stage_history.map((h: { stage: string }) => h.stage).join() === "applied,withdrawn,applied"
+      && testerApp.stage_history.every((h: { by: string | null }) => h.by === testerId), testerApp.stage_history);
+    check("student cannot propose shortlists → 403", (await api(TESTER, "POST", `/api/officer/drives/${nimbusDrive.id}/propose-shortlist`, {})).status === 403);
     const slProposal = await api("officer@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/propose-shortlist`, {});
     const proposed = (slProposal.body.data?.approval?.payload?.students ?? []) as { id: string; name: string; score: number; reasons: string[] }[];
     check("propose-shortlist → pending approval, ranked with reasons", slProposal.status === 201 && slProposal.body.data.approval.status === "pending"
       && proposed.length === slProposal.body.data.applicants && proposed.every((s) => s.reasons.length > 0 && /^Matches \d+ of/.test(s.reasons[0]))
       && proposed.every((s, i) => i === 0 || proposed[i - 1].score >= s.score) && slProposal.body.data.approval.payload.method.includes("no hidden factors"),
       slProposal.body.data && { ...slProposal.body.data, approval: { ...slProposal.body.data.approval, payload: { ...slProposal.body.data.approval.payload, students: proposed.length } } });
-    const other = proposed.find((s) => s.id !== rahulId)!;
+    const other = proposed.find((s) => s.id !== testerId)!;
     const approve = await api("officer@sie.demo", "POST", `/api/approvals/${slProposal.body.data?.approval?.id}/decide`,
-      { decision: "approved", note: "Edited list", payloadOverride: { students: [{ id: rahulId }, { id: other?.id }] } });
+      { decision: "approved", note: "Edited list", payloadOverride: { students: [{ id: testerId }, { id: other?.id }] } });
     check("approve with edited list → executor shortlists exactly those 2", approve.status === 200 && approve.body.data.executed && approve.body.data.result.shortlisted === 2, approve.body);
     const stagesNow = (await admin.from("applications").select("student_id, stage").eq("drive_id", nimbusDrive.id)).data ?? [];
     const shortlistedNow = stagesNow.filter((a) => a.stage === "shortlisted").map((a) => a.student_id).sort();
-    check("only the edited students are shortlisted; the rest stay applied", shortlistedNow.join() === [rahulId, other?.id].sort().join()
+    check("only the edited students are shortlisted; the rest stay applied", shortlistedNow.join() === [testerId, other?.id].sort().join()
       && stagesNow.filter((a) => a.stage === "applied").length === proposed.length - 2, { shortlistedNow, applied: stagesNow.filter((a) => a.stage === "applied").length });
     const storedOverride = (await admin.from("approvals").select("payload_override").eq("id", slProposal.body.data?.approval?.id).single()).data;
     check("officer edit stored with the decision", (storedOverride?.payload_override as { students: unknown[] } | null)?.students.length === 2, storedOverride);
-    const staged = await api("officer@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/stage`, { application_ids: [rahulApp.id], stage: "interview" });
-    check("officer moves Rahul to interview", staged.status === 200 && staged.body.data.updated === 1, staged.body);
-    const fb = await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${rahulApp.id}/feedback`, { round: "Technical interview", rating: 4, comment: "Solid SQL" });
+    const staged = await api("officer@sie.demo", "POST", `/api/officer/drives/${nimbusDrive.id}/stage`, { application_ids: [testerApp.id], stage: "interview" });
+    check("officer moves tester to interview", staged.status === 200 && staged.body.data.updated === 1, staged.body);
+    const fb = await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${testerApp.id}/feedback`, { round: "Technical interview", rating: 4, comment: "Solid SQL" });
     check("recruiter feedback on own drive → 201", fb.status === 201 && fb.body.data.rating === 4, fb.body);
     const orbApp = (await admin.from("applications").select("id").eq("drive_id", orbitlyDrive.id).limit(1).maybeSingle()).data;
     if (orbApp) check("recruiter feedback on another drive → 404", (await api("recruiter@nimbus.demo", "POST", `/api/recruiter/applications/${orbApp.id}/feedback`, { round: "HR", rating: 3 })).status === 404);
-    check("student cannot post recruiter feedback → 403", (await api("rahul@sie.demo", "POST", `/api/recruiter/applications/${rahulApp.id}/feedback`, { round: "HR", rating: 3 })).status === 403);
-    const offer = await api("officer@sie.demo", "POST", `/api/officer/applications/${rahulApp.id}/offer`, { ctc_lpa: 9.5 });
+    check("student cannot post recruiter feedback → 403", (await api(TESTER, "POST", `/api/recruiter/applications/${testerApp.id}/feedback`, { round: "HR", rating: 3 })).status === 403);
+    const offer = await api("officer@sie.demo", "POST", `/api/officer/applications/${testerApp.id}/offer`, { ctc_lpa: 9.5 });
     check("offer recorded → stage offer", offer.status === 201, offer.body);
-    check("second offer on same application → 409", (await api("officer@sie.demo", "POST", `/api/officer/applications/${rahulApp.id}/offer`, { ctc_lpa: 10 })).status === 409);
-    const myOffer = (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === nimbusDrive.id)?.application;
+    check("second offer on same application → 409", (await api("officer@sie.demo", "POST", `/api/officer/applications/${testerApp.id}/offer`, { ctc_lpa: 10 })).status === 409);
+    const myOffer = (await api(TESTER, "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === nimbusDrive.id)?.application;
     check("/drives shows the application at 'offer' with the offer", myOffer?.stage === "offer" && myOffer.offer?.id === offer.body.data?.id, myOffer);
     check("officer@wit cannot see the offer's student → other student can't respond (404)",
       (await api("student1@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: true })).status === 404);
-    const acc = await api("rahul@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: true });
-    const placed = (await admin.from("students").select("outcome, ctc_lpa").eq("id", rahulId).single()).data;
-    check("Rahul accepts → outcome placed, ctc 9.5", acc.status === 200 && placed?.outcome === "placed" && Number(placed.ctc_lpa) === 9.5, { acc: acc.body, placed });
-    check("respond twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: false })).status === 409);
+    const acc = await api(TESTER, "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: true });
+    const placed = (await admin.from("students").select("outcome, ctc_lpa").eq("id", testerId).single()).data;
+    check("tester accepts → outcome placed, ctc 9.5", acc.status === 200 && placed?.outcome === "placed" && Number(placed.ctc_lpa) === 9.5, { acc: acc.body, placed });
+    check("respond twice → 409", (await api(TESTER, "POST", `/api/students/me/offers/${offer.body.data?.id}/respond`, { accept: false })).status === 409);
     // Drive lifecycle: draft → rule → publish (notifies eligible) → complete
     const nimbusCo = (await admin.from("drives").select("company_id, jd_id").eq("id", nimbusDrive.id).single()).data!;
     const created = await api("officer@sie.demo", "POST", "/api/officer/drives", { company_id: nimbusCo.company_id, jd_id: nimbusCo.jd_id, title: "api-test drive",
@@ -397,7 +431,7 @@ async function main() {
     const pub = await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/publish`);
     check("publish → evaluates + notifies eligible students", pub.status === 200 && pub.body.data.notified > 0 && pub.body.data.notified === pub.body.data.evaluation?.eligible, pub.body);
     check("complete drive", (await api("officer@sie.demo", "POST", `/api/officer/drives/${td}/complete`)).body.data?.status === "completed");
-    check("apply to a completed drive → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/drives/${td}/apply`)).status === 409);
+    check("apply to a completed drive → 409", (await api(TESTER, "POST", `/api/students/me/drives/${td}/apply`)).status === 409);
     check("officer@wit cannot publish SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${td}/publish`)).status === 404);
 
     // ── Phase 8: eligibility rules, decisions, appeals, re-evaluation
@@ -405,35 +439,40 @@ async function main() {
     const p8Start = new Date().toISOString();
     cleanup.push(async () => {
       await admin.from("drives").update({ active_rule_id: orbitly.active_rule_id }).eq("id", orbitly.id);
-      await admin.from("eligibility_decisions").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start); // cascades the test appeal
+      await admin.from("appeals").delete().gte("created_at", p8Start); // explicit: appeals reference the seeded decision, so nothing cascades
+      await admin.from("eligibility_decisions").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start);
       await admin.from("eligibility_rules").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start);
       await admin.from("notifications").delete().gte("created_at", p8Start).in("title", ["New eligibility appeal", "Appeal approved", "You are now eligible"]);
     });
-    const myDrives = await api("rahul@sie.demo", "GET", "/api/students/me/drives");
+    const myDrives = await api(TESTER, "GET", "/api/students/me/drives");
     const orb = myDrives.body.data?.find((d: { id: string }) => d.id === orbitly.id);
-    check("Rahul ineligible for Orbitly: \"CGPA 7.4 < 7.5 (rule v2)\"", myDrives.status === 200 && orb?.decision?.eligible === false
+    check("tester ineligible for Orbitly: \"CGPA 7.4 < 7.5 (rule v2)\"", myDrives.status === 200 && orb?.decision?.eligible === false
       && orb.decision.ruleVersion === 2 && orb.decision.reasons.some((r: string) => r.includes("7.4 < 7.5")), orb ?? myDrives.body);
     const v2DecisionId = orb?.decision?.id as string;
-    const appeal = await api("rahul@sie.demo", "POST", "/api/students/me/appeals", { decision_id: v2DecisionId, reason: "My CGPA is 7.4, just below 7.5; I have verified SQL and Python projects." });
+    const appeal = await api(TESTER, "POST", "/api/students/me/appeals", { decision_id: v2DecisionId, reason: "My CGPA is 7.4, just below 7.5; I have verified SQL and Python projects." });
     check("appeal filed", appeal.status === 201 && appeal.body.data.status === "pending", appeal.body);
-    check("second open appeal on the same decision → 409", (await api("rahul@sie.demo", "POST", "/api/students/me/appeals",
+    check("second open appeal on the same decision → 409", (await api(TESTER, "POST", "/api/students/me/appeals",
       { decision_id: v2DecisionId, reason: "Please reconsider my application again." })).status === 409);
     const nimbusDec = myDrives.body.data?.find((d: { title: string }) => d.title === "Nimbus Systems – Backend Developer")?.decision;
-    check("appeal on an eligible decision → 409", (await api("rahul@sie.demo", "POST", "/api/students/me/appeals",
+    check("appeal on an eligible decision → 409", (await api(TESTER, "POST", "/api/students/me/appeals",
       { decision_id: nimbusDec?.id, reason: "This should not be allowed at all." })).status === 409);
     const pendingAppeals = await api("officer@sie.demo", "GET", "/api/officer/appeals?status=pending");
     check("officer sees the pending appeal with its reasons", pendingAppeals.status === 200 && pendingAppeals.body.data.some((a: { id: string; decision: { reasons: string[] } }) =>
       a.id === appeal.body.data?.id && a.decision.reasons.some((r) => r.includes("7.4 < 7.5"))), pendingAppeals.body);
     check("officer@wit cannot resolve SIE appeal → 404", (await api("officer@wit.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved" })).status === 404);
-    check("student cannot resolve appeals → 403", (await api("rahul@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved" })).status === 403);
+    check("student cannot resolve appeals → 403", (await api(TESTER, "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved" })).status === 403);
     const resolved = await api("officer@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved", comment: "Strong verified projects" });
     check("officer approves appeal → override decision", resolved.status === 200 && !!resolved.body.data.overrideDecisionId, resolved.body);
-    const afterAppeal = (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === orbitly.id);
+    const afterAppeal = (await api(TESTER, "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === orbitly.id);
     check("/drives shows Orbitly eligible via override (rule v2)", afterAppeal?.decision?.eligible === true && afterAppeal.decision.viaOverride
       && afterAppeal.decision.ruleVersion === 2, afterAppeal);
+    check("/drives returns the LATEST decision: override id, comment, appeal approved", afterAppeal?.decision?.id === resolved.body.data?.overrideDecisionId
+      && afterAppeal.decision.overrideComment === "Strong verified projects" && afterAppeal.decision.appeal?.status === "approved", afterAppeal?.decision);
+    const applyAfterAppeal = await api(TESTER, "POST", `/api/students/me/drives/${orbitly.id}/apply`);
+    check("apply uses the latest decision: allowed after an approved appeal", applyAfterAppeal.status === 201, applyAfterAppeal.body);
     check("resolving twice → 409", (await api("officer@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "rejected" })).status === 409);
-    const rahulNote = (await admin.from("notifications").select("id").eq("user_id", rahulId).eq("title", "Appeal approved").gte("created_at", p8Start)).data ?? [];
-    check("student notified of the approved appeal", rahulNote.length === 1);
+    const testerNote = (await admin.from("notifications").select("id").eq("user_id", testerId).eq("title", "Appeal approved").gte("created_at", p8Start)).data ?? [];
+    check("student notified of the approved appeal", testerNote.length === 1);
 
     check("invalid rule → 400", (await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: "7" }] } })).status === 400);
     const v3 = await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [
@@ -443,11 +482,11 @@ async function main() {
     const versions = await api("coord.cse@sie.demo", "GET", `/api/officer/drives/${orbitly.id}/rules`);
     check("rules list: 3 versions, v3 active", versions.status === 200 && versions.body.data.versions.length === 3 && versions.body.data.versions[0].active, versions.body);
     // Skill change → single-student re-evaluation for published drives whose rule has skill clauses.
-    await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
-    const reev = (await admin.from("eligibility_decisions").select("rule_version, eligible, inputs").eq("student_id", rahulId).eq("drive_id", orbitly.id)
+    await api(TESTER, "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
+    const reev = (await admin.from("eligibility_decisions").select("rule_version, eligible, inputs").eq("student_id", testerId).eq("drive_id", orbitly.id)
       .order("created_at", { ascending: false }).limit(1).single()).data;
-    check("skill change re-evaluates Rahul under v3", reev?.rule_version === 3 && reev.inputs?.trigger === "skills_changed", reev);
-    await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/figma");
+    check("skill change re-evaluates tester under v3", reev?.rule_version === 3 && reev.inputs?.trigger === "skills_changed", reev);
+    await api(TESTER, "DELETE", "/api/students/me/skills/figma");
     const t8 = Date.now();
     const ev = await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`);
     const ms8 = Date.now() - t8;
@@ -461,12 +500,12 @@ async function main() {
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {
-      await admin.from("mock_attempts").delete().eq("student_id", rahulId).gte("created_at", p10Start);
-      await admin.from("quiz_attempts").delete().eq("student_id", rahulId).gte("created_at", p10Start);
+      await admin.from("mock_attempts").delete().eq("student_id", testerId).gte("created_at", p10Start);
+      await admin.from("quiz_attempts").delete().eq("student_id", testerId).gte("created_at", p10Start);
       await admin.from("questions").delete().eq("college_id", sieId).gte("created_at", p10Start); // secrets cascade
     });
     const SECRET_KEYS = /"(answerIndex|explanation|hiddenTests|referenceSolution|idealPoints|rubric)"/;
-    const mock = await api("rahul@sie.demo", "POST", "/api/students/me/mock/start", { role: "backend" });
+    const mock = await api(TESTER, "POST", "/api/students/me/mock/start", { role: "backend" });
     const md = mock.body.data;
     check("mock start: 30 aptitude / 2 coding / 5 interview", mock.status === 201 && md.aptitude.length === 30 && md.coding.length === 2 && md.interview.length === 5,
       md ? { a: md.aptitude?.length, c: md.coding?.length, i: md.interview?.length } : mock);
@@ -477,68 +516,68 @@ async function main() {
     const keyOf = new Map(keys.map((k) => [k.question_id, k.answer]));
     // Quant right, logical/verbal wrong → weak aptitude topics in the report.
     const answers = Object.fromEntries(md.aptitude.map((q: { id: string; topic: string }) => [q.id, q.topic === "quant" ? keyOf.get(q.id).answerIndex : (keyOf.get(q.id).answerIndex + 1) % 4]));
-    check("aptitude submit before the round starts → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
-    const rs = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/round/aptitude/start`);
+    check("aptitude submit before the round starts → 409", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
+    const rs = await api(TESTER, "POST", `/api/students/me/mock/${mid}/round/aptitude/start`);
     check("round start returns a 30-min deadline", rs.status === 200 && Date.parse(rs.body.data.deadline) - Date.parse(rs.body.data.startedAt) === 30 * 60_000, rs.body);
-    const apt = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers });
+    const apt = await api(TESTER, "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers });
     check("aptitude graded server-side: 10/30, quant 100%", apt.status === 200 && apt.body.data.score === 10 && apt.body.data.byTopic.quant === 100 && apt.body.data.late === false, apt.body);
-    check("aptitude submit twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
+    check("aptitude submit twice → 409", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/aptitude/submit`, { answers })).status === 409);
     const [p1, p2] = md.coding as { id: string }[];
     const ref = keyOf.get(p1.id).referenceSolution.code as string;
-    check("coding run before round start → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref })).status === 409);
-    await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/round/coding/start`);
-    const run = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref });
+    check("coding run before round start → 409", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref })).status === 409);
+    await api(TESTER, "POST", `/api/students/me/mock/${mid}/round/coding/start`);
+    const run = await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "python3", source: ref });
     check("run reference solution on samples (local runner) → all pass", run.status === 200 && run.body.data.runner === "local-dev" && run.body.data.tests.length === 2
       && run.body.data.tests.every((x: { passed: boolean }) => x.passed), run.body);
-    check("local runner refuses java → 400", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "java", source: "class A{}" })).status === 400);
-    const sub1 = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/submit`, { language: "python3", source: ref });
+    check("local runner refuses java → 400", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/run`, { language: "java", source: "class A{}" })).status === 400);
+    const sub1 = await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${p1.id}/submit`, { language: "python3", source: ref });
     check("submit reference → 10 marks, labels only (no hidden inputs)", sub1.status === 200 && sub1.body.data.marks === 10 && sub1.body.data.passed === sub1.body.data.total
       && !/stdin|stdout|expected/.test(JSON.stringify(sub1.body.data.labels)), sub1.body);
-    const sub2 = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${p2.id}/submit`, { language: "python3", source: "print(0)" });
+    const sub2 = await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${p2.id}/submit`, { language: "python3", source: "print(0)" });
     check("wrong submission → partial marks (multiple of 0.5)", sub2.status === 200 && sub2.body.data.marks < 10 && sub2.body.data.marks * 2 === Math.round(sub2.body.data.marks * 2), sub2.body);
-    check("coding problem outside the attempt → 404", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/coding/${md.interview[0].id}/submit`, { language: "python3", source: ref })).status === 404);
+    check("coding problem outside the attempt → 404", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/coding/${md.interview[0].id}/submit`, { language: "python3", source: ref })).status === 404);
     const iq = md.interview[0] as { id: string; question: string };
-    const ans = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/interview/${iq.id}/answer`, { answer:
+    const ans = await api(TESTER, "POST", `/api/students/me/mock/${mid}/interview/${iq.id}/answer`, { answer:
       "I would start by clarifying requirements, then explain my approach step by step with a concrete example from my project, covering trade-offs like performance versus simplicity, and how I tested it." });
     check("interview answer graded (1 live LLM call): score 0-3 → marks", ans.status === 200 && ans.body.data.score >= 0 && ans.body.data.score <= 3
       && ans.body.data.marks === Math.round((ans.body.data.score * 4 / 3) * 100) / 100 && typeof ans.body.data.feedback === "string", ans.body);
-    const inProg = await api("rahul@sie.demo", "GET", `/api/students/me/mock/${mid}`);
+    const inProg = await api(TESTER, "GET", `/api/students/me/mock/${mid}`);
     check("in-progress GET has questions, no keys", inProg.status === 200 && inProg.body.data.questions.aptitude.length === 30 && !SECRET_KEYS.test(JSON.stringify(inProg.body.data)));
     check("another student can't read the attempt → 404", (await api("student1@sie.demo", "GET", `/api/students/me/mock/${mid}`)).status === 404);
-    const evBefore = (await admin.from("evidence").select("id", { count: "exact", head: true }).eq("student_id", rahulId).eq("type", "mock")).count ?? 0;
-    const done = await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/complete`);
+    const evBefore = (await admin.from("evidence").select("id", { count: "exact", head: true }).eq("student_id", testerId).eq("type", "mock")).count ?? 0;
+    const done = await api(TESTER, "POST", `/api/students/me/mock/${mid}/complete`);
     const rep = done.body.data?.report;
     check("complete → report with weakTopics, marksLost, summary (1 live LLM call)", done.status === 200 && rep.weakTopics.includes("aptitude-logical")
       && rep.marksLost.some((m: string) => m.includes("hidden test")) && rep.marksLost.some((m: string) => m.includes("not answered")) && rep.summary.length > 10
       && rep.rounds.aptitude.score === 10 && rep.rounds.coding.max === 20 && rep.rounds.interview.max === 20, rep ?? done.body);
-    const mockEv = (await admin.from("evidence").select("id, meta").eq("student_id", rahulId).eq("type", "mock").order("created_at", { ascending: false })).data ?? [];
+    const mockEv = (await admin.from("evidence").select("id, meta").eq("student_id", testerId).eq("type", "mock").order("created_at", { ascending: false })).data ?? [];
     check("mock evidence created with skillScores", mockEv.length === evBefore + 1 && mockEv[0].meta.skillScores["aptitude-quant"] === 100, mockEv[0]);
-    const quantSkill = await api("rahul@sie.demo", "GET", "/api/students/me/skills/aptitude-quant");
+    const quantSkill = await api(TESTER, "GET", "/api/students/me/skills/aptitude-quant");
     check("mock ≥ 70% verifies the skill (Phase 6 rule)", quantSkill.body.data?.state === "verified" && /Mock drive/i.test(JSON.stringify(quantSkill.body.data.explanation)), quantSkill.body.data);
-    check("complete twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/mock/${mid}/complete`)).status === 409);
-    const mockHist = await api("rahul@sie.demo", "GET", "/api/students/me/mock");
+    check("complete twice → 409", (await api(TESTER, "POST", `/api/students/me/mock/${mid}/complete`)).status === 409);
+    const mockHist = await api(TESTER, "GET", "/api/students/me/mock");
     check("mock history lists the completed attempt", mockHist.body.data?.some((h: { id: string; status: string }) => h.id === mid && h.status === "completed"));
     const offRep = await api("officer@sie.demo", "GET", "/api/officer/mock/reports?batch=2027&role=backend");
-    check("officer mock reports (batch filter) include Rahul's", offRep.status === 200 && offRep.body.data.some((r: { id: string; student: { batch: number } }) => r.id === mid && r.student.batch === 2027), offRep.body.error);
-    const offOne = await api("officer@sie.demo", "GET", `/api/officer/mock/reports/${rahulId}`);
+    check("officer mock reports (batch filter) include tester's", offRep.status === 200 && offRep.body.data.some((r: { id: string; student: { batch: number } }) => r.id === mid && r.student.batch === 2027), offRep.body.error);
+    const offOne = await api("officer@sie.demo", "GET", `/api/officer/mock/reports/${testerId}`);
     check("officer per-student reports", offOne.status === 200 && offOne.body.data.attempts.some((a: { id: string; report: { marksLost: string[] } }) => a.id === mid && a.report.marksLost.length > 0));
-    check("officer@wit → Rahul's reports 404", (await api("officer@wit.demo", "GET", `/api/officer/mock/reports/${rahulId}`)).status === 404);
+    check("officer@wit → tester's reports 404", (await api("officer@wit.demo", "GET", `/api/officer/mock/reports/${testerId}`)).status === 404);
     // Skill quiz: Docker (bank has none → ONE generation call on the first run, reused afterwards).
-    const quiz = await api("rahul@sie.demo", "POST", "/api/students/me/quiz/start", { skill: "docker" });
+    const quiz = await api(TESTER, "POST", "/api/students/me/quiz/start", { skill: "docker" });
     check("quiz start: 10 MCQs, no keys", quiz.status === 201 && quiz.body.data.questions.length === 10 && !SECRET_KEYS.test(JSON.stringify(quiz.body.data)), quiz.body.error ?? quiz.body.data?.questions?.length);
     const qKeys = (await admin.from("question_secrets").select("question_id, answer").in("question_id", (quiz.body.data?.questions ?? []).map((q: { id: string }) => q.id))).data ?? [];
     const qAnswers = Object.fromEntries(qKeys.map((k, i) => [k.question_id, i < 8 ? k.answer.answerIndex : (k.answer.answerIndex + 1) % 4]));
-    const qs = await api("rahul@sie.demo", "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers });
+    const qs = await api(TESTER, "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers });
     check("quiz 80% → quiz evidence → Docker verified", qs.status === 200 && qs.body.data.pct === 80 && !!qs.body.data.evidenceId
-      && (await api("rahul@sie.demo", "GET", "/api/students/me/skills/docker")).body.data?.state === "verified", qs.body);
-    check("quiz submit twice → 409", (await api("rahul@sie.demo", "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers })).status === 409);
+      && (await api(TESTER, "GET", "/api/students/me/skills/docker")).body.data?.state === "verified", qs.body);
+    check("quiz submit twice → 409", (await api(TESTER, "POST", `/api/students/me/quiz/${quiz.body.data?.attempt?.id}/submit`, { answers: qAnswers })).status === 409);
     // Officer question bank
     const newQ = await api("officer@sie.demo", "POST", "/api/officer/questions", { type: "aptitude", question: { topic: "quant", subtopic: "averages", difficulty: 1,
       question: "The average of 4, 6 and 8 is?", options: ["5", "6", "7", "8"], answerIndex: 1, explanation: "(4+6+8)/3 = 6" } });
     check("officer adds a college question (split into content + key)", newQ.status === 201, newQ.body);
     const qList = await api("officer@sie.demo", "GET", "/api/officer/questions?type=aptitude");
     check("officer list shows it with its answer key", qList.body.data?.some((q: { id: string; answer: { answerIndex: number } }) => q.id === newQ.body.data?.id && q.answer.answerIndex === 1));
-    check("student cannot list officer questions → 403", (await api("rahul@sie.demo", "GET", "/api/officer/questions")).status === 403);
+    check("student cannot list officer questions → 403", (await api(TESTER, "GET", "/api/officer/questions")).status === 403);
     const stored = (await admin.from("questions").select("content").eq("id", newQ.body.data?.id).single()).data;
     check("stored content has no answer key", !!stored && !SECRET_KEYS.test(JSON.stringify(stored.content)), stored);
     const gen = await api("officer@sie.demo", "POST", "/api/officer/questions/generate-interview", { role: "backend", count: 2 });
@@ -556,6 +595,7 @@ async function main() {
     for (const fn of cleanup.reverse()) await Promise.resolve(fn()).catch((e) => console.error("cleanup failed", e));
   }
 
+  for (const fn of hooks) await fn();
   // ── audit log, after cleanup so restores are in the chain too
   const auditList = await api("officer@sie.demo", "GET", "/api/audit?limit=20");
   check("audit list is SIE-only", auditList.status === 200 && auditList.body.data.length > 0

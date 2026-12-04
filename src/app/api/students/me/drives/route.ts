@@ -17,7 +17,7 @@ export const GET = withHandler(async () => {
   const ids = drives.map((d) => d.id);
   const [{ data: decisions }, { data: apps }] = await Promise.all([
     ctx.db.from("eligibility_decisions").select("id, drive_id, rule_version, eligible, failed_clauses, inputs, created_at")
-      .eq("student_id", ctx.userId).in("drive_id", ids).order("created_at").returns<Decision[]>(),
+      .eq("student_id", ctx.userId).in("drive_id", ids).order("created_at", { ascending: false }).order("id").returns<Decision[]>(),
     ctx.db.from("applications").select("id, drive_id, stage, stage_history, created_at").eq("student_id", ctx.userId).in("drive_id", ids),
   ]);
   // Offers aren't readable by students under RLS; my own applications' offers via the service role.
@@ -25,8 +25,11 @@ export const GET = withHandler(async () => {
   const { data: offers } = appIds.length
     ? await createAdminClient().from("offers").select("id, application_id, ctc_lpa, accepted, created_at").in("application_id", appIds)
     : { data: [] };
-  const latest = (decisions ?? []).reduce((m, d) => m.set(d.drive_id, d), new Map<string, Decision>());
-  const decisionIds = [...latest.values()].map((d) => d.id);
+  // LATEST decision per drive (newest first; first one wins): an approved appeal's override decision supersedes the original.
+  const latest = new Map<string, Decision>();
+  for (const d of decisions ?? []) if (!latest.has(d.drive_id)) latest.set(d.drive_id, d);
+  const driveOf = new Map((decisions ?? []).map((d) => [d.id, d.drive_id]));
+  const decisionIds = [...driveOf.keys()];
   const { data: appeals } = decisionIds.length
     ? await ctx.db.from("appeals").select("id, decision_id, status, comment, created_at, resolved_at").in("decision_id", decisionIds).order("created_at")
     : { data: [] };
@@ -40,7 +43,7 @@ export const GET = withHandler(async () => {
       decision: dec ? {
         id: dec.id, eligible: dec.eligible, ruleVersion: dec.rule_version, decidedAt: dec.created_at,
         reasons: reasonTexts(dec.failed_clauses), viaOverride: !!override, overrideComment: override?.comment ?? null,
-        appeal: (appeals ?? []).filter((a) => a.decision_id === dec.id).at(-1) ?? null,
+        appeal: (appeals ?? []).filter((a) => driveOf.get(a.decision_id) === d.id).at(-1) ?? null, // newest appeal on this drive
       } : null,
       application: ((a) => a && { ...a, offer: offers?.find((o) => o.application_id === a.id) ?? null })(apps?.find((a) => a.drive_id === d.id)) ?? null,
     };

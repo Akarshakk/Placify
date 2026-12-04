@@ -260,3 +260,25 @@
 **MANUAL**
 - **Get a Judge0 key** (RapidAPI "Judge0 CE" or self-hosted) and set `JUDGE0_URL` + `JUDGE0_KEY` in `.env.local` and Vercel. Until then, coding rounds run on the local dev runner (dev only; production returns 503).
 - Optional: review the 15 generated Docker quiz questions (`GET /api/officer/questions?generated=true`).
+
+## Fix — latest decision + test isolation for the hero
+**Status:** done
+
+- **Root cause of "appeal approved but Orbitly still ineligible":** test leftovers, not the read path.
+  - The Phase 8 test cleanup deleted the override decision (created during the test), but not the appeal.
+  - The appeal references the *original seeded* v2 decision, so nothing cascaded. Each run left an orphaned "approved" appeal with no override decision (8 had piled up on Rahul).
+- `GET /api/students/me/drives` now picks the latest decision per drive explicitly (newest first, first one wins). It attaches the newest appeal on *any* of the drive's decisions; before, after an override, the appeal vanished because it hangs off the original decision. Apply already used `order(created_at desc).limit(1)` and is now covered by a test.
+- New test-only student **`apitest@sie.demo`** ("API Test Student", CSE 2027, CGPA 7.4, no backlogs, so its eligibility mirrors Rahul's). The seed keeps it, like the hero, out of seeded applications, appeals, the shortlist approval and past placements.
+  - Every mutating flow in Phases 8–10 now runs as the tester: appeals, rule v3 re-evaluation, applications, shortlist, offers, mock, quiz.
+  - The tester is snapshot-restored at the end.
+  - Phase 5–6 connector checks still use Rahul's real handles and were already snapshot-restored.
+- `test:api` captures Rahul's `/drives` plus his appeal, application, mock, quiz, decision, notification and evidence counts before the run, and asserts they are identical after cleanup.
+- Rahul's leftovers (8 approved appeals) were wiped by a re-seed. His verified proof was restored by the seed's snapshot.
+
+**Tests:** typecheck ✅, lint ✅, test:unit ✅ 77/77, test:rls ✅, test:api ✅ 168/168 twice in a row. Rahul's `/drives` JSON had the same md5 before, between and after the two runs.
+
+## Demo pre-flight checks (run before every demo)
+- [ ] Rahul: Orbitly ineligible ("CGPA 7.4 < 7.5 (rule v2)"), **no appeal**; **no applications**; **1 seeded mock attempt** (weak: docker, problem-solving).
+- [ ] Rahul: SQL verified, Docker claimed; GitHub/LeetCode/Codeforces `owner_verified`.
+- [ ] Nobody uses `apitest@sie.demo` on stage: it is test-only.
+- If any check fails: `npm run seed` (Rahul's verified proof survives re-seeds).
