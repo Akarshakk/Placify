@@ -7,6 +7,7 @@ import { config } from "dotenv";
 import { fakerEN_IN as faker } from "@faker-js/faker";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStaticData } from "@/lib/static-data";
+import { evaluate as evaluateRule, type Clause, type Rule } from "@/lib/engines/eligibility";
 
 config({ path: ".env.local", quiet: true });
 
@@ -301,21 +302,11 @@ function addPath(s: Student, mock: { weak: string[]; completed: string }, comple
 }
 
 // ── drives & eligibility ──────────────────────────────────────────────
-type Clause = { field: string; op: string; value: unknown } | { skill: string; state: "verified" };
-const FIELD_LABEL: Record<string, string> = { cgpa: "CGPA", active_backlogs: "Active backlogs", branch: "Branch", batch: "Batch" };
-function evaluate(s: Student, rule: { all: Clause[] }, version: number) {
-  const inputs = { cgpa: s.cgpa, active_backlogs: s.backlogs, branch: s.branch, batch: s.batch, verified_skills: [...s.verified].sort() };
-  type Failed = { clause: Clause; actual?: unknown; message: string };
-  const failed = rule.all.flatMap((c): Failed[] => {
-    if ("skill" in c) return s.verified.has(c.skill) ? [] : [{ clause: c, message: `${skillName.get(c.skill)} not verified (rule v${version})` }];
-    const v = inputs[c.field as keyof typeof inputs] as number | string;
-    const ok = c.op === ">=" ? (v as number) >= (c.value as number) : c.op === "<=" ? (v as number) <= (c.value as number)
-      : c.op === "==" ? v === c.value : (c.value as unknown[]).includes(v);
-    if (ok) return [];
-    const want = c.op === "in" ? `not in ${(c.value as string[]).join("/")}` : `${c.op === ">=" ? "<" : c.op === "<=" ? ">" : "≠"} ${c.value}`;
-    return [{ clause: c, actual: v, message: `${FIELD_LABEL[c.field]} ${v} ${want} (rule v${version})` }];
-  });
-  return { inputs, eligible: failed.length === 0, failed };
+// Decisions use the real eligibility engine, so seeded reasons/inputs match live ones ("CGPA 7.4 < 7.5 (rule v2)").
+function evaluate(s: Student, rule: Rule, version: number) {
+  const e = evaluateRule({ cgpa: s.cgpa, active_backlogs: s.backlogs, past_backlogs: s.row.past_backlogs as number, pct_10: (s.row.pct_10 ?? null) as number | null, pct_12: (s.row.pct_12 ?? null) as number | null, branch: s.branch, batch: s.batch },
+    [...s.verified].map((slug) => ({ slug, state: "verified" as const, confidence: 0.8 })), rule, version);
+  return { inputs: e.inputs, eligible: e.eligible, failed: e.failed };
 }
 const R = {
   cgpa: (v: number): Clause => ({ field: "cgpa", op: ">=", value: v }),
@@ -495,11 +486,11 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   // Upcoming drives: 4 open (eligibility computed), 4 scheduled (computed live in the demo)
   const b27 = R.batch(2027);
   const UPCOMING = [
-    { co: "Nimbus Systems", role: "Backend Developer", slug: "backend", ctc: 9.5, day: 21, status: "open", rules: [[R.cgpa(7), R.noBacklogs, R.branch("CSE", "IT", "DS"), b27]] },
-    { co: "Orbitly Labs", role: "Software Development Engineer", slug: "sde", ctc: 14, day: 28, status: "open",
+    { co: "Nimbus Systems", role: "Backend Developer", slug: "backend", ctc: 9.5, day: 21, status: "published", rules: [[R.cgpa(7), R.noBacklogs, R.branch("CSE", "IT", "DS"), b27]] },
+    { co: "Orbitly Labs", role: "Software Development Engineer", slug: "sde", ctc: 14, day: 28, status: "published",
       rules: [[R.cgpa(8), R.noBacklogs, R.branch("CSE", "IT"), b27], [R.cgpa(7.5), R.noBacklogs, R.branch("CSE", "IT"), b27]] },
-    { co: "Kavach Fintech", role: "Software Engineer", slug: "fullstack", ctc: 8, day: 14, status: "open", rules: [[R.cgpa(6.5), R.maxBacklogs(1), R.branch("CSE", "IT", "DS", "EXTC"), b27]] },
-    { co: "Pixelcraft Studios", role: "Frontend Developer", slug: "frontend", ctc: 7, day: 35, status: "open", rules: [[R.cgpa(6.5), R.noBacklogs, R.branch("CSE", "IT"), b27]] },
+    { co: "Kavach Fintech", role: "Software Engineer", slug: "fullstack", ctc: 8, day: 14, status: "published", rules: [[R.cgpa(6.5), R.maxBacklogs(1), R.branch("CSE", "IT", "DS", "EXTC"), b27]] },
+    { co: "Pixelcraft Studios", role: "Frontend Developer", slug: "frontend", ctc: 7, day: 35, status: "published", rules: [[R.cgpa(6.5), R.noBacklogs, R.branch("CSE", "IT"), b27]] },
     { co: "Tensorleaf Analytics", role: "Data Analyst", slug: "data-analyst", ctc: 6.5, day: 42, status: "scheduled", rules: [[R.cgpa(6.5), b27, R.skill("sql"), R.skill("python")]] },
     { co: "Cloudnine Infra", role: "DevOps Engineer", slug: "devops-cloud", ctc: 8.5, day: 49, status: "scheduled", rules: [[R.cgpa(7), R.noBacklogs, b27, R.skill("docker"), R.skill("linux")]] },
     { co: "Ferrovia Engineering", role: "Graduate Engineer Trainee", slug: "data-analyst", ctc: 5.5, day: 56, status: "scheduled", rules: [[R.cgpa(6), R.branch("MECH", "EXTC"), b27, R.skill("excel")]] },
@@ -508,7 +499,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   const final = current.filter((s) => s.batch === 2027);
   const upcoming = UPCOMING.map((d) => ({ ...addDrive(A, company.get(d.co)!, officerA, d), status: d.status }));
   const decisions = new Map<string, Row>();
-  for (const d of upcoming.filter((x) => x.status === "open")) {
+  for (const d of upcoming.filter((x) => x.status === "published")) {
     for (const s of final) {
       const e = evaluate(s, { all: d.all }, d.version);
       decisions.set(`${s.id}:${d.drive.id}`, add("eligibility_decisions", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id,
@@ -582,7 +573,7 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   }
 
   // Open drives: some eligible students already applied (not the hero).
-  for (const d of upcoming.filter((x) => x.status === "open")) {
+  for (const d of upcoming.filter((x) => x.status === "published")) {
     for (const s of final) {
       if (s === hero || placedNow.has(s.id) || !decisions.get(`${s.id}:${d.drive.id}`)!.eligible || !chance(0.3)) continue;
       add("applications", { id: uuid(), college_id: A.id, student_id: s.id, drive_id: d.drive.id, stage: "applied", resume_url: null, created_at: at(-int(1, 6)), updated_at: at(-1) });
@@ -651,8 +642,8 @@ function generate(skillId: Map<string, string>, env: { hero: Record<"github" | "
   const bCompanies = ["Westcoast Softlabs", "Arabian Sea Analytics", "Sahyog Systems"].map((name) =>
     add("companies", { id: uuid(), college_id: B.id, name, sector: "IT services", contact_name: `${faker.person.firstName()} ${faker.person.lastName()}`,
       contact_email: `campus@${slugify(name).replace(/-/g, "")}.demo`, history: {}, created_at: ONBOARD }));
-  addDrive(B, bCompanies[0], officerB, { role: "Software Engineer", slug: "sde", ctc: 6, day: 20, status: "open", rules: [[R.cgpa(6.5), b27]] });
-  addDrive(B, bCompanies[1], officerB, { role: "Data Analyst", slug: "data-analyst", ctc: 5.5, day: 30, status: "open", rules: [[R.cgpa(6), b27]] });
+  addDrive(B, bCompanies[0], officerB, { role: "Software Engineer", slug: "sde", ctc: 6, day: 20, status: "published", rules: [[R.cgpa(6.5), b27]] });
+  addDrive(B, bCompanies[1], officerB, { role: "Data Analyst", slug: "data-analyst", ctc: 5.5, day: 30, status: "published", rules: [[R.cgpa(6), b27]] });
 
   return { A, B, hero, upcoming, decisions, fairness, current, final, placedNow };
 }
@@ -849,9 +840,9 @@ export async function runSeed() {
   const cats = ["GEN", "OBC", "SC", "ST", "EWS"].filter((k) => f[k]);
   log(`fairness drive "${g.fairness.drive}": shortlisted M ${f.M.join("/")}, F ${f.F.join("/")} → gender impact ratio ${(r("F") / r("M")).toFixed(2)}; ` +
     `category rates ${cats.map((k) => `${k} ${f[k].join("/")}`).join(", ")} → min/max ${(Math.min(...cats.map(r)) / Math.max(...cats.map(r))).toFixed(2)}`);
-  const heroDecisions = g.upcoming.filter((d) => d.status === "open").map((d) => {
+  const heroDecisions = g.upcoming.filter((d) => d.status === "published").map((d) => {
     const e = g.decisions.get(`${g.hero.id}:${d.drive.id}`)!;
-    return `${d.drive.title}: ${e.eligible ? "eligible" : `INELIGIBLE (${(e.failed_clauses as { message: string }[]).map((x) => x.message).join("; ")})`}`;
+    return `${d.drive.title}: ${e.eligible ? "eligible" : `INELIGIBLE (${(e.failed_clauses as { text: string }[]).map((x) => x.text).join("; ")})`}`;
   });
   log(`hero eligibility:\n  ${heroDecisions.join("\n  ")}`);
   const placed27 = g.final.filter((s) => s.row.outcome === "placed").length;

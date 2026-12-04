@@ -19,7 +19,7 @@ const toDriveJd = (d: DriveRow): DriveJd | null => d.jds && ({
 
 /** Open/scheduled drives in the future that have a JD (via the caller's RLS client: own college only). */
 export async function upcomingDriveJds(db: SupabaseClient): Promise<DriveJd[]> {
-  const { data, error } = await db.from("drives").select(DRIVE_SELECT).in("status", ["open", "scheduled"])
+  const { data, error } = await db.from("drives").select(DRIVE_SELECT).in("status", ["published", "open", "scheduled"])
     .gte("drive_date", new Date().toISOString()).order("drive_date").returns<DriveRow[]>();
   if (error) throw new Error(`drives: ${error.message}`);
   return data.map(toDriveJd).filter((d): d is DriveJd => !!d);

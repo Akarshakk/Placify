@@ -115,3 +115,46 @@
 
 **MANUAL**
 - None new.
+
+## Phase 8 — Eligibility engine (versioned rules, reasons, appeals)
+**Status:** done
+
+**Built**
+- `src/lib/engines/eligibility.ts` (pure):
+  - Rule grammar as a zod schema `RuleSchema`: `{ all?, any? }`, nestable. Clauses are field ops (`>= <= > < == != in not_in` on cgpa/active_backlogs/past_backlogs/pct_10/pct_12/branch/batch), skill (`verified` + optional `minConfidence`) and `roleMatch { jdId | role, minScore }` (Phase 7 `match()` score).
+  - `evaluate(student, skills, rule, version)` returns `{ eligible, clauses[], failed[], inputs }`. Texts read like "CGPA 7.4 < 7.5 (rule v2)", "SQL not verified (rule v2)", "Python verified at confidence 0.6 < 0.7", "Backend match score 45 < 70". `inputs` holds only the values the rule used.
+  - Helpers: `ruleLeaves`, `ruleUsesSkills`, `ruleJdIds`, `ruleBatches`.
+- `src/lib/eligibility.ts` (DB):
+  - `evaluateDrive`: one pass. It loads the students (narrowed by the rule's batch clause, else current students), only the skill rows the rule needs, and prior decisions, each once. It bulk-inserts decisions and returns counts plus gained/lost vs the previous version.
+  - `reevaluateStudent`: for published drives whose active rule uses skills.
+  - `reasonTexts`, `PUBLISHED`.
+- Routes:
+  - `GET/POST /api/officer/drives/:id/rules`: the version list, or a new immutable version that becomes `active_rule_id`.
+  - `POST /api/officer/drives/:id/evaluate`.
+  - `GET /api/students/me/drives`: published and scheduled drives with the latest decision, its reasons, rule version, override flag, appeal and application.
+  - `POST /api/students/me/appeals`.
+  - `GET /api/officer/appeals?status`.
+  - `POST /api/officer/appeals/:id/resolve`: approved inserts a new eligible decision with `inputs.override = {appeal_id, by, comment}`. The student is notified and the action audited.
+- Re-evaluation: `recomputeStudentSkills` calls `reevaluateStudent` whenever any skill row changed. This covers every onEvidenceChanged caller. The call is fail-soft (logged) because the skills are already saved.
+- The seed uses the real engine for its decisions, so seeded `failed_clauses`/`inputs` have the same shape as live ones (`text` instead of `message`). The JD extractor's suggested rule uses the engine's clause type.
+- /dev: My drives, Appeal a decision, Apply to drive (Phase 9), Officer: pending appeals.
+
+**Decisions / deviations**
+- Drive status vocabulary: the seed's `open` is now `published` (spec wording). Readers accept both (`PUBLISHED = ["published","open"]`).
+- If a student's latest decision for the *same rule* is an appeal override, a bulk re-evaluation keeps it (counted as `overridesKept`). A new rule version needs a new appeal.
+- Single-student re-evaluation inserts a decision only when the outcome or reasons change, so there is no decision spam on every sync. It notifies the student when they become eligible.
+- A failed `any` group lists every child as a reason. Failed children of an `any` group that passed are not reasons.
+- Rule creation is limited to officer/college_admin. dept_coord can read versions and appeals (RLS limits them to their own department).
+- Appeals on an eligible decision → 409.
+
+**Tests**
+- typecheck ✅, lint ✅, test:unit ✅ 69/69 (19 new: every op, missing facts, skill + minConfidence, roleMatch, nesting any/all, schema validation, helpers), test:rls ✅ ALL PASS, test:api ✅ 103/103.
+- The 20 new API checks cover:
+  - Rahul ineligible for Orbitly with "7.4 < 7.5". He appeals; a duplicate appeal → 409 and an appeal on an eligible decision → 409. The officer list shows the reasons, the WIT officer gets 404 and a student gets 403.
+  - The officer approves: /drives shows eligible via override on v2, the student is notified, and resolving twice → 409.
+  - Invalid rule → 400. v3 is created and active; dept_coord sees 3 versions; a skill change re-evaluates Rahul under v3.
+  - Evaluate v3 (180 students, about 2.3 s, under the 5 s budget) returns counts and the diff vs v2. The old decision still references v2. dept_coord gets 403 on rule creation and the WIT officer 404.
+- Live LLM calls: 0.
+
+**MANUAL**
+- None new.

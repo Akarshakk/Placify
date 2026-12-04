@@ -64,6 +64,11 @@ export async function recomputeStudentSkills(studentId: string, opts: { reason?:
     const { error } = await db.from("skill_state_history").insert(history);
     if (error) throw new Error(`skill_state_history: ${error.message}`);
   }
+  if (upserts.length) {
+    // Skill-based eligibility follows the skills. Fail-soft: the skills are already saved; a re-evaluation error must not undo that.
+    const { reevaluateStudent } = await import("@/lib/eligibility"); // lazy: eligibility imports this module
+    await reevaluateStudent(studentId).catch((e) => console.error("[skills] eligibility re-evaluation failed", e));
+  }
   const count = (s: string) => computed.filter((c) => c.state === s).length;
   const result = { changed: upserts.length, verified: count("verified"), expired: count("expired"), claimed: count("claimed") };
   await audit({ collegeId, actorId: opts.actorId ?? null, actorType: "system", action: "skills_recomputed", entity: "students", entityId: studentId,

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { generateJSON } from "@/lib/llm";
 import { normalizeSkill } from "@/lib/engines/taxonomy";
 import { guessRoleSlug } from "@/lib/engines/matching";
+import type { FieldClause as Clause } from "@/lib/engines/eligibility";
 import { BRANCHES, type Branch } from "@/types/roles";
 
 const RawJd = z.object({
@@ -18,7 +19,6 @@ const RawJd = z.object({
 });
 export type RawJd = z.infer<typeof RawJd>;
 
-export type Clause = { field: string; op: string; value: unknown };
 export type Extracted = {
   role: string; roleSlug: string | null; skills: { slug: string; weight: number; required: boolean }[]; unmapped: { name: string; importance: string }[];
   min_cgpa: number | null; branches: Branch[] | null; max_backlogs: number | null; ctc_lpa: number | null; location: string | null; rounds: string[];

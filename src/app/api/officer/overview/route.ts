@@ -15,7 +15,7 @@ export const GET = withHandler(async () => {
     db.from("student_skills").select("id", head).eq("state", "verified"),
     db.from("approvals").select("id", head).eq("status", "pending"),
     db.from("appeals").select("id", head).eq("status", "pending"),
-    db.from("drives").select("id", head).gte("drive_date", now.toISOString()).in("status", ["open", "scheduled"]),
+    db.from("drives").select("id", head).gte("drive_date", now.toISOString()).in("status", ["published", "open", "scheduled"]),
     db.from("colleges").select("name, code").eq("id", ctx.collegeId).single(),
   ]);
   const failed = results.find((r) => r.error);

@@ -318,6 +318,64 @@ async function main() {
       && jdRes.body.data.suggestedRule.all.some((c: { field: string }) => c.field === "cgpa"), jdRes.body);
     check("JD for another college's company → 404",
       (await api("officer@sie.demo", "POST", "/api/officer/jds", { company_id: witCo.id, role: "Backend Developer", text: jdText })).status === 404);
+    // ── Phase 8: eligibility rules, decisions, appeals, re-evaluation
+    const orbitly = (await admin.from("drives").select("id, active_rule_id").eq("college_id", sieId).eq("title", "Orbitly Labs – Software Development Engineer").single()).data!;
+    const p8Start = new Date().toISOString();
+    cleanup.push(async () => {
+      await admin.from("drives").update({ active_rule_id: orbitly.active_rule_id }).eq("id", orbitly.id);
+      await admin.from("eligibility_decisions").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start); // cascades the test appeal
+      await admin.from("eligibility_rules").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start);
+      await admin.from("notifications").delete().gte("created_at", p8Start).in("title", ["New eligibility appeal", "Appeal approved", "You are now eligible"]);
+    });
+    const myDrives = await api("rahul@sie.demo", "GET", "/api/students/me/drives");
+    const orb = myDrives.body.data?.find((d: { id: string }) => d.id === orbitly.id);
+    check("Rahul ineligible for Orbitly: \"CGPA 7.4 < 7.5 (rule v2)\"", myDrives.status === 200 && orb?.decision?.eligible === false
+      && orb.decision.ruleVersion === 2 && orb.decision.reasons.some((r: string) => r.includes("7.4 < 7.5")), orb ?? myDrives.body);
+    const v2DecisionId = orb?.decision?.id as string;
+    const appeal = await api("rahul@sie.demo", "POST", "/api/students/me/appeals", { decision_id: v2DecisionId, reason: "My CGPA is 7.4, just below 7.5; I have verified SQL and Python projects." });
+    check("appeal filed", appeal.status === 201 && appeal.body.data.status === "pending", appeal.body);
+    check("second open appeal on the same decision → 409", (await api("rahul@sie.demo", "POST", "/api/students/me/appeals",
+      { decision_id: v2DecisionId, reason: "Please reconsider my application again." })).status === 409);
+    const nimbusDec = myDrives.body.data?.find((d: { title: string }) => d.title === "Nimbus Systems – Backend Developer")?.decision;
+    check("appeal on an eligible decision → 409", (await api("rahul@sie.demo", "POST", "/api/students/me/appeals",
+      { decision_id: nimbusDec?.id, reason: "This should not be allowed at all." })).status === 409);
+    const pendingAppeals = await api("officer@sie.demo", "GET", "/api/officer/appeals?status=pending");
+    check("officer sees the pending appeal with its reasons", pendingAppeals.status === 200 && pendingAppeals.body.data.some((a: { id: string; decision: { reasons: string[] } }) =>
+      a.id === appeal.body.data?.id && a.decision.reasons.some((r) => r.includes("7.4 < 7.5"))), pendingAppeals.body);
+    check("officer@wit cannot resolve SIE appeal → 404", (await api("officer@wit.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved" })).status === 404);
+    check("student cannot resolve appeals → 403", (await api("rahul@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved" })).status === 403);
+    const resolved = await api("officer@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "approved", comment: "Strong verified projects" });
+    check("officer approves appeal → override decision", resolved.status === 200 && !!resolved.body.data.overrideDecisionId, resolved.body);
+    const afterAppeal = (await api("rahul@sie.demo", "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === orbitly.id);
+    check("/drives shows Orbitly eligible via override (rule v2)", afterAppeal?.decision?.eligible === true && afterAppeal.decision.viaOverride
+      && afterAppeal.decision.ruleVersion === 2, afterAppeal);
+    check("resolving twice → 409", (await api("officer@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "rejected" })).status === 409);
+    const rahulNote = (await admin.from("notifications").select("id").eq("user_id", rahulId).eq("title", "Appeal approved").gte("created_at", p8Start)).data ?? [];
+    check("student notified of the approved appeal", rahulNote.length === 1);
+
+    check("invalid rule → 400", (await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: "7" }] } })).status === 400);
+    const v3 = await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [
+      { field: "cgpa", op: ">=", value: 7 }, { field: "active_backlogs", op: "==", value: 0 }, { field: "batch", op: "==", value: 2027 },
+      { any: [{ field: "branch", op: "in", value: ["CSE", "IT"] }, { skill: "docker", state: "verified" }] }, { skill: "sql", state: "verified" }] } });
+    check("rule v3 created and active", v3.status === 201 && v3.body.data.rule.version === 3, v3.body);
+    const versions = await api("coord.cse@sie.demo", "GET", `/api/officer/drives/${orbitly.id}/rules`);
+    check("rules list: 3 versions, v3 active", versions.status === 200 && versions.body.data.versions.length === 3 && versions.body.data.versions[0].active, versions.body);
+    // Skill change → single-student re-evaluation for published drives whose rule has skill clauses.
+    await api("rahul@sie.demo", "POST", "/api/students/me/skills/claim", { slugs: ["figma"] });
+    const reev = (await admin.from("eligibility_decisions").select("rule_version, eligible, inputs").eq("student_id", rahulId).eq("drive_id", orbitly.id)
+      .order("created_at", { ascending: false }).limit(1).single()).data;
+    check("skill change re-evaluates Rahul under v3", reev?.rule_version === 3 && reev.inputs?.trigger === "skills_changed", reev);
+    await api("rahul@sie.demo", "DELETE", "/api/students/me/skills/figma");
+    const t8 = Date.now();
+    const ev = await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`);
+    const ms8 = Date.now() - t8;
+    check(`evaluate v3: counts + diff vs v2 (${ms8} ms, ${ev.body.data?.evaluated} students)`, ev.status === 200 && ev.body.data.ruleVersion === 3
+      && ev.body.data.previousVersion === 2 && ev.body.data.gained.length > 0 && ev.body.data.evaluated >= 100, ev.body.data && { ...ev.body.data, gained: ev.body.data.gained.length, lost: ev.body.data.lost.length });
+    check("evaluate under 5 s", ms8 < 5000, ms8);
+    const oldDec = (await admin.from("eligibility_decisions").select("rule_version, rule_id").eq("id", v2DecisionId).single()).data;
+    check("old decision still references v2", oldDec?.rule_version === 2 && oldDec.rule_id === orbitly.active_rule_id, oldDec);
+    check("dept_coord cannot create rules → 403", (await api("coord.cse@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: 6 }] } })).status === 403);
+    check("officer@wit evaluate SIE drive → 404", (await api("officer@wit.demo", "POST", `/api/officer/drives/${orbitly.id}/evaluate`)).status === 404);
     check("cron expire without secret → 401", (await api(null, "POST", "/api/cron/expire")).status === 401);
     if (env.CRON_SECRET) {
       const exp = await fetch(`${base}/api/cron/expire`, { method: "POST", headers: { "x-cron-secret": env.CRON_SECRET } });

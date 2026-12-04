@@ -98,6 +98,17 @@ export default function DevClient({ supabaseUrl, anonKey, appUrl }: Props) {
         <input type="file" accept=".pdf,.png,.jpg,.jpeg,.zip" onChange={upload("/api/students/me/evidence/upload", { title: "Dev upload", kind: "lab", claimed_skills: skills })} />
       </p>
       <p><button onClick={async () => setEvidence(await show(await fetch("/api/students/me/evidence")))}>Refresh my evidence</button></p>
+      <h2>Drives &amp; eligibility (Phase 8–9)</h2>
+      <p>
+        <button onClick={() => call("GET", "/api/students/me/drives")}>My drives</button>{" "}
+        <button onClick={() => {
+          const decision_id = window.prompt("decision id (from My drives)");
+          const reason = decision_id && window.prompt("reason (≥10 chars)");
+          if (decision_id && reason) call("POST", "/api/students/me/appeals", { decision_id, reason });
+        }}>Appeal a decision</button>{" "}
+        <button onClick={() => { const id = window.prompt("drive id"); if (id) call("POST", `/api/students/me/drives/${id}/apply`); }}>Apply to drive</button>{" "}
+        <button onClick={() => call("GET", "/api/officer/appeals?status=pending")}>Officer: pending appeals</button>
+      </p>
       <pre>{evidence}</pre>
 
       <h2>GET /api/me</h2>
