@@ -126,6 +126,7 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
   await must(db.from("questions").delete().eq("content->>question", "The average of 4, 6 and 8 is?"), "questions");
   await must(db.from("workshops").delete().like("title", "[TEST]%"), "workshops");
   await must(db.from("approvals").delete().eq("proposed_by", "test-api"), "approvals");
+  await must(db.from("email_templates").delete().like("name", "qtest_%"), "email_templates");
   // STEP 4 test accounts ("qtest.*": signups, invited staff and recruiters), their mail and the signup rate-limit counters.
   const qtest: string[] = [];
   for (let page = 1; ; page++) {

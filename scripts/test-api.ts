@@ -1141,6 +1141,26 @@ async function main() {
         && typeof list.body.data.counts.accepted === "number");
     }
 
+    // ── Phase 16B: mail templates (built-ins + the college's own), used by an invite; every send audited (checked in 16A).
+    {
+      const tl = await api("officer@sie.demo", "GET", "/api/officer/email-templates");
+      const names = (tl.body.data?.templates ?? []).map((t: { name: string }) => t.name);
+      check("GET /api/officer/email-templates → built-ins (invite, shortlist, offer, reminder, slot_confirmed)", tl.status === 200
+        && ["invite", "shortlist", "offer", "reminder", "slot_confirmed"].every((n) => names.includes(n)), names);
+      check("16B: template — student → 403, bad name → 400", (await api(TESTER, "GET", "/api/officer/email-templates")).status === 403
+        && (await api("officer@sie.demo", "POST", "/api/officer/email-templates", { name: "Bad Name", subject: "x y z", html: "<p>hello there</p>" })).status === 400);
+      const tname = `qtest_${tag}`;
+      const mk = await api("officer@sie.demo", "POST", "/api/officer/email-templates", { name: tname, subject: "Hire at {{college}}, {{company}}", html: "<p>Pick a date: {{invite_link}}</p>" });
+      const again = await api("officer@sie.demo", "POST", "/api/officer/email-templates", { name: tname, subject: "Hire at {{college}} ({{company}})", html: "<p>Pick a date: {{invite_link}}</p>" });
+      check("POST /api/officer/email-templates → 201, same name → 200 (replaced)", mk.status === 201 && again.status === 200 && again.body.data.id === mk.body.data.id, again.body);
+      check("16B: other college can't see it", !((await api("officer@wit.demo", "GET", "/api/officer/email-templates")).body.data?.templates ?? []).some((t: { name: string }) => t.name === tname));
+      const { data: co } = await admin.from("companies").insert({ college_id: sieId, name: `[TEST] Template Co ${tag}`, contact_email: qmail("tplco") }).select("id").single();
+      const sentT = await api("officer@sie.demo", "POST", "/api/officer/invites/send", { company_ids: [co!.id], template_id: mk.body.data?.id });
+      const obT = (await admin.from("outbox").select("subject, template, html").eq("to_email", qmail("tplco"))).data ?? [];
+      check("16B: invite with template_id uses the college's template (subject filled raw, link in body)", sentT.status === 201 && obT.length === 1 && obT[0].template === tname
+        && obT[0].subject === `Hire at Sanghvi Institute of Engineering (Demo) ([TEST] Template Co ${tag})` && obT[0].html.includes(sentT.body.data.invites[0].link), obT);
+    }
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {

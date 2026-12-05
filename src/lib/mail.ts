@@ -5,13 +5,14 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { env, integrations } from "@/lib/env";
 import { audit } from "@/lib/audit";
+import { esc, fill, undeliverable } from "@/lib/engines/mail-text";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type Attachment = { filename: string; content_type: string; content: string };
 export type Mail = { to: string; subject: string; html: string; collegeId: string | null; ics?: string; template?: string };
 export type MailStatus = "queued" | "sent" | "failed" | "skipped";
+export { fill, undeliverable };
 
-export const undeliverable = (to: string) => /\.(demo|invalid|test|example|localhost)$|@example\.(com|org|net)$/i.test(to.trim());
 
 export type MailProvider = "resend" | "smtp" | "outbox";
 
@@ -70,9 +71,6 @@ export async function deliver(id: string, m: { to: string; subject: string; html
   }
 }
 
-/** Fill {{placeholders}} (HTML-escaped; unknown ones become empty). */
-export const fill = (tpl: string, vars: Record<string, string | number | null | undefined>, html = true) =>
-  tpl.replace(/\{\{(\w+)\}\}/g, (_, k: string) => { const v = String(vars[k] ?? ""); return html ? esc(v) : v; });
 
 /** Send a stored template: the college's own by name (or id), else the built-in default. */
 export async function sendTemplate(name: string, to: string, collegeId: string | null, vars: Record<string, string | number | null | undefined>, extra: { ics?: string; templateId?: string } = {}) {
@@ -84,7 +82,6 @@ export async function sendTemplate(name: string, to: string, collegeId: string |
   return sendMail({ to, collegeId, subject: fill(t.subject, vars, false), html: fill(t.html, vars), ics: extra.ics, template: t.name });
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** A plain one-button email body. */
 export const linkMail = (lines: string[], cta: string, link: string) =>
   `${lines.map((l) => `<p>${esc(l)}</p>`).join("")}<p><a href="${esc(link)}">${esc(cta)}</a></p><p style="color:#666">If you didn't expect this, ignore it.</p>`;
