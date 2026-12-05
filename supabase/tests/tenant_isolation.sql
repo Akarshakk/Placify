@@ -252,6 +252,18 @@ select pg_temp.check_raises('DELETE on audit_log raises',
 select pg_temp.check_raises('UPDATE on eligibility_rules raises (immutable versions)',
   $q$update public.eligibility_rules set rule = '{}' where id = '70000000-0000-0000-0000-00000000000a'$q$);
 
+-- verify_audit_chain is SECURITY DEFINER: only staff of that college (or a non-user caller) may run it.
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1', 'officer', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check('officer A verifies own chain (definer, one permission check)',
+  (select ok and total >= 3 from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000a')));
+select pg_temp.check_raises('officer A cannot verify college B''s chain',
+  $q$select * from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000b')$q$);
+reset role;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a2', 'student', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check_raises('student cannot verify the chain',
+  $q$select * from public.verify_audit_chain('c0000000-0000-0000-0000-00000000000a')$q$);
+reset role;
+
 -- Tamper demo: only the table owner can switch the guard off. verify must then catch the edit.
 alter table public.audit_log disable trigger audit_log_immutable;
 update public.audit_log set payload = '{"n":999}'

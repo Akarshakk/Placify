@@ -81,6 +81,9 @@ async function main() {
       add("hero", 'Orbitly ineligible: "CGPA 7.4 < 7.5 (rule v2)"', orb?.decision?.eligible === false && reasons.includes("CGPA 7.4 < 7.5 (rule v2)"), reasons.join("; ") || `status ${drives.status}`);
       const appeals = (await db.from("appeals").select("id", { count: "exact", head: true }).eq("student_id", rahul.id)).count;
       add("hero", "no appeal filed", appeals === 0, `${appeals} appeals`);
+      // The seed gives Rahul no applications; one made by hand (UI testing) doesn't break the script, so INFO, not FAIL.
+      const apps = (await db.from("applications").select("stage, created_at, drives(title)").eq("student_id", rahul.id)).data ?? [];
+      add("hero", "no applications (seed state)", apps.length ? "info" : true, apps.map((a) => `${(a.drives as unknown as { title: string } | null)?.title}: ${a.stage}, ${String(a.created_at).slice(0, 10)}; not from the seed, npm run reset:demo clears it`).join("; "));
       const skills = (await db.from("student_skills").select("state, skills!inner(slug)").eq("student_id", rahul.id).in("skills.slug", ["sql", "docker"])).data ?? [];
       const state = (slug: string) => skills.find((s) => (s.skills as unknown as { slug: string }).slug === slug)?.state ?? "missing";
       add("hero", "SQL verified", state("sql") === "verified", state("sql"));

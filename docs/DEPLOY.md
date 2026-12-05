@@ -5,7 +5,7 @@
 1. Create the project, then link it and apply every migration:
    ```bash
    npx supabase link --project-ref <ref>
-   npx supabase db push --linked --yes   # supabase/migrations/0001 … 0018
+   npx supabase db push --linked --yes   # supabase/migrations/0001 … 0020
    npm run db:types
    ```
 2. Seed the demo and check it: `npm run reset:demo`. This seeds the demo, then runs `demo:check`.
