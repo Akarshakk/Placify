@@ -16,7 +16,7 @@
     "check:links": "tsx scripts/check-links.ts",
     "load:static": "tsx scripts/load-static.ts",
     "seed": "tsx scripts/seed.ts",
-    "reset:demo": "tsx scripts/reset-demo.ts",
+    "reset:demo": "tsx scripts/reset-demo.ts && tsx scripts/demo-check.ts",
     "test:api": "tsx scripts/test-api.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "smoke:llm": "tsx scripts/smoke-llm.ts",
@@ -28,7 +28,8 @@
     "train:risk": "tsx scripts/train-risk.ts",
     "import:jobs": "tsx scripts/import-jobs-csv.ts",
     "test:cleanup": "tsx scripts/test-cleanup.ts",
-    "docs:api": "tsx scripts/gen-api-docs.ts"
+    "docs:api": "tsx scripts/gen-api-docs.ts",
+    "demo:check": "tsx scripts/demo-check.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

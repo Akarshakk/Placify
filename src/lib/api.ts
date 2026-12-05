@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { frozen } from "@/lib/engines/demo-freeze";
 import { ZodError, type z } from "zod";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { ConnectorError } from "@/lib/connectors/http";
@@ -36,6 +37,9 @@ export function withHandler<A extends unknown[]>(
   return async (...args: A): Promise<Response> => {
     try {
       // Every id-like route param (id, qid, studentId, …) must be a UUID: one consistent 400 instead of per-route 404/500s.
+      const req = args[0] instanceof Request ? args[0] : null;
+      if (req && process.env.DEMO_FREEZE === "1" && frozen(req.method, new URL(req.url).pathname))
+        throw new AppError(423, "Demo mode is on (DEMO_FREEZE=1): this action is disabled so the demo data stays intact");
       const params = (args[1] as { params?: Promise<Record<string, string>> } | undefined)?.params;
       if (params) for (const [k, v] of Object.entries(await params)) if (/^(id|qid|\w+Id)$/.test(k) && !UUID.test(v)) throw new AppError(400, `Invalid ${k}: expected a UUID`);
       return await handler(...args);

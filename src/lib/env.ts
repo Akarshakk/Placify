@@ -31,6 +31,8 @@ const schema = z.object({
   SUPABASE_DB_URL: optional,
   CRON_SECRET: optional,
   DEMO_PASSWORD: z.string().min(1).default("Quasar@2026"),
+  /** "1" = demo mode: writes outside the scripted demo actions get 423 (src/lib/engines/demo-freeze.ts). */
+  DEMO_FREEZE: z.enum(["0", "1"]).optional(),
 });
 
 // Placeholders in .env.example all start with "your-". Treat those, and empty
