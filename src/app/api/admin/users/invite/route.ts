@@ -33,8 +33,8 @@ export const POST = withHandler(async (req: Request) => {
     dept: body.role === "dept_coord" ? body.dept : null });
   await auditUser({ ...ctx, collegeId }, "user_invited", "profiles", acc.userId, { role: body.role, dept: body.dept ?? null });
   const label = { officer: "placement officer", dept_coord: `${body.dept} department coordinator`, college_admin: "college admin" }[body.role];
-  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId, subject: `You're invited to Quasar as ${label} (${college.name})`,
-    html: linkMail([`Hi ${body.full_name},`, `${ctx.profile.full_name ?? "Your administrator"} invited you to join ${college.name} on Quasar as ${label}.`],
+  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId, subject: `You're invited to Placify as ${label} (${college.name})`,
+    html: linkMail([`Hi ${body.full_name},`, `${ctx.profile.full_name ?? "Your administrator"} invited you to join ${college.name} on Placify as ${label}.`],
       "Accept the invite and set a password", acc.link) });
   return ok({ user_id: acc.userId, email: body.email.toLowerCase(), role: body.role, college_id: collegeId, mail }, 201);
 });

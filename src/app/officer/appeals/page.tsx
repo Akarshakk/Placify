@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StaffGate } from "@/components/officer/shell";
 import AppealsView from "./appeals-view";
 
-export const metadata: Metadata = { title: "Appeals · Placement office · CampusSync" };
+export const metadata: Metadata = { title: "Appeals · Placement office · Placify" };
 
 export default function AppealsPage() {
   return (

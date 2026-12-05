@@ -1,4 +1,4 @@
-# Quasar
+# Placify
 
 Agentic Placement Intelligence Platform for college Training & Placement cells: turns student evidence into verified skill profiles and runs explainable, human-approved, fairness-checked placement workflows.
 Multi-tenant (tenant = college), with a hash-chained audit trail.

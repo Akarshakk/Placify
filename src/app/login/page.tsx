@@ -4,7 +4,7 @@ import AuthShell from "@/components/auth/auth-shell";
 import LoginForm from "@/components/auth/login-form";
 import { PHOTOS } from "@/components/photos";
 
-export const metadata: Metadata = { title: "Log in · CampusSync" };
+export const metadata: Metadata = { title: "Log in · Placify" };
 
 export default function LoginPage() {
   return (

@@ -1,6 +1,6 @@
-# Quasar — Agentic Placement Intelligence Platform
+# Placify — Agentic Placement Intelligence Platform
 
-Quasar turns student evidence (GitHub, LeetCode, certificates, assessments) into verified skill profiles and runs explainable, human-approved, fairness-checked placement workflows for college T&P cells.
+Placify turns student evidence (GitHub, LeetCode, certificates, assessments) into verified skill profiles and runs explainable, human-approved, fairness-checked placement workflows for college T&P cells.
 Multi-tenant (one college = one tenant, isolated with Postgres RLS), with a hash-chained audit trail. See `docs/` for the full spec.
 
 ## Folder map

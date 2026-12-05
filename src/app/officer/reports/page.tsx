@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StaffGate } from "@/components/officer/shell";
 import ReportsView from "./reports-view";
 
-export const metadata: Metadata = { title: "Reports · Placement office · CampusSync" };
+export const metadata: Metadata = { title: "Reports · Placement office · Placify" };
 
 export default function Page() {
   return (

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StaffGate } from "@/components/officer/shell";
 import MarketView from "./market-view";
 
-export const metadata: Metadata = { title: "Skill gaps · Placement office · CampusSync" };
+export const metadata: Metadata = { title: "Skill gaps · Placement office · Placify" };
 
 export default function Page() {
   return (

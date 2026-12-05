@@ -300,7 +300,7 @@ async function main() {
       check("GET my evidence lists codeforces with rating", evList.status === 200
         && evList.body.data.some((e: { type: string; meta: { rating?: number } }) => e.type === "codeforces" && typeof e.meta.rating === "number"), evList.body);
     } else console.log("SKIP codeforces sync checks: HERO_CODEFORCES_HANDLE not set");
-    const claim = await api(TESTER, "POST", "/api/students/me/sources/leetcode/claim", { handle: "quasar_test_handle" });
+    const claim = await api(TESTER, "POST", "/api/students/me/sources/leetcode/claim", { handle: "placify_test_handle" });
     check("claim returns a QSR code", claim.status === 200 && /^QSR-[A-Z0-9]{4}$/.test(claim.body.data.code ?? ""), claim.body);
     check("claim with a bad handle → 400",
       (await api(TESTER, "POST", "/api/students/me/sources/leetcode/claim", { handle: "bad handle!" })).status === 400);
@@ -787,7 +787,7 @@ async function main() {
     const feat = await anon("/api/meta/features");
     check("GET /api/meta/features (public): codeRunner / mail / liveJobs", feat.status === 200 && ["judge0", "local-dev", "none"].includes(feat.body.data?.codeRunner)
       && ["resend", "smtp", "outbox"].includes(feat.body.data.mail) && typeof feat.body.data.liveJobs === "boolean", feat.body);
-    const su = { password: "Quasar-test-2026", full_name: "Q Test Student", roll_no: `QT-${tag}`, branch: "cse", batch: 2028 };
+    const su = { password: "Placify-test-2026", full_name: "Q Test Student", roll_no: `QT-${tag}`, branch: "cse", batch: 2028 };
     const s1 = await anon("/api/auth/signup", { ...su, email: qmail("dom") });
     const s1User = s1.body.data?.user_id ? (await admin.auth.admin.getUserById(s1.body.data.user_id)).data.user : null;
     const s1Row = s1User ? (await admin.from("students").select("college_id, branch, batch, roll_no, academics_verified").eq("id", s1User.id).single()).data : null;
@@ -800,12 +800,12 @@ async function main() {
     const s1Login = await createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } })
       .auth.signInWithPassword({ email: qmail("dom"), password: su.password });
     check("can't sign in before confirming the email", !!s1Login.error && !s1Login.data.session, s1Login.error?.message);
-    const s2 = await anon("/api/auth/signup", { ...su, roll_no: `QT2-${tag}`, email: qmail("code", "quasar-test.invalid"), invite_code: "wit-2027" });
+    const s2 = await anon("/api/auth/signup", { ...su, roll_no: `QT2-${tag}`, email: qmail("code", "placify-test.invalid"), invite_code: "wit-2027" });
     check("signup with an invite code (any email domain) → WIT", s2.status === 201 && s2.body.data.college.code === "WIT", s2.body);
     check("signup can't choose a role (extra key → 400)", (await anon("/api/auth/signup", { ...su, roll_no: `QT3-${tag}`, email: qmail("role"), role: "officer" })).status === 400);
     check("bad invite code → 400; unknown domain without code → 400",
       (await anon("/api/auth/signup", { ...su, email: qmail("bad"), invite_code: "NOPE-1" })).status === 400
-      && (await anon("/api/auth/signup", { ...su, email: qmail("x", "quasar-test.invalid") })).status === 400);
+      && (await anon("/api/auth/signup", { ...su, email: qmail("x", "placify-test.invalid") })).status === 400);
     check("duplicate email → 409", (await anon("/api/auth/signup", { ...su, roll_no: `QT4-${tag}`, email: qmail("dom") })).status === 409);
     const dupRoll = await anon("/api/auth/signup", { ...su, email: qmail("roll") });
     check("duplicate roll number in the college → 409, no orphan account", dupRoll.status === 409

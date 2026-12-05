@@ -1,4 +1,4 @@
-# Quasar 5.0 — Info & Research
+# Placify — Info & Research
 **PS:** EdTech — *Agentic Placement Intelligence Platform*
 **Compiled:** 3 Dec 2026
 
@@ -162,7 +162,7 @@ Y = documented · P = partial / claim · — = not found in public material
 | edumerge / Camu | — | P | — | P | P | Y | P | P | — | Y | P | — |
 | Skillsync / Proovn / Peerlist | P | — | — | — | — | — | — | Y | — | — | — | — |
 | APAAR / DigiLocker | P | — | — | — | — | — | — | — | — | — | — | P |
-| **Quasar (us)** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** |
+| **Placify (us)** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** | **Y** |
 
 Caveats: most competitor capabilities are vendor self-claims; several 2026 launches (Falcon, PLACECOM × Google) are sponsored press releases; no vendor publishes pricing.
 

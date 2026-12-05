@@ -1,4 +1,4 @@
-# Deploying Quasar (Vercel + Supabase)
+# Deploying Placify (Vercel + Supabase)
 
 ## 1. Supabase
 
@@ -10,11 +10,11 @@
    ```
 2. Seed the demo and check it: `npm run reset:demo`. This seeds the demo, then runs `demo:check`.
 3. **Auth → URL Configuration**:
-   - **Site URL**: your production URL, e.g. `https://quasar.example.app`.
+   - **Site URL**: your production URL, e.g. `https://placify.example.app`.
    - **Redirect URLs** (allow-list), for production and for each preview domain you use:
-     - `https://quasar.example.app/login`
-     - `https://quasar.example.app/login?confirmed=1`: sign-up confirmation and staff/recruiter invite links (`src/lib/accounts.ts`)
-     - `https://quasar.example.app/auth/callback**`: GitHub OAuth sign-in and account linking (`?next=…`)
+     - `https://placify.example.app/login`
+     - `https://placify.example.app/login?confirmed=1`: sign-up confirmation and staff/recruiter invite links (`src/lib/accounts.ts`)
+     - `https://placify.example.app/auth/callback**`: GitHub OAuth sign-in and account linking (`?next=…`)
      - `http://localhost:3000/**`: local development
 4. **Auth → Providers → GitHub** (optional): set the OAuth app's callback to `https://<ref>.supabase.co/auth/v1/callback`.
 5. **Storage**: the private `evidence` bucket is created by migration 0008. Nothing to click.

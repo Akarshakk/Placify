@@ -16,7 +16,7 @@ describe("calendar engine", () => {
     expect(r.slot).toBe("2027-01-07"); // nearest free to 06; tie (05 vs 07) goes later
   });
   it("builds an all-day ICS event and reads days in IST", () => {
-    const ics = buildIcs({ uid: "x@quasar", day: "2027-01-07", summary: "Drive; Acme, Inc", now: new Date("2027-01-01T00:00:00Z") });
+    const ics = buildIcs({ uid: "x@placify", day: "2027-01-07", summary: "Drive; Acme, Inc", now: new Date("2027-01-01T00:00:00Z") });
     expect(ics).toContain("DTSTART;VALUE=DATE:20270107\r\nDTEND;VALUE=DATE:20270108");
     expect(ics).toContain("SUMMARY:Drive\\; Acme\\, Inc");
     expect(istDay("2027-01-06T20:00:00Z")).toBe("2027-01-07");

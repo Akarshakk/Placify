@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StaffGate } from "@/components/officer/shell";
 import AuditView from "./audit-view";
 
-export const metadata: Metadata = { title: "Audit log · Placement office · CampusSync" };
+export const metadata: Metadata = { title: "Audit log · Placement office · Placify" };
 
 export default function Page() {
   return (

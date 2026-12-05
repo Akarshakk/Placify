@@ -1,5 +1,5 @@
-# Quasar 5.0 — Plan of Action
-**Product name (working):** Quasar — Agentic Placement Intelligence Platform
+# Placify — Plan of Action
+**Product name (working):** Placify — Agentic Placement Intelligence Platform
 **Goal:** working prototype in 2 days
 **Assumed deadline:** end of Fri 5 Dec 2026 (adjust timeline if different)
 **Assumed team:** 4 people → 4 tracks (merge tracks if fewer)
@@ -304,7 +304,7 @@ Daily syncs: 09:00, 14:00, 20:00 (15 min each). One person owns the **hero demo 
 3. **Drives (45s):** Rahul sees Drive X eligible with reason; Drive Y ineligible → "CGPA 6.8 < 7.0 (rule v3)" → files appeal.
 4. **Officer (2 min):** heatmap (SQL gap shrinking after workshop) → market alert "Docker demand 40% vs 10%" → risk agent "68% forecast, 45 at risk" → **approve** → JD upload → batch match → AI shortlist in **approval queue** → **fairness check flags red** → officer reviews → approves → **audit log** shows chain ✅ (tamper → ❌).
 5. **Recruiter (30s):** search "SQL + Python verified" → results with reasons, no secret scores.
-6. **Close (30s):** one-click NAAC export; College B login shows isolation; "Superset runs drives, NeoPAT runs tests — Quasar tells you why, whether it's real, and whether it's fair."
+6. **Close (30s):** one-click NAAC export; College B login shows isolation; "Superset runs drives, NeoPAT runs tests — Placify tells you why, whether it's real, and whether it's fair."
 
 ---
 

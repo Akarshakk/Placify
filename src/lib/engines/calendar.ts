@@ -41,7 +41,7 @@ const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}
 export function buildIcs(e: { uid: string; day: string; summary: string; description?: string; location?: string; now?: Date }) {
   const d = e.day.replace(/-/g, "");
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Quasar//Placement//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Placify//Placement//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:${e.uid}`, `DTSTAMP:${stamp(e.now ?? new Date())}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${addDays(e.day, 1).replace(/-/g, "")}`,
     `SUMMARY:${icsText(e.summary)}`, ...(e.description ? [`DESCRIPTION:${icsText(e.description)}`] : []), ...(e.location ? [`LOCATION:${icsText(e.location)}`] : []),
     "END:VEVENT", "END:VCALENDAR", "",

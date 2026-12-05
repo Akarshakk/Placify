@@ -3,7 +3,7 @@ import AuthShell from "@/components/auth/auth-shell";
 import SignupForm from "@/components/auth/signup-form";
 import { PHOTOS } from "@/components/photos";
 
-export const metadata: Metadata = { title: "Sign up · CampusSync" };
+export const metadata: Metadata = { title: "Sign up · Placify" };
 
 export default function SignupPage() {
   return (

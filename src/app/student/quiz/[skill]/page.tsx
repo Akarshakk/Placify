@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { MeGate } from "@/components/student/shell";
 import QuizView from "./quiz-view";
 
-export const metadata: Metadata = { title: "Skill quiz · CampusSync" };
+export const metadata: Metadata = { title: "Skill quiz · Placify" };
 
 export default function QuizPage() {
   return (

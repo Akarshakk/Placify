@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const USER_AGENT = "QuasarPlacementBot/1.0";
+export const USER_AGENT = "PlacifyPlacementBot/1.0";
 
 export class ConnectorError extends Error {
   constructor(public status: number, message: string) {

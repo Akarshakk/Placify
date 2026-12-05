@@ -46,7 +46,7 @@ export async function deliver(id: string, m: { to: string; subject: string; html
   try {
     let providerId: string | null = null;
     if (provider === "smtp") {
-      const info = await smtpTransport().sendMail({ from: env.MAIL_FROM ?? `CampusSync <${env.SMTP_USER}>`, to: m.to, subject: m.subject, html: m.html,
+      const info = await smtpTransport().sendMail({ from: env.MAIL_FROM ?? `Placify <${env.SMTP_USER}>`, to: m.to, subject: m.subject, html: m.html,
         attachments: files.map((f) => ({ filename: f.filename, content: f.content, contentType: f.content_type })) });
       providerId = info.messageId ?? null;
     } else {

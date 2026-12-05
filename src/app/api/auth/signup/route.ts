@@ -40,7 +40,7 @@ export const POST = withHandler(async (req: Request) => {
   }
   await audit({ collegeId: college.id, actorId: acc.userId, actorType: "user", action: "student_signup", entity: "students", entityId: acc.userId,
     payload: { via: body.invite_code ? "invite_code" : "email_domain", roll_no: body.roll_no, branch: body.branch, batch: body.batch } });
-  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: college.id, subject: `Confirm your CampusSync account (${college.name})`,
+  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: college.id, subject: `Confirm your Placify account (${college.name})`,
     html: linkMail([`Hi ${body.full_name},`, `Confirm your email to finish signing up for placements at ${college.name}.`], "Confirm my email", acc.link) });
   return ok({ user_id: acc.userId, role: "student", college: { code: college.code, name: college.name }, confirmation: mail.status === "sent" ? "emailed" : mail.provider === "outbox" ? "outbox" : "failed" }, 201);
 });

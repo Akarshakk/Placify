@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CampusSyncMark, Logo } from "@/components/brand";
+import { PlacifyMark, Logo } from "@/components/brand";
 import { BadgeCheck, Building, CalendarCheck, Code, Lock, Play, Scale, Target, UserCheck } from "@/components/icons";
 import LandingMotion from "@/components/landing-motion";
 import VoicesShowcase from "@/components/landing-voices";
@@ -107,7 +107,7 @@ export default function Home() {
                 <span className={s.mask}><span data-hero-line>Placements you can explain.</span></span>
               </h1>
               <p data-hero-fade className={s.heroText}>
-                CampusSync turns repos, contests and certificates into a verified skill profile, then runs eligibility,
+                Placify turns repos, contests and certificates into a verified skill profile, then runs eligibility,
                 drives and shortlists. A T&amp;P officer approves every decision that affects a student.
               </p>
               <div data-hero-fade className={s.heroActions}>
@@ -122,9 +122,9 @@ export default function Home() {
             </div>
           </div>
 
-          {/* What CampusSync stands for: a row along the foot of the photo, aligned with the headline. */}
+          {/* What Placify stands for: a row along the foot of the photo, aligned with the headline. */}
           <div className={`${s.container} ${s.pillarsWrap}`} data-pillars>
-            <ul className={s.pillars} aria-label="What CampusSync stands for">
+            <ul className={s.pillars} aria-label="What Placify stands for">
               {PILLARS.map(({ icon: Icon, title, text }) => (
                 <li key={title}>
                   <h2>
@@ -233,7 +233,7 @@ export default function Home() {
         <section className={s.closing} aria-labelledby="cta-title">
           <div className={`${s.container} ${s.closingInner}`}>
             <div className={s.closingHead} data-reveal>
-              <CampusSyncMark size={44} tone="light" />
+              <PlacifyMark size={44} tone="light" />
               <h2 id="cta-title">
                 <span>Placement season starts early.</span> <span>So should the proof.</span>
               </h2>
@@ -272,7 +272,7 @@ export default function Home() {
           </figure>
         </div>
         <div className={`${s.container} ${s.footerBase}`}>
-          <p>© 2026 CampusSync. Built for Quasar 5.0, EdTech track.</p>
+          <p>© 2026 Placify. Built for Quasar 5.0, EdTech track.</p>
           <p className={s.footLinks}>
             <Link href="/login">Log in</Link>
             <Link href="/signup">Sign up</Link>

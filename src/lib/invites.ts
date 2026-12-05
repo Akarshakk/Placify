@@ -168,7 +168,7 @@ export async function executeSlotAllocation(approval: Approval, ctx: AuthContext
   if (error) throw new AppError(500, "Could not create the drive", error.message);
   await ctx.db.from("invites").update({ drive_id: drive.id, picked_slot: `${day}T10:00:00+05:30` }).eq("id", inv.id);
   const to = (inv.response as { contact?: { email?: string } } | null)?.contact?.email ?? co.contact_email;
-  const ics = buildIcs({ uid: `drive-${drive.id}@quasar`, day, summary: `${co.name} campus drive at ${college}`, location: `${college}, ${p.venue ?? "Placement cell"}`,
+  const ics = buildIcs({ uid: `drive-${drive.id}@placify`, day, summary: `${co.name} campus drive at ${college}`, location: `${college}, ${p.venue ?? "Placement cell"}`,
     description: `Campus placement drive (${role}). Confirmed by the placement cell.` });
   const mail = to ? await sendTemplate("slot_confirmed", to, inv.college_id as string, { company: co.name, college, detail: day, contact: ctx.profile.email }, { ics }) : null;
   await notify(await collegeOfficerIds(inv.college_id as string), { title: `Drive scheduled: ${co.name}`, body: `${co.name} confirmed for ${day}. The drive is a draft: add rules and publish.`, link: `/drives/${drive.id}` });

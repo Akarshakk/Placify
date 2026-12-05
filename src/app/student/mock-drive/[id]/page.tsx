@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { MeGate } from "@/components/student/shell";
 import AttemptView from "./attempt-view";
 
-export const metadata: Metadata = { title: "Mock drive · CampusSync" };
+export const metadata: Metadata = { title: "Mock drive · Placify" };
 
 export default function MockAttemptPage() {
   return (

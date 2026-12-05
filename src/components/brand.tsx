@@ -1,8 +1,8 @@
 import Link from "next/link";
 import s from "./brand.module.css";
 
-/** CampusSync crest: a shield holding two sync arcs. */
-export function CampusSyncMark({ size = 40, tone = "navy" }: { size?: number; tone?: "navy" | "light" | "ink" }) {
+/** Placify crest: a shield holding two sync arcs. */
+export function PlacifyMark({ size = 40, tone = "navy" }: { size?: number; tone?: "navy" | "light" | "ink" }) {
   const shieldFill = tone === "navy" ? "#0b1f3f" : tone === "ink" ? "#071428" : "none";
   const shieldStroke = tone === "light" ? "#ffffff" : shieldFill;
   const arc = tone === "light" ? "#ffffff" : "#e9d6a6";
@@ -28,10 +28,10 @@ export function CampusSyncMark({ size = 40, tone = "navy" }: { size?: number; to
 
 export function Logo({ tone = "navy", sub = true }: { tone?: "navy" | "light"; sub?: boolean }) {
   return (
-    <Link href="/" className={s.logo} aria-label="CampusSync home">
-      <CampusSyncMark size={34} tone={tone} />
+    <Link href="/" className={s.logo} aria-label="Placify home">
+      <PlacifyMark size={34} tone={tone} />
       <span>
-        <span className={`${s.name} ${tone === "light" ? s.light : ""}`}>CampusSync</span>
+        <span className={`${s.name} ${tone === "light" ? s.light : ""}`}>Placify</span>
         {sub && <span className={`${s.sub} ${tone === "light" ? s.lightSub : ""}`}>Placement intelligence</span>}
       </span>
     </Link>

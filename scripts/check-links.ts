@@ -5,7 +5,7 @@ import { getStaticData } from "@/lib/static-data";
 
 const TIMEOUT_MS = 8000;
 const CONCURRENCY = 10;
-const HEADERS = { "user-agent": "Mozilla/5.0 (compatible; QuasarLinkCheck/1.0)" };
+const HEADERS = { "user-agent": "Mozilla/5.0 (compatible; PlacifyLinkCheck/1.0)" };
 // These sites answer bots with 403/429 even though the page exists.
 const BOT_PROTECTED = ["leetcode.com", "geeksforgeeks.org", "hackerrank.com"];
 const isBotProtected = (url: string, status?: number) => {

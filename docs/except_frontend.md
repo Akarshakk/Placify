@@ -1,4 +1,4 @@
-# Quasar 5.0 — Backend Build Prompts (everything except frontend)
+# Placify — Backend Build Prompts (everything except frontend)
 
 How to use this file:
 - Run prompts **in order**, one phase at a time, in Claude Code.
@@ -49,7 +49,7 @@ How to use this file:
 
 ### Prompt
 ```
-You are building the backend of "Quasar", an Agentic Placement Intelligence Platform for college Training & Placement cells. Read /docs/info&research.md and /docs/plan.md fully before writing code — they are the source of truth. We are building BACKEND ONLY right now (API routes, DB, scripts, agents). Do not build any UI pages beyond what Next.js generates by default.
+You are building the backend of "Placify", an Agentic Placement Intelligence Platform for college Training & Placement cells. Read /docs/info&research.md and /docs/plan.md fully before writing code — they are the source of truth. We are building BACKEND ONLY right now (API routes, DB, scripts, agents). Do not build any UI pages beyond what Next.js generates by default.
 
 TASK: Set up the project foundation.
 
@@ -110,7 +110,7 @@ TASK: Set up the project foundation.
 
 8. Quality
 - Everything must pass `npm run typecheck` and `npm run lint`.
-- Write a root README.md: what Quasar is (2 lines), folder map, how to set env, how to run.
+- Write a root README.md: what Placify is (2 lines), folder map, how to set env, how to run.
 
 Output: list every file created, and the exact commands I must run.
 ```
@@ -446,13 +446,13 @@ Keep typecheck and lint passing. Output: files changed/created, the route list, 
 
 **C. GitHub OAuth App** (for "Link GitHub"):
 1. github.com → Settings → Developer settings → **OAuth Apps** → **New OAuth App**
-2. Name `Quasar Dev`; Homepage `http://localhost:3000`; **Authorization callback URL** `https://yauugbauqbgaulbvnjuu.supabase.co/auth/v1/callback`
+2. Name `Placify Dev`; Homepage `http://localhost:3000`; **Authorization callback URL** `https://yauugbauqbgaulbvnjuu.supabase.co/auth/v1/callback`
 3. Register → copy **Client ID** → **Generate a new client secret** → copy it
 4. Supabase → Authentication → Sign In / Providers → **GitHub** → enable, paste Client ID + Secret → Save
 5. Also put them in `.env.local` as `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`
 
 **D. LinkedIn (optional, P1 — skip if short on time):**
-1. linkedin.com/developers → Create app (it needs a LinkedIn Page; create a quick "Quasar Demo" page if you don't have one)
+1. linkedin.com/developers → Create app (it needs a LinkedIn Page; create a quick "Placify Demo" page if you don't have one)
 2. Products tab → add **"Sign In with LinkedIn using OpenID Connect"**
 3. Auth tab → add redirect URL `https://yauugbauqbgaulbvnjuu.supabase.co/auth/v1/callback` → copy Client ID/Secret
 4. Supabase → Providers → **LinkedIn (OIDC)** → enable, paste → Save
@@ -490,7 +490,7 @@ TASK: Build evidence connectors, ownership verification, uploads, and the sync o
 - Supabase Storage: private bucket "evidence" (max 10 MB, pdf/png/jpg/zip). Storage policies: a student can upload/read under evidence/<their uid>/; officers can read their college's students' files (via a helper function); nobody else.
 - evidence: add column status text default 'accepted' check in ('accepted','pending_attestation','rejected'), attested_by uuid null, attested_at null.
 
-1. Connectors (src/lib/connectors/*.ts). Each exports fetchX(handle | input) -> normalized result, uses a shared fetchJSON/fetchText with http_cache (key = url + body hash), timeout 10s, 1 retry, User-Agent "QuasarPlacementBot/1.0". On network failure or 403/429, fall back to data/fixtures/<connector>/<handle>.json if it exists and mark result.source = 'fixture'.
+1. Connectors (src/lib/connectors/*.ts). Each exports fetchX(handle | input) -> normalized result, uses a shared fetchJSON/fetchText with http_cache (key = url + body hash), timeout 10s, 1 retry, User-Agent "PlacifyPlacementBot/1.0". On network failure or 403/429, fall back to data/fixtures/<connector>/<handle>.json if it exists and mark result.source = 'fixture'.
 - github.ts (server GITHUB_TOKEN, public data only — never use a user OAuth token): list public repos for the user (up to 30, sorted by pushed_at). Skip forks entirely. For the 12 most recently pushed: languages (bytes), git tree (recursive, truncated OK) to detect files (Dockerfile, docker-compose*, .github/workflows/*, *.sql, requirements.txt, pyproject.toml, package.json, pom.xml, build.gradle, go.mod, Cargo.toml, *.ipynb, k8s manifests), parse dependency files (package.json deps+devDeps names, requirements.txt names, pyproject deps, pom.xml artifactIds), commits authored by the user (GET /repos/{o}/{r}/commits?author={handle}&per_page=100) -> commitCount, firstCommit, lastCommit, distinctDays. Compute coherence per repo: { commitCount, distinctDays, spanDays, singleDumpRisk: commitCount <= 2 && repo size large } and a coherenceScore 0–1 (more commits spread over more days = higher). TTL 6h. Respect X-RateLimit-Remaining (stop and return partial with a warning below 50).
 - leetcode.ts: POST https://leetcode.com/graphql (headers: Content-Type json, Referer https://leetcode.com, User-Agent) with matchedUser(username){ username profile{ aboutMe ranking realName } submitStatsGlobal{ acSubmissionNum{ difficulty count } } tagProblemCounts{ advanced{tagName tagSlug problemsSolved} intermediate{tagName tagSlug problemsSolved} fundamental{tagName tagSlug problemsSolved} } } and recentAcSubmissionList(username, limit: 20){ title titleSlug timestamp }. TTL 12h. Normalize to { totalSolved, byDifficulty, byTag: {slug: count}, aboutMe, lastAcceptedAt }.
 - codeforces.ts: official API user.info?handles=, user.rating?handle=, user.status?handle=&from=1&count=1000. Normalize { rating, maxRating, rank, contests, acceptedByTag: {tag: count}, profileFields: {firstName, lastName, organization, city} }. TTL 12h.

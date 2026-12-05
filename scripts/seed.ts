@@ -157,7 +157,7 @@ function makeEvidence(s: Student, slug: string, daysAgo: number) {
   } else if (cat === "soft") {
     const score = int(70, 96);
     ev = slug.startsWith("aptitude")
-      ? { ...base, source_id: null, type: "quiz", title: `Quasar quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } }
+      ? { ...base, source_id: null, type: "quiz", title: `Placify quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } }
       : { ...base, source_id: null, type: "mentor", title: `Mentor sign-off: ${name}`, url: null, meta: { skill: slug, skills: [slug], mentor: `Prof. ${faker.person.lastName()}` } };
     conf = ev.type === "quiz" ? 0.6 : 0.7;
   } else if (src("github") && cat !== "core_cs" && repoSignal(slug)) {
@@ -178,7 +178,7 @@ function makeEvidence(s: Student, slug: string, daysAgo: number) {
     conf = 0.7;
   } else {
     const score = int(70, 95);
-    ev = { ...base, source_id: null, type: "quiz", title: `Quasar quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } };
+    ev = { ...base, source_id: null, type: "quiz", title: `Placify quiz: ${name} — ${score}%`, url: null, meta: { skill: slug, score } };
     conf = 0.6;
   }
   ev.created_at = later(ev.observed_at as string, ONBOARD); // ingested at onboarding at the earliest

@@ -75,7 +75,7 @@ Placement data today lives in Excel files and PDF resumes. Nobody can tell wheth
 2. **Isolation**: sign in as `officer@wit.demo`. SIE's students and drives are invisible, and SIE ids return 404.
 3. **University roll-up** as `univ@mtu.demo` (`/api/university/rollup`).
 
-> "Other tools run the drives and the tests. Quasar shows **why** a student qualifies, whether the skill is **real**, and whether the shortlist was **fair**."
+> "Other tools run the drives and the tests. Placify shows **why** a student qualifies, whether the skill is **real**, and whether the shortlist was **fair**."
 
 ## After the demo
 ```bash

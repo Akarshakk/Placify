@@ -49,7 +49,7 @@ export function MeGate({ children }: { children: ReactNode }) {
 }
 
 // Collapsible sidebar (desktop only), remembered per browser and shared by the student and officer workspaces.
-const SIDEBAR_KEY = "campussync.sidebar";
+const SIDEBAR_KEY = "placify.sidebar";
 const sidebarListeners = new Set<() => void>();
 function subscribeSidebar(cb: () => void) {
   sidebarListeners.add(cb);

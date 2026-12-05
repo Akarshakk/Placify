@@ -45,9 +45,9 @@ export const POST = withHandler(async (req: Request) => {
   }
   await auditUser(ctx, "recruiter_invited", "recruiters", recruiterId, { company_id: company.id, drive_ids: drives.map((d) => d.id), new_account: !existing });
   const titles = drives.map((d) => d.title ?? "a drive").join(", ");
-  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: ctx.collegeId, subject: `Recruiter access for ${company.name} on Quasar`,
+  const mail = await sendMail({ to: body.email.toLowerCase(), collegeId: ctx.collegeId, subject: `Recruiter access for ${company.name} on Placify`,
     html: link
       ? linkMail([`You've been invited as a recruiter for ${company.name}.`, drives.length ? `Drives: ${titles}.` : ""], "Accept the invite and set a password", link)
-      : linkMail([`You now have access to more ${company.name} drives: ${titles}.`], "Open Quasar", `${env.APP_URL.replace(/\/$/, "")}/recruiter`) });
+      : linkMail([`You now have access to more ${company.name} drives: ${titles}.`], "Open Placify", `${env.APP_URL.replace(/\/$/, "")}/recruiter`) });
   return ok({ recruiter_id: recruiterId, created: !existing, company: company.name, drives: drives.map((d) => d.id), mail }, 201);
 });

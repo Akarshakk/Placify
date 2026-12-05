@@ -65,7 +65,7 @@ export async function mockXlsx(ctx: Ctx, batch?: number) {
 /** 2-page summary: KPIs, the heatmap's biggest gaps, workshop impact. */
 export async function reportPdf(ctx: Ctx, batch: number) {
   const [k, h, w] = await Promise.all([kpis(ctx, batch), heatmap(ctx, batch, undefined, false), listWorkshops(ctx)]);
-  const doc = new PDFDocument({ size: "A4", margin: 50, info: { Title: `Placement summary, batch ${batch}`, Author: "Quasar" } });
+  const doc = new PDFDocument({ size: "A4", margin: 50, info: { Title: `Placement summary, batch ${batch}`, Author: "Placify" } });
   const chunks: Buffer[] = [];
   doc.on("data", (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((res) => doc.on("end", () => res(Buffer.concat(chunks))));

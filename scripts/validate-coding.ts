@@ -9,7 +9,7 @@ import { getStaticData } from "@/lib/static-data";
 // Judge-style comparison: ignore trailing whitespace on each line and trailing blank lines.
 const norm = (s: string) => s.replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").trimEnd();
 
-const dir = mkdtempSync(join(tmpdir(), "quasar-coding-"));
+const dir = mkdtempSync(join(tmpdir(), "placify-coding-"));
 const failures: string[] = [];
 let runs = 0;
 

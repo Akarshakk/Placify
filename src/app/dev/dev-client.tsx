@@ -63,7 +63,7 @@ export default function DevClient({ supabaseUrl, anonKey, appUrl }: Props) {
 
   return (
     <main style={{ fontFamily: "monospace", padding: 16, maxWidth: 900 }}>
-      <h1>Quasar dev harness</h1>
+      <h1>Placify dev harness</h1>
       <p>{status}</p>
 
       <form onSubmit={(e) => { e.preventDefault(); run("login", () => supabase.auth.signInWithPassword({ email, password })); }}>

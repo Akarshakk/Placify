@@ -70,7 +70,7 @@ const LOCAL: Partial<Record<Language, { file: string; cmd: string }>> = { python
 async function runLocal({ language, source, tests }: { language: Language; source: string; tests: TestCase[] }): Promise<TestResult[]> {
   const lang = LOCAL[language];
   if (!lang) throw new AppError(400, `The local dev runner supports python3 and javascript only (got ${language}); configure Judge0 for ${language}`);
-  const dir = await mkdtemp(join(tmpdir(), "quasar-run-"));
+  const dir = await mkdtemp(join(tmpdir(), "placify-run-"));
   try {
     const file = join(dir, lang.file);
     await writeFile(file, source);

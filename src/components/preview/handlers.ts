@@ -26,7 +26,7 @@ type State = {
   codes: Record<string, string>;
 };
 
-const KEY = "campussync-preview-v1";
+const KEY = "placify-preview-v1";
 const fresh = (): State => ({
   student: structuredClone(D.STUDENT), sources: structuredClone(D.SOURCES), skills: structuredClone(D.SKILLS), evidence: structuredClone(D.EVIDENCE),
   drives: structuredClone(D.DRIVES), notifications: structuredClone(D.NOTIFICATIONS), mocks: [structuredClone(D.PAST_MOCK)], quizzes: {}, shares: [], codes: {},
