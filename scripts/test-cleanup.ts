@@ -140,7 +140,7 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
     if (error) throw new Error(`deleteUser ${id}: ${error.message}`);
   }
   log.push(`qtest accounts: ${qtest.length}`);
-  await must(db.from("outbox").delete().like("to_email", "qtest.%"), "outbox");
+  await must(db.from("outbox").delete().or("to_email.like.qtest.%,subject.like.%[TEST]%"), "outbox");
   await must(db.from("rate_limits").delete().or("key.like.signup:%,key.like.invite%"), "rate_limits");
 
   // Demo accounts back to their known state.

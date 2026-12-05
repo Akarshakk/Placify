@@ -18,7 +18,7 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   if (error) throw new AppError(500, "Could not update stages", error.message);
   await notify(data.map((a) => a.student_id as string), { title: MESSAGE[stage],
     body: stage === "rejected" ? `You were not selected to continue in ${drive.title}. Keep building proof; more drives are coming.` : `${drive.title}: check the schedule.`,
-    link: "/drives" });
+    link: "/drives", email: stage === "rejected" ? undefined : { template: "reminder", drive: drive.title ?? "your drive" } }); // rejections stay in-app
   await auditUser(ctx, "applications_staged", "drives", drive.id, { stage, updated: data.length, skipped: application_ids.length - data.length });
   return ok({ stage, updated: data.length, skipped: application_ids.filter((id) => !data.some((a) => a.id === id)) });
 });

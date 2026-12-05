@@ -507,6 +507,13 @@ async function main() {
     check("student cannot post recruiter feedback → 403", (await api(TESTER, "POST", `/api/recruiter/applications/${testerApp.id}/feedback`, { round: "HR", rating: 3 })).status === 403);
     const offer = await api("officer@sie.demo", "POST", `/api/officer/applications/${testerApp.id}/offer`, { ctc_lpa: 9.5 });
     check("offer recorded → stage offer", offer.status === 201, offer.body);
+    const tMail = (await admin.from("outbox").select("template, status, subject, html").eq("to_email", TESTER).gte("created_at", snapshot.startedAt)).data ?? [];
+    const tpl = (n: string) => tMail.find((m) => m.template === n);
+    check("16C: shortlist, round move and offer also mail the student (outbox; demo domain → skipped, never delivered)",
+      ["shortlist", "reminder", "offer"].every((n) => tpl(n)?.status === "skipped") && tpl("offer")!.html.includes("9.5") && /\[TEST\]/.test(tpl("shortlist")!.subject),
+      tMail.map((m) => [m.template, m.status, m.subject]));
+    check("16C: the mails are audited (mail_queued, no addresses in the payload)", ((await admin.from("audit_log").select("payload").eq("action", "mail_queued")
+      .gte("created_at", snapshot.startedAt)).data ?? []).filter((a) => !JSON.stringify(a.payload).includes("@")).length >= 3);
     check("second offer on same application → 409", (await api("officer@sie.demo", "POST", `/api/officer/applications/${testerApp.id}/offer`, { ctc_lpa: 10 })).status === 409);
     const myOffer = (await api(TESTER, "GET", "/api/students/me/drives")).body.data?.find((d: { id: string }) => d.id === nimbusDrive.id)?.application;
     check("/drives shows the application at 'offer' with the offer", myOffer?.stage === "offer" && myOffer.offer?.id === offer.body.data?.id, myOffer);

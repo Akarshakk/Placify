@@ -21,7 +21,7 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   const { error: sErr } = await ctx.db.from("applications").update({ stage: "offer" }).eq("id", id);
   if (sErr) throw new AppError(500, "Could not update stage", sErr.message);
   await notify([app.student_id], { title: "You have an offer!", body: `${drive?.title ?? "A company"} has offered ₹${ctc_lpa} LPA. Accept or decline from your drives page.`,
-    link: `/offers/${offer.id}` });
+    link: `/offers/${offer.id}`, email: { template: "offer", drive: drive?.title ?? "a company" } });
   await auditUser(ctx, "offer_made", "applications", id, { offer_id: offer.id, ctc_lpa });
   const fairness = await fairnessCheck(app.drive_id as string).catch((e) => (console.error("[fairness] check failed", e), null));
   return ok({ ...offer, fairness }, 201);

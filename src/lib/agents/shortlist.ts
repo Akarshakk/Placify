@@ -88,7 +88,7 @@ export async function executeShortlist(approval: Approval, ctx: AuthContext) {
   if (error) throw new AppError(500, "Could not shortlist", error.message);
   const movedIds = (moved ?? []).map((m) => m.student_id as string);
   await notify(movedIds, { title: "You're shortlisted", body: `You have been shortlisted for ${payload.drive ?? "a drive"}. Watch for the next round's schedule.`,
-    link: "/drives" });
+    link: "/drives", email: { template: "shortlist", drive: payload.drive ?? "a drive" } });
   await auditUser(ctx, "shortlist_applied", "drives", payload.drive_id, { approval_id: approval.id, edited: !!approval.payload_override,
     shortlisted: movedIds.length, skipped: wanted.filter((id) => !movedIds.includes(id)) });
   // Fail-soft: the shortlist is already applied; a fairness-check error must not turn that into a 500.

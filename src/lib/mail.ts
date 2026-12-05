@@ -13,7 +13,6 @@ export type Mail = { to: string; subject: string; html: string; collegeId: strin
 export type MailStatus = "queued" | "sent" | "failed" | "skipped";
 export { fill, undeliverable };
 
-
 export type MailProvider = "resend" | "smtp" | "outbox";
 
 let smtp: Transporter | null = null;
@@ -72,14 +71,73 @@ export async function deliver(id: string, m: { to: string; subject: string; html
 }
 
 
-/** Send a stored template: the college's own by name (or id), else the built-in default. */
-export async function sendTemplate(name: string, to: string, collegeId: string | null, vars: Record<string, string | number | null | undefined>, extra: { ics?: string; templateId?: string } = {}) {
-  const db = createAdminClient();
-  const q = db.from("email_templates").select("id, college_id, name, subject, html");
-  const { data } = extra.templateId ? await q.eq("id", extra.templateId) : await q.eq("name", name);
+type Vars = Record<string, string | number | null | undefined>;
+
+/** A stored template: the college's own by name (or id), else the built-in default. */
+async function template(name: string, collegeId: string | null, templateId?: string) {
+  const q = createAdminClient().from("email_templates").select("id, college_id, name, subject, html");
+  const { data } = templateId ? await q.eq("id", templateId) : await q.eq("name", name);
   const t = (data ?? []).filter((r) => !r.college_id || r.college_id === collegeId).sort((a, b) => (b.college_id ? 1 : 0) - (a.college_id ? 1 : 0))[0];
-  if (!t) throw new Error(`email template ${extra.templateId ?? name} not found`);
+  if (!t) throw new Error(`email template ${templateId ?? name} not found`);
+  return t;
+}
+
+/** Send one templated mail now (invites, slot confirmations). */
+export async function sendTemplate(name: string, to: string, collegeId: string | null, vars: Vars, extra: { ics?: string; templateId?: string } = {}) {
+  const t = await template(name, collegeId, extra.templateId);
   return sendMail({ to, collegeId, subject: fill(t.subject, vars, false), html: fill(t.html, vars), ics: extra.ics, template: t.name });
+}
+
+/**
+ * Notification mail in bulk: one outbox insert (queued, or 'skipped' for demo domains) and ONE audit row, inside the request;
+ * delivery runs after the response (next/server after(); inline outside a request). Delivery is rate-limited to
+ * 20/min per college; anything over stays queued for the outbox flush cron.
+ */
+export async function queueTemplated(name: string, collegeId: string, recipients: { to: string; vars: Vars }[]) {
+  if (!recipients.length) return { queued: 0, skipped: 0 };
+  const t = await template(name, collegeId);
+  const provider: MailProvider = integrations.resend ? "resend" : integrations.smtp ? "smtp" : "outbox";
+  const rows = recipients.map((r) => ({ college_id: collegeId, to_email: r.to, subject: fill(t.subject, r.vars, false), html: fill(t.html, r.vars), template: t.name,
+    provider: undeliverable(r.to) ? "outbox" : provider, status: undeliverable(r.to) ? "skipped" : "queued" }));
+  const { data, error } = await createAdminClient().from("outbox").insert(rows).select("id, status");
+  if (error) throw new Error(`outbox: ${error.message}`);
+  const queued = data.filter((r) => r.status === "queued").map((r) => r.id as string);
+  await audit({ collegeId, actorId: null, actorType: "system", action: "mail_queued", entity: "outbox", entityId: null,
+    payload: { template: t.name, queued: queued.length, skipped: data.length - queued.length, outbox_ids: data.map((r) => r.id) } });
+  if (queued.length && provider !== "outbox") {
+    const run = () => flushOutbox(queued).catch((e) => console.error("[mail] delivery failed", e));
+    try {
+      const { after } = await import("next/server");
+      after(run);
+    } catch {
+      await run(); // not inside a request (scripts, tests)
+    }
+  }
+  return { queued: queued.length, skipped: data.length - queued.length };
+}
+
+/** Deliver queued outbox rows (the given ids, else the oldest 50), 20/min per college. Used after notifications and by the cron. */
+export async function flushOutbox(ids?: string[]) {
+  const provider = integrations.resend ? "resend" : integrations.smtp ? "smtp" : null;
+  const db = createAdminClient();
+  let q = db.from("outbox").select("id, college_id, to_email, subject, html, attachments").eq("status", "queued").order("created_at").limit(50);
+  if (ids) q = q.in("id", ids);
+  const { data, error } = await q;
+  if (error) throw new Error(`outbox: ${error.message}`);
+  const out = { sent: 0, failed: 0, skipped: 0, deferred: 0, provider };
+  if (!provider) return { ...out, deferred: data.length };
+  for (const r of data) {
+    if (undeliverable(r.to_email as string)) {
+      await db.from("outbox").update({ status: "skipped" }).eq("id", r.id).eq("status", "queued");
+      out.skipped++;
+      continue;
+    }
+    const { data: n } = await db.rpc("hit_rate_limit", { p_key: `mail:${r.college_id ?? "none"}`, p_window_sec: 60 });
+    if ((n as number) > 20) { out.deferred++; continue; }
+    const st = await deliver(r.id as string, { to: r.to_email as string, subject: r.subject as string, html: r.html as string, attachments: r.attachments as Attachment[] | null }, provider);
+    if (st === "sent") out.sent++; else out.failed++;
+  }
+  return out;
 }
 
 /** A plain one-button email body. */
