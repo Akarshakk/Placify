@@ -6,7 +6,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { config } from "dotenv";
-import { cleanupTestArtefacts, resetTesterToSeed, SNAPSHOT_FILE, testerContaminated, type Snapshot } from "./test-cleanup";
+import { cleanupTestArtefacts, resetTesterToSeed, SNAPSHOT_FILE, testActivity, testerContaminated, type Snapshot } from "./test-cleanup";
 
 config({ path: ".env.local", quiet: true });
 if (process.env.DEMO_FREEZE === "1") {
@@ -82,12 +82,8 @@ async function main() {
   // The demo DB is shared: another test:api run (another machine) uses the same test accounts, and overlapping runs break
   // each other. Wait until no run looks active: no tester activity for 2 min, no [TEST] drives, no qtest.* accounts.
   for (let waited = 0; ; waited += 15) {
-    const [recent, drives, qtest] = await Promise.all([
-      admin.from("audit_log").select("id", { count: "exact", head: true }).eq("actor_id", testerId).gte("created_at", new Date(Date.now() - 120_000).toISOString()),
-      admin.from("drives").select("id", { count: "exact", head: true }).like("title", "[TEST]%"),
-      admin.from("profiles").select("id", { count: "exact", head: true }).like("email", "qtest.%"),
-    ]);
-    if (!recent.count && !drives.count && !qtest.count) break;
+    const a = await testActivity(admin);
+    if (!a.active && !a.testDrives && !a.qtestAccounts) break;
     if (waited >= Number(process.env.TEST_WAIT_SEC ?? 900)) throw new Error("another test:api run still looks active (tester activity / [TEST] drives / qtest accounts); run npm run test:cleanup if it died");
     if (!waited) console.log("another test:api run looks active on the shared demo DB; waiting for it to finish…");
     await new Promise((r) => setTimeout(r, 15_000));
@@ -951,7 +947,8 @@ async function main() {
       && ev.every((r) => /^[0-9a-f-]{36}$/.test(String(r[7])) && typeof r[8] === "number" && /^[0-9a-f]{64}$/.test(String(r[9]))) && firstEv?.hash === ev[0][9],
       { rows: ev.length, sieOffers, first: ev[0] });
     const naacAuditAfter = (await admin.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "report_exported").eq("college_id", sieId).eq("payload->>report", "naac")).count ?? 0;
-    check("NAAC export is audited", naacAuditAfter === naacAuditBefore + 1, { naacAuditBefore, naacAuditAfter });
+    // >= : a concurrent demo:check (it downloads naac.xlsx as the same officer) adds its own audit row.
+    check("NAAC export is audited", naacAuditAfter >= naacAuditBefore + 1, { naacAuditBefore, naacAuditAfter });
     const wx = await download("officer@wit.demo", "/api/officer/export/naac.xlsx");
     const witEv = wx.status === 200 ? (sheets(wx.buf).Evidence ?? []).map((r) => String(r[6])) : [];
     check("NAAC is tenant-scoped: WIT's workbook has none of SIE's offers; dept_coord → 403", wx.status === 200 && !ev.some((r) => witEv.includes(String(r[6])))
@@ -1306,6 +1303,10 @@ async function main() {
   }
 
   for (const fn of hooks) await fn();
+  // Teardown must leave nothing demo:check would flag: no [TEST] drives / companies, no qtest.* accounts.
+  const left = await testActivity(admin);
+  const testCos = (await admin.from("companies").select("id", { count: "exact", head: true }).like("name", "[TEST]%")).count ?? 0;
+  check("teardown leaves no [TEST] drives, [TEST] companies or qtest.* accounts", !left.testDrives && !left.qtestAccounts && !testCos, { ...left, testCos });
   // Hero guard: fail loudly on any difference in Rahul's demo state or coord.cse's department.
   const heroAfter = await heroState();
   const diff = Object.keys(heroBefore).filter((k) => JSON.stringify(heroBefore[k as keyof typeof heroBefore]) !== JSON.stringify(heroAfter[k as keyof typeof heroAfter]));

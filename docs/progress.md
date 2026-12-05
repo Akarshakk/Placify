@@ -624,3 +624,7 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 - Phase 18B (crons): done, 05dbb49. requireCron accepts Authorization: Bearer or x-cron-secret; crons export GET = POST. New: cron/market, cron/outbox, cron/audit-verify. vercel.json: 5 daily crons (UTC 20:30–22:30 = IST 02:00–04:00). marketScan reads now filter by college explicitly. test:api 324/324. Left: 18C, 18D, docs.
 - Phase 18C (demo freeze + demo:check): done, bda01d4. src/lib/engines/demo-freeze.ts allowlist, enforced in withHandler. scripts/demo-check.ts: 43/43 PASS. Migrations 0017/0018: verify_audit_chain set-based + inlined hash (SIE chain is 61,544 rows; /api/audit/verify was 22.6 s, now ~3.7 s end to end). Left: 18D, docs, final run.
 - Phase 18D (test:all): done, 7ad6994. One && chain, so it stops at the first failure; each step labelled by npm. Full run green: unit 114, rls ✅, test:api 324/324 + hero guard, demo:check 43/43 (~12 min). Left: docs (api.md, DEMO, DEPLOY, report-6), final run.
+
+## Run 7: demo prep
+
+- Steps 1+2 (leftovers + demo:check WAIT): done, da3cb77. The [TEST] FAIL was a test:api run in progress (mine, recording docs examples); after it + test:cleanup: 0 leftovers, demo:check 43/43. No leaking code path; test:api now asserts a clean teardown. demo:check prints ⏳ WAIT with the last-activity age (exit 2) when a run is active. Left: demo:prep, build + secrets scan, docker-api-demo, report-7.

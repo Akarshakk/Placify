@@ -7,9 +7,10 @@ import { config } from "dotenv";
 
 config({ path: ".env.local", quiet: true });
 
-type Row = { area: string; check: string; status: "PASS" | "FAIL" | "INFO"; detail: string };
+type Row = { area: string; check: string; status: "PASS" | "FAIL" | "INFO" | "WAIT"; detail: string };
 const rows: Row[] = [];
-const add = (area: string, check: string, ok: boolean | "info", detail = "") => rows.push({ area, check, status: ok === "info" ? "INFO" : ok ? "PASS" : "FAIL", detail });
+const add = (area: string, check: string, ok: boolean | "info" | "wait", detail = "") =>
+  rows.push({ area, check, status: ok === "info" ? "INFO" : ok === "wait" ? "WAIT" : ok ? "PASS" : "FAIL", detail });
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 120);
 
 const LOGINS = ["rahul@sie.demo", "officer@sie.demo", "admin@sie.demo", "coord.cse@sie.demo", "recruiter@nimbus.demo", "univ@mtu.demo", "officer@wit.demo"];
@@ -98,8 +99,13 @@ async function main() {
     add("story", "SQL Bootcamp 60 → 25", Number(boot?.before_pct) === 60 && Number(boot?.after_pct) === 25, boot ? `${boot.before_pct} → ${boot.after_pct}` : "missing");
     const model = existsSync("ml/risk_model.json") ? JSON.parse(readFileSync("ml/risk_model.json", "utf8")) as { metrics?: { auc?: number } } : null;
     add("story", "risk model present with AUC", typeof model?.metrics?.auc === "number", model?.metrics?.auc ? `AUC ${model.metrics.auc}` : "ml/risk_model.json missing");
-    const leftovers = (await db.from("drives").select("id", { count: "exact", head: true }).like("title", "[TEST]%")).count ?? 0;
-    add("story", "no test leftovers ([TEST] drives)", leftovers === 0, leftovers ? "run npm run test:cleanup" : "");
+    // A test:api run in progress legitimately has [TEST] drives / qtest accounts: WAIT, not FAIL. Leftovers with no activity: FAIL.
+    const { testActivity } = await import("./test-cleanup");
+    const act = await testActivity(db);
+    const age = act.ageSec === null ? "never" : act.ageSec < 120 ? `${act.ageSec}s ago` : `${Math.round(act.ageSec / 60)} min ago`;
+    const left = `${act.testDrives} [TEST] drives, ${act.qtestAccounts} qtest accounts`;
+    if (act.active && (act.testDrives || act.qtestAccounts)) add("story", "no test leftovers ([TEST] drives, qtest accounts)", "wait", `a test run is active (last tester activity ${age}; ${left}): re-run demo:check when it finishes`);
+    else add("story", "no test leftovers ([TEST] drives, qtest accounts)", !act.testDrives && !act.qtestAccounts, act.testDrives || act.qtestAccounts ? `${left}, no test activity (last ${age}): run npm run test:cleanup` : "");
 
     // ── demo-critical routes (status 200, under 5 s)
     const today = new Date().toISOString().slice(0, 10);
@@ -142,8 +148,9 @@ main()
   .finally(() => {
     const w = [Math.max(...rows.map((r) => r.area.length)), Math.max(...rows.map((r) => r.check.length))];
     console.log(`\n${"AREA".padEnd(w[0])}  ${"CHECK".padEnd(w[1])}  STATUS  DETAIL`);
-    for (const r of rows) console.log(`${r.area.padEnd(w[0])}  ${r.check.padEnd(w[1])}  ${(r.status === "PASS" ? "✅ PASS" : r.status === "FAIL" ? "❌ FAIL" : "ℹ️  INFO").padEnd(6)}  ${r.detail}`);
+    for (const r of rows) console.log(`${r.area.padEnd(w[0])}  ${r.check.padEnd(w[1])}  ${({ PASS: "✅ PASS", FAIL: "❌ FAIL", INFO: "ℹ️  INFO", WAIT: "⏳ WAIT" }[r.status]).padEnd(6)}  ${r.detail}`);
     const failed = rows.filter((r) => r.status === "FAIL").length;
-    console.log(`\n${failed ? `❌ ${failed} check(s) FAILED` : "✅ demo ready"} (${rows.filter((r) => r.status === "PASS").length} passed)`);
-    process.exit(failed ? 1 : 0);
+    const waiting = rows.some((r) => r.status === "WAIT");
+    console.log(`\n${failed ? `❌ ${failed} check(s) FAILED` : waiting ? "⏳ WAIT: a test run is active; re-run npm run demo:check when it finishes" : "✅ demo ready"} (${rows.filter((r) => r.status === "PASS").length} passed)`);
+    process.exit(failed ? 1 : waiting ? 2 : 0);
   });

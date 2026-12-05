@@ -83,7 +83,11 @@ function group(r: Route) {
 
 // ── examples
 const hero = [process.env.HERO_GITHUB_USERNAME, process.env.HERO_LEETCODE_USERNAME, process.env.HERO_CODEFORCES_HANDLE].filter((x): x is string => !!x && !x.startsWith("your-"));
-const scrub = (s: string) => hero.reduce((a, h) => a.replace(new RegExp(h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "<hero-handle>"), s);
+const reEsc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// The hero's repo names are personal too (tests borrow the hero's GitHub handle): every repo under a hero handle → hero-repo-N.
+const heroRepos = existsSync(EXAMPLES) ? [...new Set(hero.flatMap((h) => [...readFileSync(EXAMPLES, "utf8").matchAll(new RegExp(`github\\.com/${reEsc(h)}/([\\w.-]+)`, "gi"))].map((m) => m[1])))] : [];
+const scrub = (s: string) => heroRepos.reduce((a, r, i) => a.replace(new RegExp(`\\b${reEsc(r)}\\b`, "g"), `hero-repo-${i + 1}`),
+  hero.reduce((a, h) => a.replace(new RegExp(reEsc(h), "gi"), "<hero-handle>"), s));
 function trim(v: unknown, items: number, depth = 0): unknown {
   if (Array.isArray(v)) {
     const out: unknown[] = v.slice(0, items).map((x) => trim(x, items, depth + 1));

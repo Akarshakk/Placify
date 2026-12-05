@@ -29,6 +29,22 @@ async function must<T>(p: PromiseLike<{ data: T | null; error: { message: string
   return (data ?? []) as NonNullable<T>;
 }
 
+/**
+ * Is a test:api run (this machine or another on the shared demo DB) in progress? Signals: the tester's last audited action
+ * (active if < 2 min ago), "[TEST]" drives and "qtest.*" accounts (both exist only while a run is going, or after one died).
+ */
+export async function testActivity(db: SupabaseClient) {
+  const { data: tester } = await db.from("profiles").select("id").eq("email", "apitest@sie.demo").maybeSingle();
+  const [last, drives, qtest] = await Promise.all([
+    tester ? db.from("audit_log").select("created_at").eq("actor_id", tester.id).order("id", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null }),
+    db.from("drives").select("id", { count: "exact", head: true }).like("title", "[TEST]%"),
+    db.from("profiles").select("id", { count: "exact", head: true }).like("email", "qtest.%"),
+  ]);
+  const lastAt = (last.data as { created_at: string } | null)?.created_at ?? null;
+  const ageSec = lastAt ? Math.round((Date.now() - Date.parse(lastAt)) / 1000) : null;
+  return { lastAt, ageSec, active: ageSec !== null && ageSec < 120, testDrives: drives.count ?? 0, qtestAccounts: qtest.count ?? 0 };
+}
+
 /** Delete test drives and everything hanging off them. */
 async function dropTestDrives(db: SupabaseClient) {
   const drives = await must(db.from("drives").select("id").or("title.like.[TEST]%,title.like.api-test drive%"), "drives");
