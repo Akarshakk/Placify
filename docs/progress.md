@@ -617,3 +617,4 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 ## Run 6: Phase 16 + Phase 18
 
 - Phase 16A (invites + calendar): done, 4c85620. Migration 0016 (email_templates, outbox attachments/template/'skipped', invite response/jd/drive). Routes: officer invites list/send/parse-reply/:id/apply-reply, public invites/:token (+respond), calendar. Scheduler → slot_allocation approval; executor makes a draft drive + .ics mail. unit 110, rls ✅, test:api 309/309. Left: 16B, 16C, 18A–D, docs.
+- Phase 16B (mail): done, 1e956ef. sendMail: Resend → SMTP → outbox; .ics attachments; reserved demo domains recorded as 'skipped' (never delivered); every send audited as mail_sent (no address/body in payload). GET/POST /api/officer/email-templates. unit 112, test:api 314/314. Left: 16C, 18A–D, docs.
