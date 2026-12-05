@@ -1279,6 +1279,27 @@ async function main() {
       const exp = await fetch(`${base}/api/cron/expire`, { method: "POST", headers: { "x-cron-secret": env.CRON_SECRET } });
       const expBody = await exp.json();
       check("cron expire runs (set-based)", exp.status === 200 && typeof expBody.data.expired === "number", expBody);
+      // ── Phase 18B: Vercel Cron auth (GET + Authorization: Bearer) and idempotency (a second run changes nothing).
+      const cron = async (path: string, auth = `Bearer ${env.CRON_SECRET}`) => {
+        const r = await fetch(`${base}/api/cron/${path}`, { headers: { authorization: auth } });
+        return { status: r.status, body: await r.json().catch(() => ({})) };
+      };
+      check("18B: crons reject a wrong Bearer → 401", (await Promise.all(["market", "outbox", "audit-verify"].map((c) => cron(c, "Bearer nope")))).every((r) => r.status === 401));
+      const exp2 = await cron("expire");
+      check("18B: GET /api/cron/expire (Bearer) again → nothing more expires", exp2.status === 200 && exp2.body.data.expired === 0, exp2.body);
+      const queuedBefore = (await admin.from("outbox").select("id", { count: "exact", head: true }).eq("status", "queued")).count;
+      const ob1 = await cron("outbox");
+      const ob2 = await cron("outbox");
+      const queuedAfter = (await admin.from("outbox").select("id", { count: "exact", head: true }).eq("status", "queued")).count;
+      check("18B: GET /api/cron/outbox twice → no provider: rows stay queued, nothing resent", ob1.status === 200 && ob2.status === 200 && ob2.body.data.sent === 0
+        && (ob1.body.data.provider !== null || queuedAfter === queuedBefore), { ob1: ob1.body, ob2: ob2.body, queuedBefore, queuedAfter });
+      const av = await cron("audit-verify");
+      check("18B: GET /api/cron/audit-verify → every chain verifies", av.status === 200 && av.body.data.ok === true
+        && av.body.data.results.some((r: { college: string; ok: boolean }) => r.college === "SIE" && r.ok), av.body);
+      await cron("market");
+      const mk2 = await cron("market");
+      check("18B: GET /api/cron/market twice → the second run alerts nobody (7-day dedupe)", mk2.status === 200
+        && mk2.body.data.results.every((r: { notified?: number }) => !r.notified), mk2.body);
     }
   } finally {
     await teardown();

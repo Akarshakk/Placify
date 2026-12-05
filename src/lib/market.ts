@@ -16,7 +16,7 @@ const db = () => createAdminClient();
 
 /** Cohort ids through the caller's RLS client (dept_coord: own department). */
 async function cohort(ctx: Ctx, batch: number, branch?: string | null) {
-  let q = ctx.db.from("students").select("id").eq("batch", batch).is("outcome", null);
+  let q = ctx.db.from("students").select("id").eq("college_id", ctx.collegeId).eq("batch", batch).is("outcome", null);
   if (branch) q = q.eq("branch", branch);
   const { data, error } = await q;
   if (error) throw new AppError(500, "Could not load students", error.message);
@@ -40,7 +40,7 @@ export async function marketScan(ctx: Ctx, batch: number) {
   if (!ids.length) throw new AppError(404, `No unplaced students in batch ${batch}`);
   const since = new Date(Date.now() - SEASON_DAYS * 86_400_000).toISOString();
   const [{ data: jds, error }, verified, trendRows, ids2slug] = await Promise.all([
-    ctx.db.from("jds").select("role, extracted").gte("created_at", since),
+    ctx.db.from("jds").select("role, extracted").eq("college_id", ctx.collegeId).gte("created_at", since),
     verifiedCounts(ids),
     fetchAll<{ skill_id: string; month: string; demand_pct: number; source: string }>((a, b) => db().from("market_trends").select("skill_id, month, demand_pct, source").order("id").range(a, b)),
     skillIdMap(),

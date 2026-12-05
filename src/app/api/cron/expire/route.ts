@@ -8,7 +8,7 @@ type Result = { expired: number; expiringSoon: number; warn: { student_id: strin
 
 /**
  * Set-based expiry (SQL, no per-student recompute): verified → expired past expires_at, refresh expiring_soon,
- * and warn each student once per skill (per expiry date) when it expires within 30 days. Header x-cron-secret.
+ * and warn each student once per skill (per expiry date) when it expires within 30 days. Auth: Authorization: Bearer $CRON_SECRET (Vercel Cron) or x-cron-secret.
  */
 export const POST = withHandler(async (req: Request) => {
   requireCron(req);
@@ -29,3 +29,6 @@ export const POST = withHandler(async (req: Request) => {
     payload: { expired: r.expired, expiringSoon: r.expiringSoon, studentsWarned: byStudent.size } });
   return ok({ expired: r.expired, expiringSoon: r.expiringSoon, studentsWarned: byStudent.size, skillsWarned: r.warn.length });
 });
+
+/** Vercel Cron calls GET. */
+export const GET = POST;

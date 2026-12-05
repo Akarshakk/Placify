@@ -3,7 +3,7 @@ import { requireCron } from "@/lib/cron";
 import { SYNCABLE, syncSource } from "@/lib/connectors/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/** Re-sync up to 25 consented sources not synced in the last 24h (oldest first). Header x-cron-secret. */
+/** Re-sync up to 25 consented sources not synced in the last 24h (oldest first). Auth: Authorization: Bearer $CRON_SECRET (Vercel Cron) or x-cron-secret. */
 export const POST = withHandler(async (req: Request) => {
   requireCron(req);
   const cutoff = new Date(Date.now() - 24 * 3600_000).toISOString();
@@ -22,3 +22,6 @@ export const POST = withHandler(async (req: Request) => {
   }
   return ok({ attempted: results.length, failed: results.filter((r) => "error" in r).length, results });
 });
+
+/** Vercel Cron calls GET. */
+export const GET = POST;
