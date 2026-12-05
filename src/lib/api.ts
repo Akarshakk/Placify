@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { frozen } from "@/lib/engines/demo-freeze";
 import { ZodError, type z } from "zod";
@@ -44,6 +45,7 @@ export function withHandler<A extends unknown[]>(
       if (params) for (const [k, v] of Object.entries(await params)) if (/^(id|qid|\w+Id)$/.test(k) && !UUID.test(v)) throw new AppError(400, `Invalid ${k}: expected a UUID`);
       return await handler(...args);
     } catch (err) {
+      unstable_rethrow(err); // Next's own control-flow errors (prerender bail-out, dynamic usage) must not become a 500
       if (err instanceof ZodError) return fail("Invalid request", 400, err.issues);
       if (err instanceof AppError) {
         const res = fail(err.message, err.status, err.details);
