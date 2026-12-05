@@ -1,6 +1,4 @@
 // In-app notifications; important ones (shortlist, round moves, offers) also go out by email (src/lib/mail.ts queueTemplated).
-import { env } from "@/lib/env";
-import { queueTemplated } from "@/lib/mail";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** email: also mail each recipient with that template ({{student}}, {{drive}}, {{detail}} = body, {{link}}). */
@@ -25,6 +23,7 @@ export async function notify(userIds: string[], notice: Notice): Promise<Notific
   if (insErr) throw new Error(`notify: ${insErr.message}`);
   for (const hook of notifyHooks) await hook(data as NotificationRow[]).catch((e) => console.error("[notify] hook failed", e));
   if (notice.email) {
+    const [{ env }, { queueTemplated }] = await Promise.all([import("@/lib/env"), import("@/lib/mail")]); // lazy: keeps notify importable without env (unit tests)
     const link = `${env.APP_URL.replace(/\/$/, "")}${notice.link ?? "/"}`;
     const byCollege = new Map<string, { to: string; vars: Record<string, string> }[]>();
     for (const p of profiles ?? []) if (p.college_id && p.email) byCollege.set(p.college_id, [...(byCollege.get(p.college_id) ?? []),
