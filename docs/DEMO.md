@@ -38,7 +38,10 @@ Placement data today lives in Excel files and PDF resumes. Nobody can tell wheth
 2. **Sources**: GitHub, LeetCode and Codeforces are connected and owner-verified. Turn a consent toggle off and back on (`PATCH /api/students/me/sources/:type`).
 3. **Gap and target role**: Backend Developer (`GET /api/students/me/gap`).
 4. **Mock drive report** (`GET /api/students/me/mock`): weak on **Docker** (interview 35%).
-5. **Learning path** (`GET /api/students/me/path`): the first node is Docker, with a "Containerise a project (Dockerfile)" task. Complete it against a repo with a Dockerfile (`POST /api/students/me/path/tasks/:id/complete`): **Docker turns Verified** live.
+5. **Learning path** (`GET /api/students/me/path`): the first node is Docker, with a "Containerise a project (Dockerfile)" task. The repo is `../docker-api-demo` (a tiny Express API, already pushed **without** a Dockerfile; setup in its README):
+   1. Submit its URL on the task: **422 "No Dockerfile found"**. Docker is still Claimed.
+   2. **Live push.** Split `LIVE_PUSH_DOCKERFILE.txt` into `Dockerfile` and `.dockerignore`, then commit and push (the exact commands are in its README).
+   3. Submit the URL again (`POST /api/students/me/path/tasks/:id/complete {repo_url}`): **Docker turns Verified** live.
    - Alternative: the Docker quiz (`POST /api/students/me/quiz/start {skill: "docker"}`, then submit). A score of 80% or more verifies it.
 6. **Drives** (`GET /api/students/me/drives`): Nimbus is eligible, with the reason. **Orbitly is ineligible: "CGPA 7.4 < 7.5 (rule v2)"**. File an appeal (`POST /api/students/me/appeals`).
 7. **Resume**: download the PDF (`/api/students/me/resume.pdf`, verified skills only, no email), or *Open in Overleaf*.
