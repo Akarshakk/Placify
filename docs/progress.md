@@ -628,3 +628,4 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 ## Run 7: demo prep
 
 - Steps 1+2 (leftovers + demo:check WAIT): done, a5993bf. The [TEST] FAIL was a test:api run in progress (mine, recording docs examples); after it + test:cleanup: 0 leftovers, demo:check 43/43. No leaking code path; test:api now asserts a clean teardown. demo:check prints ⏳ WAIT with the last-activity age (exit 2) when a run is active. Left: demo:prep, build + secrets scan, docker-api-demo, report-7.
+- Step 3 (demo:prep): done, 7324da2. Lists non-seeded accounts (now: 1 Gmail sign-up with no profile, an orphan auth user). Dry run by default; --delete + --confirm deletes and audits demo_prep_user_deleted. Refusal / skip / dry-run paths checked; nothing deleted. Left: build + secrets scan, docker-api-demo, report-7.
