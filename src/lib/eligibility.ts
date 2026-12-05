@@ -176,3 +176,35 @@ export async function reevaluateStudent(studentId: string) {
   }
   return { reevaluated: skillRules.length, changed: inserts.length };
 }
+
+/**
+ * Executor for an approved 'eligibility_override' proposal: like an approved appeal, a new decision (eligible, same rule
+ * version) whose inputs carry override = { approval_id, by, note }. The original decision stays as it was.
+ */
+export async function executeEligibilityOverride(
+  approval: { id: string; college_id: string; payload: Record<string, unknown>; note: string | null },
+  ctx: { userId: string },
+) {
+  const studentId = approval.payload.student_id as string | undefined;
+  const driveId = approval.payload.drive_id as string | undefined;
+  if (!studentId || !driveId) throw new AppError(422, "The proposal doesn't name a student and a drive");
+  const db = createAdminClient();
+  const { data: orig } = await db.from("eligibility_decisions").select("rule_id, rule_version, inputs, failed_clauses, eligible, drives(title)")
+    .eq("college_id", approval.college_id).eq("student_id", studentId).eq("drive_id", driveId)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!orig) throw new AppError(409, "This student has no eligibility decision for that drive yet: run the eligibility check first");
+  const title = (orig.drives as unknown as { title: string } | null)?.title ?? "the drive";
+  if (orig.eligible) return { alreadyEligible: true };
+  const { data: dec, error } = await db.from("eligibility_decisions").insert({
+    college_id: approval.college_id, student_id: studentId, drive_id: driveId, rule_id: orig.rule_id, rule_version: orig.rule_version,
+    eligible: true, failed_clauses: orig.failed_clauses,
+    inputs: { ...(orig.inputs as object), override: { approval_id: approval.id, by: ctx.userId, note: approval.note } },
+  }).select("id").single();
+  if (error) throw new AppError(500, "Could not record the override", error.message);
+  forgetCollege(approval.college_id);
+  await audit({ collegeId: approval.college_id, actorId: ctx.userId, actorType: "user", action: "eligibility_overridden", entity: "eligibility_decisions",
+    entityId: dec.id, payload: { approval_id: approval.id, student_id: studentId, drive_id: driveId } });
+  await notify([studentId], { title: "You're now eligible", body: `The placement office made an exception: you can apply for ${title}.${approval.note ? ` Note: ${approval.note}` : ""}`,
+    link: `/drives/${driveId}` });
+  return { decisionId: dec.id };
+}

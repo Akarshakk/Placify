@@ -13,8 +13,8 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) throw new AppError(404, "Offer not found");
   const db = createAdminClient();
-  const { data: offer } = await db.from("offers").select("id, ctc_lpa, accepted, applications!inner(student_id, drives(title))").eq("id", id).maybeSingle();
-  const app = offer?.applications as unknown as { student_id: string; drives: { title: string } | null } | undefined;
+  const { data: offer } = await db.from("offers").select("id, ctc_lpa, accepted, applications!inner(student_id, drive_id, drives(title))").eq("id", id).maybeSingle();
+  const app = offer?.applications as unknown as { student_id: string; drive_id: string; drives: { title: string } | null } | undefined;
   if (!offer || app?.student_id !== ctx.userId) throw new AppError(404, "Offer not found");
   if (offer.accepted !== null) throw new AppError(409, `Offer already ${offer.accepted ? "accepted" : "declined"}`);
 
@@ -26,6 +26,6 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   }
   await auditUser(ctx, accept ? "offer_accepted" : "offer_declined", "offers", id, { ctc_lpa: offer.ctc_lpa });
   await notify(await collegeOfficerIds(ctx.collegeId), { title: `Offer ${accept ? "accepted" : "declined"}`,
-    body: `${ctx.profile.full_name ?? "A student"} ${accept ? "accepted" : "declined"} the ${app.drives?.title ?? ""} offer (₹${offer.ctc_lpa} LPA).`, link: `/offers/${id}` });
+    body: `${ctx.profile.full_name ?? "A student"} ${accept ? "accepted" : "declined"} the ${app.drives?.title ?? ""} offer (₹${offer.ctc_lpa} LPA).`, link: `/officer/drives/${app.drive_id}` });
   return ok({ id, accepted: accept, outcome: accept ? "placed" : null });
 });

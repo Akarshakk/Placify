@@ -50,7 +50,7 @@ export type Drive = {
   jd: { role: string | null; ctc_lpa: number | null } | null;
   decision: {
     id: string; eligible: boolean; ruleVersion: number; decidedAt: string; reasons: string[];
-    viaOverride: boolean; overrideComment: string | null; appeal: Appeal | null;
+    viaOverride: boolean; overrideSource?: "appeal" | "exception" | null; overrideComment: string | null; appeal: Appeal | null;
   } | null;
   application: {
     id: string; drive_id: string; stage: string; stage_history: { stage: string; at: string }[] | null; created_at: string; offer: Offer | null;

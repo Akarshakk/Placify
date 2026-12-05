@@ -143,7 +143,8 @@ export default function DrivesView() {
 
                       {dec?.eligible && dec.viaOverride && (
                         <p className={s.override}>
-                          Eligible after your appeal was approved{dec.overrideComment ? `: ${dec.overrideComment}` : "."}
+                          {dec.overrideSource === "exception" ? "Eligible through an exception from the placement office" : "Eligible after your appeal was approved"}
+                          {dec.overrideComment ? `: ${dec.overrideComment}` : "."}
                         </p>
                       )}
 

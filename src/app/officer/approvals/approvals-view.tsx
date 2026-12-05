@@ -177,6 +177,7 @@ function ApprovalDetail({ a, lk, onDecided }: { a: Approval; lk: Lookups; onDeci
       if (decision === "rejected") onDecided(`Rejected: ${title}. Nothing was changed.`);
       else if (a.type === "shortlist") onDecided(`Approved: ${r.result?.shortlisted ?? kept.size} students shortlisted and notified.`);
       else if (a.type === "risk_flag") onDecided(`Approved: ${r.result?.notified ?? kept.size} students flagged for mentoring.`);
+      else if (a.type === "eligibility_override") onDecided(`Approved: ${title}. The student is now eligible and has been told.`);
       else onDecided(`Approved: ${title}.`);
     } catch (e) {
       setError(errorText(e));

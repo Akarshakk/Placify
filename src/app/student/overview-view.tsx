@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useApi } from "@/components/api-client";
+import FromOffice from "@/components/student/from-office";
 import { Alert } from "@/components/icons";
 import { roleName, skillName, SOURCE_LABEL, STAGE_LABEL } from "@/components/student/labels";
 import { useMe } from "@/components/student/shell";
@@ -66,6 +67,8 @@ export default function Overview() {
           </Link>
         </p>
       )}
+
+      <FromOffice />
 
       <div className={s.grid}>
         <section className={`${s.panel} ${s.skills}`} aria-labelledby="skills-title">

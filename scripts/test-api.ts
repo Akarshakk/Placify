@@ -543,7 +543,7 @@ async function main() {
       await admin.from("appeals").delete().gte("created_at", p8Start); // explicit: appeals reference the seeded decision, so nothing cascades
       await admin.from("eligibility_decisions").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start);
       await admin.from("eligibility_rules").delete().eq("drive_id", orbitly.id).gte("created_at", p8Start);
-      await admin.from("notifications").delete().gte("created_at", p8Start).in("title", ["New eligibility appeal", "Appeal approved", "You are now eligible"]);
+      await admin.from("notifications").delete().gte("created_at", p8Start).in("title", ["New eligibility appeal", "Appeal approved", "You are now eligible", "You're now eligible"]);
     });
     const myDrives = await api(TESTER, "GET", "/api/students/me/drives");
     const orb = myDrives.body.data?.find((d: { id: string }) => d.id === orbitly.id);
@@ -574,6 +574,19 @@ async function main() {
     check("resolving twice → 409", (await api("officer@sie.demo", "POST", `/api/officer/appeals/${appeal.body.data?.id}/resolve`, { decision: "rejected" })).status === 409);
     const testerNote = (await admin.from("notifications").select("id").eq("user_id", testerId).eq("title", "Appeal approved").gte("created_at", p8Start)).data ?? [];
     check("student notified of the approved appeal", testerNote.length === 1);
+
+    // Eligibility exception proposed by the agent → officer approves → override decision + student notified (like an appeal).
+    await admin.from("eligibility_decisions").insert({ college_id: sieId, student_id: testerId, drive_id: orbitly.id, rule_id: orbitly.active_rule_id,
+      rule_version: 2, eligible: false, failed_clauses: [], inputs: { trigger: "test-override" } });
+    const exc = await proposeAction({ collegeId: sieId, type: "eligibility_override", payload: { student_id: testerId, drive_id: orbitly.id, reason: "test" }, proposedBy: "test-api" });
+    cleanup.push(() => admin.from("notifications").delete().eq("link", `/approvals/${exc.id}`));
+    cleanup.push(() => admin.from("approvals").delete().eq("id", exc.id));
+    const excDecided = await api("officer@sie.demo", "POST", `/api/approvals/${exc.id}/decide`, { decision: "approved", note: "Test exception" });
+    const excLatest = (await admin.from("eligibility_decisions").select("eligible, inputs").eq("student_id", testerId).eq("drive_id", orbitly.id)
+      .order("created_at", { ascending: false }).limit(1).single()).data;
+    const excNote = (await admin.from("notifications").select("id").eq("user_id", testerId).eq("title", "You're now eligible").gte("created_at", p8Start)).data ?? [];
+    check("approving an eligibility exception → eligible via override, student notified", excDecided.status === 200 && excDecided.body.data.executed === true
+      && excLatest?.eligible === true && excLatest.inputs?.override?.approval_id === exc.id && excNote.length === 1, { decided: excDecided.body, excLatest, notes: excNote.length });
 
     check("invalid rule → 400", (await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [{ field: "cgpa", op: ">=", value: "7" }] } })).status === 400);
     const v3 = await api("officer@sie.demo", "POST", `/api/officer/drives/${orbitly.id}/rules`, { rule: { all: [
@@ -688,6 +701,7 @@ async function main() {
     const p13Start = new Date().toISOString();
     cleanup.push(async () => {
       await admin.from("notifications").delete().like("title", "Skill gap:%").gte("created_at", p13Start);
+      await admin.from("notifications").delete().like("title", "Workshop:%").gte("created_at", p13Start);
       await admin.from("workshops").delete().eq("college_id", sieId).gte("created_at", p13Start);
     });
     check("student cannot scan the market → 403", (await api(TESTER, "POST", "/api/officer/market/scan", { batch: 2027 })).status === 403);
@@ -710,6 +724,12 @@ async function main() {
     check("seeded SQL Bootcamp shows 60 → 25", wsList.status === 200 && sqlCamp?.before_pct === 60 && sqlCamp.after_pct === 25 && sqlCamp.delta === 35, sqlCamp);
     const newWs = await api("officer@sie.demo", "POST", "/api/officer/workshops", { skill: "docker", title: "[TEST] Docker workshop", date: new Date().toISOString().slice(0, 10), batch: 2027 });
     check("create workshop stores before_pct (= % not verified)", newWs.status === 201 && Math.abs(Number(newWs.body.data.before_pct) - (100 - mDocker?.supplyPct)) < 0.2, newWs.body);
+    const wsNotes = (await admin.from("notifications").select("user_id").eq("title", "Workshop: [TEST] Docker workshop").gte("created_at", p13Start)).data ?? [];
+    check("workshop tells the batch's students without the skill", newWs.body.data?.notified > 0 && wsNotes.length === newWs.body.data.notified, { notified: newWs.body.data?.notified, notes: wsNotes.length });
+    const support = await api(TESTER, "GET", "/api/students/me/support");
+    check("student support: mentor, academics flag, workshops list", support.status === 200 && "mentor" in support.body.data
+      && typeof support.body.data.academicsVerified === "boolean" && Array.isArray(support.body.data.workshops), support.body);
+    check("officer can't read a student's support view → 403", (await api("officer@sie.demo", "GET", "/api/students/me/support")).status === 403);
     const wsLive = (await api("officer@sie.demo", "GET", "/api/officer/workshops")).body.data?.find((w: { id: string }) => w.id === newWs.body.data?.id);
     check("new workshop: live after_pct + delta", wsLive?.after_source === "live" && typeof wsLive.after_pct === "number" && wsLive.delta === 0, wsLive);
     check("officer@wit doesn't see SIE workshops", !((await api("officer@wit.demo", "GET", "/api/officer/workshops")).body.data ?? []).some((w: { title: string }) => w.title.startsWith("SQL Bootcamp")));

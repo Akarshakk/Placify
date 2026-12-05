@@ -23,6 +23,7 @@ export default function MarketView() {
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [plan, setPlan] = useState<{ skill: string; title: string } | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const workshops = useApi<Workshop[]>("/api/officer/workshops");
   const paths = useApi<PathSummary>(`/api/officer/paths/summary?batch=${batch}`);
 
@@ -143,14 +144,20 @@ export default function MarketView() {
             <Plus size={14} /> Plan a workshop
           </button>
         </div>
+        {saved && !plan && (
+          <div style={{ marginBottom: 14 }}>
+            <Notice kind="success">{saved}</Notice>
+          </div>
+        )}
         {plan && (
           <WorkshopForm
             key={plan.skill + plan.title}
             initial={plan}
             batch={batch}
             onCancel={() => setPlan(null)}
-            onSaved={() => {
+            onSaved={(n) => {
               setPlan(null);
+              setSaved(`Workshop saved. ${n} student${n === 1 ? "" : "s"} without the skill ${n === 1 ? "was" : "were"} told about it.`);
               workshops.reload();
             }}
           />
@@ -230,7 +237,7 @@ function GapBar({ demand, supply }: { demand: number; supply: number }) {
   );
 }
 
-function WorkshopForm({ initial, batch, onCancel, onSaved }: { initial: { skill: string; title: string }; batch: number; onCancel: () => void; onSaved: () => void }) {
+function WorkshopForm({ initial, batch, onCancel, onSaved }: { initial: { skill: string; title: string }; batch: number; onCancel: () => void; onSaved: (notified: number) => void }) {
   const { me } = useStaff();
   const [skill, setSkill] = useState(initial.skill);
   const [title, setTitle] = useState(initial.title);
@@ -249,8 +256,8 @@ function WorkshopForm({ initial, batch, onCancel, onSaved }: { initial: { skill:
     setBusy(true);
     setError(null);
     try {
-      await api("/api/officer/workshops", { method: "POST", body: { skill, title: title.trim(), date, batch, branch: branch || null } });
-      onSaved();
+      const r = await api<{ notified?: number }>("/api/officer/workshops", { method: "POST", body: { skill, title: title.trim(), date, batch, branch: branch || null } });
+      onSaved(r.notified ?? 0);
     } catch (err) {
       setError(errorText(err));
       setBusy(false);

@@ -39,13 +39,15 @@ export const GET = withHandler(async () => {
 
   return ok(drives.map((d) => {
     const dec = latest.get(d.id);
-    const override = dec?.inputs?.override as { appeal_id: string; comment: string | null } | undefined;
+    // Overrides come from an approved appeal (appeal_id, comment) or an approved exception proposal (approval_id, note).
+    const override = dec?.inputs?.override as { appeal_id?: string; approval_id?: string; comment?: string | null; note?: string | null } | undefined;
     return {
       id: d.id, title: d.title, driveDate: d.drive_date, status: PUBLISHED.includes(d.status ?? "") ? "published" : d.status, rounds: d.rounds,
       company: d.companies, jd: d.jds,
       decision: dec ? {
         id: dec.id, eligible: dec.eligible, ruleVersion: dec.rule_version, decidedAt: dec.created_at,
-        reasons: reasonTexts(dec.failed_clauses), viaOverride: !!override, overrideComment: override?.comment ?? null,
+        reasons: reasonTexts(dec.failed_clauses), viaOverride: !!override, overrideSource: override ? (override.appeal_id ? "appeal" : "exception") : null,
+        overrideComment: override?.comment ?? override?.note ?? null,
         appeal: (appeals ?? []).filter((a) => driveOf.get(a.decision_id) === d.id).at(-1) ?? null, // newest appeal on this drive
       } : null,
       application: ((a) => a && { ...a, offer: offers?.find((o) => o.application_id === a.id) ?? null })(apps?.find((a) => a.drive_id === d.id)) ?? null,

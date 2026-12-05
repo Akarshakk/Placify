@@ -1,0 +1,47 @@
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--white);
+}
+.label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.value {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.workshops {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.workshops li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+@media (max-width: 760px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+}

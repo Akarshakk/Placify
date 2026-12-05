@@ -104,8 +104,19 @@ export async function createWorkshop(ctx: Ctx, w: { skill: string; title: string
   const { data, error } = await ctx.db.from("workshops").insert({ college_id: ctx.collegeId, skill_id: skillId, title: w.title, date: w.date, batch: w.batch, branch, before_pct: before })
     .select().single();
   if (error) throw new AppError(500, "Could not create workshop", error.message);
-  await auditUser(ctx, "workshop_created", "workshops", data.id as string, { skill: w.skill, batch: w.batch, branch, before_pct: before });
-  return data;
+  // Tell the students it's for: this batch (and branch), not yet verified in the skill.
+  const ids = await cohort(ctx, w.batch, branch);
+  const have = new Set<string>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data: rows } = await db().from("student_skills").select("student_id").in("student_id", ids.slice(i, i + 150)).eq("skill_id", skillId).eq("state", "verified");
+    for (const r of rows ?? []) have.add(r.student_id as string);
+  }
+  const invite = ids.filter((id) => !have.has(id));
+  const skillName = getStaticData().skills.find((s) => s.slug === w.skill)?.name ?? w.skill;
+  const when = new Date(`${w.date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  await notify(invite, { title: `Workshop: ${w.title}`, body: `A ${skillName} workshop on ${when}, for students who haven't verified ${skillName} yet.`, link: "/student" });
+  await auditUser(ctx, "workshop_created", "workshops", data.id as string, { skill: w.skill, batch: w.batch, branch, before_pct: before, notified: invite.length });
+  return { ...data, notified: invite.length };
 }
 
 /** Workshops with impact: a recorded after_pct wins; otherwise it's computed live for the cohort. */

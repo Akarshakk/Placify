@@ -3,12 +3,13 @@
 import type { ApprovalExecutor, ApprovalType } from "@/lib/approvals";
 import { executeShortlist } from "@/lib/agents/shortlist";
 import { executeSlotAllocation } from "@/lib/invites";
+import { executeEligibilityOverride } from "@/lib/eligibility";
 import { executeFairnessReview } from "@/lib/fairness";
 import { executeRiskFlag } from "@/lib/risk";
 
 export const approvalExecutors: Record<ApprovalType, ApprovalExecutor | null> = {
   shortlist: executeShortlist,
-  eligibility_override: null, // decided through appeals (Phase 8); seeded proposals are informational
+  eligibility_override: executeEligibilityOverride,
   risk_flag: executeRiskFlag,
   slot_allocation: executeSlotAllocation,
   fairness_review: executeFairnessReview,
