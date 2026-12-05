@@ -627,4 +627,4 @@ test:api left junk on demo accounts: Rahul's LeetCode handle became quasar_test_
 
 ## Run 7: demo prep
 
-- Steps 1+2 (leftovers + demo:check WAIT): done, da3cb77. The [TEST] FAIL was a test:api run in progress (mine, recording docs examples); after it + test:cleanup: 0 leftovers, demo:check 43/43. No leaking code path; test:api now asserts a clean teardown. demo:check prints ⏳ WAIT with the last-activity age (exit 2) when a run is active. Left: demo:prep, build + secrets scan, docker-api-demo, report-7.
+- Steps 1+2 (leftovers + demo:check WAIT): done, a5993bf. The [TEST] FAIL was a test:api run in progress (mine, recording docs examples); after it + test:cleanup: 0 leftovers, demo:check 43/43. No leaking code path; test:api now asserts a clean teardown. demo:check prints ⏳ WAIT with the last-activity age (exit 2) when a run is active. Left: demo:prep, build + secrets scan, docker-api-demo, report-7.
