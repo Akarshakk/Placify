@@ -1168,6 +1168,24 @@ async function main() {
         && obT[0].subject === `Hire at Sanghvi Institute of Engineering (Demo) ([TEST] Template Co ${tag})` && obT[0].html.includes(sentT.body.data.invites[0].link), obT);
     }
 
+    // ── Phase 18A: security headers, UUID route params, 429 + Retry-After.
+    {
+      const h = await fetch(`${base}/api/health`);
+      check("18A: security headers (nosniff, frame deny, HSTS, referrer, deny-all CSP on /api)", h.headers.get("x-content-type-options") === "nosniff"
+        && h.headers.get("x-frame-options") === "DENY" && !!h.headers.get("strict-transport-security") && !!h.headers.get("referrer-policy")
+        && h.headers.get("content-security-policy") === "default-src 'none'; frame-ancestors 'none'");
+      const bad = await api("officer@sie.demo", "GET", "/api/officer/drives/not-a-uuid");
+      check("18A: a non-UUID :id → 400 with the error envelope", bad.status === 400 && bad.body.ok === false && /UUID/.test(bad.body.error?.message ?? ""), bad.body);
+      const win = Math.floor(Date.now() / 600_000) * 600;
+      const keys = ["local", "::1", "127.0.0.1", "::ffff:127.0.0.1"].map((ip) => `invite:${ip}`);
+      await admin.from("rate_limits").upsert(keys.map((key) => ({ key, window_start: new Date(win * 1000).toISOString(), count: 999 })), { onConflict: "key,window_start" });
+      const lim = await fetch(`${base}/api/public/invites/${"x".repeat(24)}`);
+      const limBody = await lim.json().catch(() => ({}));
+      await admin.from("rate_limits").delete().in("key", keys);
+      check("18A: over the limit → 429 + Retry-After + envelope", lim.status === 429 && Number(lim.headers.get("retry-after")) > 0 && limBody.ok === false
+        && typeof limBody.error?.details?.retryAfter === "number", { status: lim.status, limBody });
+    }
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {

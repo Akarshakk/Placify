@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AppError, getCollegeContext, withHandler } from "@/lib/api";
 import { atRiskXlsx, heatmapXlsx, mockXlsx, reportPdf } from "@/lib/exports";
 import { finalBatch, naacWorkbook, studentsWorkbook } from "@/lib/reports";
+import { limitBucket } from "@/lib/accounts";
 
 const FILES = ["heatmap.xlsx", "students.xlsx", "at-risk.xlsx", "mock-report.xlsx", "report.pdf", "naac.xlsx"] as const;
 const Query = z.object({
@@ -20,6 +21,7 @@ export const GET = withHandler(async (req: Request, { params }: RouteContext<"/a
   if (!(FILES as readonly string[]).includes(file)) throw new AppError(404, `Unknown export; one of ${FILES.join(", ")}`);
   const staffOnly = ["naac.xlsx", "students.xlsx", "at-risk.xlsx"].includes(file);
   const ctx = staffOnly ? await getCollegeContext("officer", "college_admin") : await getCollegeContext("officer", "college_admin", "dept_coord");
+  await limitBucket("export", ctx.userId);
   const q = Query.parse(Object.fromEntries(new URL(req.url).searchParams));
   const batch = q.batch ?? finalBatch();
   const [buf, name] =

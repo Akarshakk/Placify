@@ -170,6 +170,7 @@ export async function answerInterview(ctx: Ctx, id: string, qid: string, answer:
   const [[q], secrets] = await Promise.all([getQuestionsForStudent(admin(), [qid]), getQuestionSecrets([qid])]);
   const key = secrets.get(qid) as { idealPoints: string[]; rubric: Record<string, string> };
   const grade = await generateJSON({
+    rateLimit: { bucket: "llm:interview-answer", who: ctx.userId },
     system: "You grade a placement mock-interview answer against the ideal points and rubric. Be fair and specific; judge only what the answer says. "
       + "covered/missed must quote ideal points. feedback: 2 short sentences, second person, actionable.",
     prompt: `Question: ${q.content.question}\nIdeal points:\n${key.idealPoints.map((p) => `- ${p}`).join("\n")}\nRubric (score 0-3):\n${Object.entries(key.rubric).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nCandidate answer:\n"""\n${answer.slice(0, 4000)}\n"""`,
@@ -198,6 +199,7 @@ export async function completeMock(ctx: Ctx, id: string) {
   const max = report.rounds.aptitude.max + report.rounds.coding.max + report.rounds.interview.max;
   const fallback = report.weakTopics.length ? `You scored ${total}/${max}; focus next on ${report.weakTopics.slice(0, 3).join(", ")}.` : `You scored ${total}/${max} with no weak areas below 60%.`;
   const summary = await generateJSON({ // one sentence, cached by content; fail-soft to a deterministic line
+    rateLimit: { bucket: "llm:mock-summary", who: ctx.userId },
     system: "Write ONE encouraging, specific sentence (max 35 words) summarising a student's mock placement drive result. No markdown.",
     prompt: JSON.stringify({ role: a.role, total, max, rounds: { aptitude: report.rounds.aptitude.score, coding: report.rounds.coding.score, interview: report.rounds.interview.score },
       weakTopics: report.weakTopics, marksLost: report.marksLost.slice(0, 4) }),
@@ -241,6 +243,7 @@ export async function startQuiz(ctx: Ctx, slug: string) {
   let generated = 0;
   if ((bank?.length ?? 0) < 10) {
     const out = await generateJSON({
+      rateLimit: { bucket: "llm:quiz-generate", who: ctx.userId },
       system: "You write multiple-choice questions that test practical, job-relevant knowledge of one technical skill for Indian engineering students. "
         + "Exactly one correct option; plausible distractors; no trick questions; no 'all of the above'.",
       prompt: `Skill: ${skill.name} (${skill.slug}). Write 15 questions, difficulty mix 5×1, 7×2, 3×3. subtopic = a short kebab-case area of the skill.`,

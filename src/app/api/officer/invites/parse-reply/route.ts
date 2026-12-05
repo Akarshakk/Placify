@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AppError, getCollegeContext, ok, parseBody, withHandler } from "@/lib/api";
-import { limit } from "@/lib/accounts";
+import { limitBucket } from "@/lib/accounts";
 import { parseReply } from "@/lib/invites";
 
 const Body = z.object({ company_id: z.uuid(), text: z.string().trim().min(10).max(20_000) }).strict();
@@ -11,6 +11,6 @@ export const POST = withHandler(async (req: Request) => {
   const body = await parseBody(req, Body);
   const { data: co } = await ctx.db.from("companies").select("name").eq("id", body.company_id).maybeSingle();
   if (!co) throw new AppError(404, "Company not found");
-  await limit(`llm:parse-reply:${ctx.userId}`, 20, 3600);
+  await limitBucket("llm:parse-reply", ctx.userId);
   return ok({ company_id: body.company_id, draft: await parseReply(body.text, co.name as string) });
 });

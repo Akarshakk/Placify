@@ -63,8 +63,10 @@ export function suggestRule(e: Extracted): { all: Clause[] } {
   return { all };
 }
 
-export async function extractJd(text: string, roleHint: string): Promise<Extracted> {
+/** who: the rate-limit subject (user id, or "invite:<id>" for the public link); 30 real extractions per hour. */
+export async function extractJd(text: string, roleHint: string, who?: string): Promise<Extracted> {
   const raw = await generateJSON({
+    ...(who ? { rateLimit: { bucket: "llm:jd-extract" as const, who } } : {}),
     system: "You read campus-placement job descriptions and extract structured requirements. Use only what the text states; never invent criteria. "
       + "Skill names should be specific technologies or skills (e.g. 'Java', 'SQL', 'Docker', 'Data Structures'), one per entry. "
       + "importance is 'must' for required/mandatory skills and 'nice' for preferred/good-to-have. Use null when a criterion is not stated.",

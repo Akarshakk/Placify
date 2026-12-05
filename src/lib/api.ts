@@ -27,16 +27,26 @@ export const ok = <T>(data: T, status = 200) =>
 export const fail = (message: string, status: number, details?: unknown) =>
   NextResponse.json<ApiBody>({ ok: false, error: { message, details } }, { status });
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Wraps a route handler: ZodError → 400, AppError → its status, anything else → 500. */
 export function withHandler<A extends unknown[]>(
   handler: (...args: A) => Promise<Response>,
 ) {
   return async (...args: A): Promise<Response> => {
     try {
+      // Every id-like route param (id, qid, studentId, …) must be a UUID: one consistent 400 instead of per-route 404/500s.
+      const params = (args[1] as { params?: Promise<Record<string, string>> } | undefined)?.params;
+      if (params) for (const [k, v] of Object.entries(await params)) if (/^(id|qid|\w+Id)$/.test(k) && !UUID.test(v)) throw new AppError(400, `Invalid ${k}: expected a UUID`);
       return await handler(...args);
     } catch (err) {
       if (err instanceof ZodError) return fail("Invalid request", 400, err.issues);
-      if (err instanceof AppError) return fail(err.message, err.status, err.details);
+      if (err instanceof AppError) {
+        const res = fail(err.message, err.status, err.details);
+        const retry = (err.details as { retryAfter?: number } | undefined)?.retryAfter;
+        if (err.status === 429 && retry) res.headers.set("Retry-After", String(retry));
+        return res;
+      }
       // Upstream (GitHub/LeetCode/…) failures: pass 400/404/422 through, everything else is a bad gateway.
       if (err instanceof ConnectorError) return fail(err.message, [400, 404, 422].includes(err.status) ? err.status : 502);
       console.error("[api] unhandled error", err);

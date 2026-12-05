@@ -17,6 +17,7 @@ export const POST = withHandler(async (req: Request) => {
   const r = getStaticData().roles.find((x) => x.slug === role);
   if (!r) throw new AppError(400, `Unknown role "${role}"`);
   const out = await generateJSON({
+    rateLimit: { bucket: "llm:interview-generate", who: ctx.userId },
     system: "You write campus-placement interview questions for Indian engineering freshers. Each question has 4-6 ideal answer points and a 0-3 rubric "
       + "(0 = wrong/irrelevant, 1 = partial, 2 = good, 3 = excellent with example and trade-offs). Questions must be answerable verbally in 2-3 minutes.",
     prompt: `Role: ${r.name} (${r.description}). Topics to cover (use these exact slugs as topic): ${r.interviewTopics.join(", ")}. Write ${count} questions.`,

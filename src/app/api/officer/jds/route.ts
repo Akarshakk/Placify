@@ -29,7 +29,7 @@ export const POST = withHandler(async (req: Request) => {
   const { data: company } = await ctx.db.from("companies").select("id, name").eq("id", input.company_id).maybeSingle();
   if (!company) throw new AppError(404, "Company not found");
 
-  const extracted = await extractJd(input.text, input.role);
+  const extracted = await extractJd(input.text, input.role, ctx.userId);
   const { data: jd, error } = await ctx.db.from("jds").insert({ college_id: ctx.collegeId, company_id: company.id, role: extracted.role,
     text: input.text, extracted, ctc_lpa: extracted.ctc_lpa }).select("id, role, extracted, ctc_lpa, created_at").single();
   if (error) throw new AppError(500, "Could not save JD", error.message);

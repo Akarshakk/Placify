@@ -39,6 +39,7 @@ export async function heatmap(ctx: Ctx, batch = finalBatch(), branch?: string, w
     // One LLM call per distinct matrix: the cache key is the data's hash, so a reload costs nothing.
     const facts = JSON.stringify({ batch, branches: matrix.branches, skills: matrix.skills.map((s) => [s.name, s.demand_pct, s.cells]), gaps: matrix.gaps });
     ai_summary = await generateJSON({
+      rateLimit: { bucket: "llm:heatmap-summary", who: ctx.collegeId },
       system: "You are a placement analyst at an Indian engineering college. Be specific, cite skills, branches and numbers. Plain English, one sentence each.",
       prompt: `Skill heatmap: for each skill [name, % of this college's JDs asking for it, % of each branch's students with it Verified]. Branch order as given.\n${facts}\nReturn 3 insights and 2 concrete interventions (e.g. a workshop for a branch).`,
       schema: AiSummary,

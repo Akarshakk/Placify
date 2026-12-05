@@ -53,9 +53,10 @@ export async function parseLinkedinZip(buf: Uint8Array): Promise<LinkedinImport>
   };
 }
 
-export async function parseLinkedinPdf(buf: Uint8Array): Promise<LinkedinImport> {
+export async function parseLinkedinPdf(buf: Uint8Array, who?: string): Promise<LinkedinImport> {
   const text = await pdfText(buf);
   return generateJSON({
+    ...(who ? { rateLimit: { bucket: "llm:document-import" as const, who } } : {}),
     system: "You extract structured data from a LinkedIn profile PDF export. Copy values verbatim; never invent entries. Use empty arrays when a section is missing.",
     prompt: `LinkedIn profile text:\n"""\n${text}\n"""\nReturn skills (names only), positions, education, certifications and projects.`,
     schema: LinkedinSchema,
@@ -74,9 +75,10 @@ const ResumeSchema = z.object({
 });
 export type ResumeImport = z.infer<typeof ResumeSchema>;
 
-export async function parseResume(buf: Uint8Array): Promise<ResumeImport> {
+export async function parseResume(buf: Uint8Array, who?: string): Promise<ResumeImport> {
   const text = await pdfText(buf);
   return generateJSON({
+    ...(who ? { rateLimit: { bucket: "llm:document-import" as const, who } } : {}),
     system: "You extract structured data from a student's resume. Copy values verbatim from the text; never invent anything. Use empty arrays for missing sections.",
     prompt: `Resume text:\n"""\n${text}\n"""\nExtract name, education, skills (technology/skill names only), projects (with tech used), experience and certifications.`,
     schema: ResumeSchema,

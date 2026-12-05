@@ -13,7 +13,7 @@ export const PATCH = withHandler(async (req: Request, { params }: RouteContext<"
   if (!z.uuid().safeParse(id).success) throw new AppError(404, "Student not found");
   const { data: student } = await ctx.db.from("students").select("id, academics_verified").eq("id", id).maybeSingle(); // RLS: own college / dept
   if (!student) throw new AppError(404, "Student not found");
-  const { error } = await createAdminClient().from("students").update({ academics_verified: body.verified }).eq("id", id);
+  const { error } = await createAdminClient().from("students").update({ academics_verified: body.verified }).eq("id", id).eq("college_id", ctx.collegeId);
   if (error) throw new AppError(500, "Could not update the student", error.message);
   await auditUser(ctx, body.verified ? "academics_verified" : "academics_unverified", "students", id, { before: student.academics_verified });
   return ok({ id, academics_verified: body.verified });

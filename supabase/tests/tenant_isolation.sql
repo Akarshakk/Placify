@@ -25,6 +25,16 @@ exception when others then
   perform pg_temp.check(name || ' [' || sqlerrm || ']', true);
 end $$;
 
+-- Rows a role must never see: 0 rows, or no privilege at all (service-role-only tables).
+create function pg_temp.check_hidden(name text, q text) returns void language plpgsql as $$
+declare n bigint;
+begin
+  execute 'select count(*) from (' || q || ') x' into n;
+  perform pg_temp.check(name, n = 0);
+exception when insufficient_privilege then
+  perform pg_temp.check(name || ' [no privilege]', true);
+end $$;
+
 -- Impersonate an API user: same as PostgREST does with a JWT.
 create function pg_temp.login(uid uuid, r text, college uuid default null, univ uuid default null)
 returns void language plpgsql as $$
@@ -97,6 +107,25 @@ insert into public.question_secrets (question_id, college_id, answer) values
   ('90000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000b', '{"answerIndex":1,"explanation":"2+2=4"}');
 select pg_temp.check_raises('questions.content rejects answer keys (CHECK constraint)',
   $q$insert into public.questions (type, content) values ('aptitude', '{"question":"x","answerIndex":0}')$q$);
+
+
+-- Phase 16/18 tables: outbox, email_templates, recruiter_feedback, rate_limits, http_cache, invites, risk_scores visibility.
+insert into public.outbox (college_id, to_email, subject, html) values
+  ('c0000000-0000-0000-0000-00000000000a', 'x@a.test', 'A mail', '<p>secret link A</p>'),
+  ('c0000000-0000-0000-0000-00000000000b', 'y@b.test', 'B mail', '<p>secret link B</p>');
+insert into public.email_templates (college_id, name, subject, html) values
+  ('c0000000-0000-0000-0000-00000000000b', 'test_b_only', 'B', '<p>B</p>');
+insert into public.recruiter_feedback (college_id, application_id, recruiter_id, round, rating)
+  select college_id, id, '00000000-0000-0000-0000-0000000000c1', 'HR', 4 from public.applications where student_id = '00000000-0000-0000-0000-0000000000a2';
+insert into public.recruiter_feedback (college_id, application_id, recruiter_id, round, rating)
+  select college_id, id, '00000000-0000-0000-0000-0000000000b1', 'HR', 2 from public.applications where student_id = '00000000-0000-0000-0000-0000000000b2';
+insert into public.rate_limits (key, window_start, count) values ('test:rls', now(), 1);
+insert into public.http_cache (key, status, body) values ('test:rls', 200, '{}');
+insert into public.invites (college_id, company_id, token, status) values
+  ('c0000000-0000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'rls-test-token-b-000000', 'sent');
+insert into public.risk_scores (college_id, student_id, prob_placed, band, notified_at) values
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2', 0.3, 'high', now()),
+  ('c0000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a3', 0.2, 'high', null);
 
 -- ── tenant isolation: officer A ───────────────────────────────────────
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1', 'officer', 'c0000000-0000-0000-0000-00000000000a');
@@ -173,6 +202,36 @@ select pg_temp.check('univ_admin rollup: college A = 2 students, 1 placed, 50% v
             and students = 2 and placed = 1 and verified_coverage_pct = 50.0));
 select pg_temp.check('univ_admin rollup includes college B',
   exists (select 1 from public.v_university_rollup where college_id = 'c0000000-0000-0000-0000-00000000000b'));
+reset role;
+
+-- ── Phase 16/18 tables ────────────────────────────────────────────────
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1', 'officer', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check_hidden('officer A sees no outbox rows (service role only)', 'select 1 from public.outbox');
+select pg_temp.check_hidden('officer A sees no rate_limits', 'select 1 from public.rate_limits');
+select pg_temp.check_hidden('officer A sees no http_cache', 'select 1 from public.http_cache');
+select pg_temp.check_hidden('officer A sees 0 college B email_templates', $q$select 1 from public.email_templates where college_id = 'c0000000-0000-0000-0000-00000000000b'$q$);
+select pg_temp.check('officer A sees the built-in templates', exists (select 1 from public.email_templates where college_id is null));
+select pg_temp.check_hidden('officer A sees 0 college B recruiter_feedback', $q$select 1 from public.recruiter_feedback where college_id = 'c0000000-0000-0000-0000-00000000000b'$q$);
+select pg_temp.check_hidden('officer A sees 0 college B invites', $q$select 1 from public.invites where college_id = 'c0000000-0000-0000-0000-00000000000b'$q$);
+select pg_temp.check('officer A sees both college A risk scores', (select count(*) from public.risk_scores where college_id = 'c0000000-0000-0000-0000-00000000000a') = 2);
+select pg_temp.check_raises('officer A cannot write a college B template',
+  $q$insert into public.email_templates (college_id, name, subject, html) values ('c0000000-0000-0000-0000-00000000000b', 'x_evil', 's', 'h')$q$);
+reset role;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a2', 'student', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check('student A sees own risk score once notified', (select count(*) from public.risk_scores) = 1);
+select pg_temp.check_hidden('student A sees no outbox / invites / feedback / college templates',
+  $q$select 1 from public.outbox union all select 1 from public.invites union all select 1 from public.recruiter_feedback
+     union all select 1 from public.email_templates where college_id is not null$q$);
+select pg_temp.check_raises('student cannot write email_templates',
+  $q$insert into public.email_templates (college_id, name, subject, html) values ('c0000000-0000-0000-0000-00000000000a', 'x_evil', 's', 'h')$q$);
+reset role;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a3', 'student', 'c0000000-0000-0000-0000-00000000000a');
+select pg_temp.check_hidden('student A2 sees no risk score before notification', 'select 1 from public.risk_scores');
+reset role;
+select pg_temp.login('00000000-0000-0000-0000-0000000000c1', 'recruiter');
+select pg_temp.check('recruiter sees own feedback only', (select count(*) = 1 and bool_and(recruiter_id = '00000000-0000-0000-0000-0000000000c1') from public.recruiter_feedback));
+select pg_temp.check_hidden('recruiter sees no outbox / invites / risk scores',
+  'select 1 from public.outbox union all select 1 from public.invites union all select 1 from public.risk_scores');
 reset role;
 
 -- ── audit chain ───────────────────────────────────────────────────────

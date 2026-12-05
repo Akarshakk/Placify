@@ -6,7 +6,7 @@ import { importDocument } from "@/lib/connectors/sync";
 export const POST = withHandler(async (req: Request) => {
   const ctx = await getCollegeContext("student");
   const up = await parseUpload(req, ["zip", "pdf"], 20 * 1024 * 1024);
-  const parsed = up.kind === "zip" ? await parseLinkedinZip(up.bytes) : await parseLinkedinPdf(up.bytes);
+  const parsed = up.kind === "zip" ? await parseLinkedinZip(up.bytes) : await parseLinkedinPdf(up.bytes, ctx.userId);
   const result = await importDocument(ctx.userId, ctx.collegeId, "linkedin", parsed, { fileName: up.name, fileHash: fileHash(up.bytes), format: up.kind });
   return ok({ ...result, parsed });
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getCollegeContext, withHandler } from "@/lib/api";
 import { finalBatch, naacWorkbook, studentsWorkbook } from "@/lib/reports";
+import { limitBucket } from "@/lib/accounts";
 
 const Params = z.object({ kind: z.enum(["naac", "students"]) });
 const Query = z.object({ batch: z.coerce.number().int().min(2000).max(2100).optional() });
@@ -8,6 +9,7 @@ const Query = z.object({ batch: z.coerce.number().int().min(2000).max(2100).opti
 /** Excel downloads: the NAAC/NIRF workbook, or one batch's students (no gender/category). Each download is audited. */
 export const GET = withHandler(async (req: Request, { params }: { params: Promise<{ kind: string }> }) => {
   const ctx = await getCollegeContext("officer", "college_admin");
+  await limitBucket("export", ctx.userId);
   const { kind } = Params.parse(await params);
   const { batch } = Query.parse(Object.fromEntries(new URL(req.url).searchParams));
   const b = batch ?? finalBatch();

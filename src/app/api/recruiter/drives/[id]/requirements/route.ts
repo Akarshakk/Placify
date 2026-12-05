@@ -14,7 +14,7 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
   if (!z.uuid().safeParse(id).success) throw new AppError(404, "Drive not found");
   const drive = await accessibleDrive(ctx, id);
   const body = await parseBody(req, Body);
-  const extracted = await extractJd(body.text, body.role ?? drive.title?.split("–").pop()?.trim() ?? "Role");
+  const extracted = await extractJd(body.text, body.role ?? drive.title?.split("–").pop()?.trim() ?? "Role", ctx.userId);
   const { data: jd, error } = await createAdminClient().from("jds").insert({ college_id: drive.college_id, company_id: drive.company_id, role: extracted.role,
     text: body.text, extracted, ctc_lpa: extracted.ctc_lpa }).select("id, role, extracted, ctc_lpa, created_at").single();
   if (error) throw new AppError(500, "Could not save the requirements", error.message);

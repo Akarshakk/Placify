@@ -57,6 +57,8 @@ type GenerateJSONOpts<S extends z.ZodType> = {
   schema: S;
   cacheKey?: string;
   temperature?: number;
+  /** Count a real model call (not a cache hit) against this bucket; over budget → 429 (AppError). */
+  rateLimit?: { bucket: import("@/lib/accounts").Bucket; who: string };
 };
 
 export async function generateJSON<S extends z.ZodType>(opts: GenerateJSONOpts<S>): Promise<z.infer<S>> {
@@ -81,6 +83,8 @@ export async function generateJSONWithMeta<S extends z.ZodType>(
       return { data: hit.data, cached: true, latencyMs };
     }
   }
+
+  if (opts.rateLimit) await (await import("@/lib/accounts")).limitBucket(opts.rateLimit.bucket, opts.rateLimit.who); // lazy: no api/auth deps at load
 
   const jsonSchema = z.toJSONSchema(schema, { target: "draft-7" });
   let currentPrompt = prompt;

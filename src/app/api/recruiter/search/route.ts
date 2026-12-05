@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ok, withHandler } from "@/lib/api";
 import { getRecruiterContext, searchCandidates } from "@/lib/recruiter";
+import { limitBucket } from "@/lib/accounts";
 
 // strict: filters on gender, category, age or anything else are refused (400), not silently ignored.
 const Query = z.object({
@@ -18,6 +19,7 @@ const Query = z.object({
  */
 export const GET = withHandler(async (req: Request) => {
   const ctx = await getRecruiterContext();
+  await limitBucket("search", ctx.userId);
   const q = Query.parse(Object.fromEntries(new URL(req.url).searchParams));
   return ok(await searchCandidates(ctx, q));
 });

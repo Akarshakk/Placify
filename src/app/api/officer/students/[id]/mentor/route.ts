@@ -17,7 +17,7 @@ export const POST = withHandler(async (req: Request, { params }: RouteContext<"/
     const { data: mentor } = await ctx.db.from("profiles").select("id, role, full_name").eq("id", mentor_id).maybeSingle();
     if (!mentor || !["officer", "college_admin", "dept_coord"].includes(mentor.role as string)) throw new AppError(400, "Mentor must be a staff member of your college");
   }
-  const { data, error } = await createAdminClient().from("students").update({ mentor_id }).eq("id", id).select("id, mentor_id").single();
+  const { data, error } = await createAdminClient().from("students").update({ mentor_id }).eq("id", id).eq("college_id", ctx.collegeId).select("id, mentor_id").single();
   if (error) throw new AppError(500, "Could not assign mentor", error.message);
   await auditUser(ctx, "mentor_assigned", "students", id, { from: student.mentor_id, to: mentor_id });
   if (mentor_id) await notify([id], { title: "A mentor has been assigned to you", body: "Your mentor will help you plan your preparation.", link: "/student" });

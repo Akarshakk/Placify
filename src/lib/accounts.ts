@@ -45,10 +45,23 @@ export async function profileByEmail(email: string) {
 
 /** Fixed-window limit on any key (e.g. "signup:<ip>"); 429 when over. Fails open if the counter itself errors. */
 // ponytail: fail-open keeps signup up when the DB hiccups; flip to fail-closed if abuse shows up.
+/** Fixed-window limit (fail-open if the counter errors). Over → 429 with details.retryAfter (seconds), sent as a Retry-After header. */
 export async function limit(key: string, max: number, windowSec: number) {
   const { data, error } = await createAdminClient().rpc("hit_rate_limit", { p_key: key, p_window_sec: windowSec });
-  if (!error && (data as number) > max) throw new AppError(429, `Too many attempts; try again in ${Math.ceil(windowSec / 60)} minutes`);
+  if (!error && (data as number) > max) {
+    const retryAfter = windowSec - (Math.floor(Date.now() / 1000) % windowSec);
+    throw new AppError(429, `Too many requests; try again in ${retryAfter < 120 ? `${retryAfter} seconds` : `${Math.ceil(retryAfter / 60)} minutes`}`, { retryAfter });
+  }
 }
+
+/** Per-user / per-college budgets (max, window seconds). LLM buckets count only real model calls (cache hits are free). */
+export const LIMITS = {
+  "llm:interview-answer": [30, 3600], "llm:quiz-generate": [5, 3600], "llm:jd-extract": [30, 3600], "llm:parse-reply": [20, 3600],
+  "llm:heatmap-summary": [10, 3600], "llm:interview-generate": [10, 3600], "llm:document-import": [10, 3600], "llm:mock-summary": [30, 3600],
+  export: [30, 600], search: [120, 3600], resume: [30, 600],
+} as const satisfies Record<string, readonly [number, number]>;
+export type Bucket = keyof typeof LIMITS;
+export const limitBucket = (bucket: Bucket, who: string) => limit(`${bucket}:${who}`, LIMITS[bucket][0], LIMITS[bucket][1]);
 
 export const clientIp = (req: Request) =>
   req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";

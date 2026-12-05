@@ -115,7 +115,7 @@ export async function respond(inviteId: string, body: RespondBody, by: { userId:
   const company = (inv.companies as unknown as { name: string }).name;
   let jdId: string | null = null;
   if (body.accept && body.jdText) {
-    const extracted = await extractJd(body.jdText, body.roles[0] ?? "Software Engineer");
+    const extracted = await extractJd(body.jdText, body.roles[0] ?? "Software Engineer", by.userId ?? `invite:${inv.id}`);
     const { data: jd, error } = await db.from("jds").insert({ college_id: inv.college_id, company_id: inv.company_id, role: extracted.role, text: body.jdText, extracted, ctc_lpa: extracted.ctc_lpa })
       .select("id").single();
     if (error) throw new AppError(500, "Could not save the JD", error.message);
