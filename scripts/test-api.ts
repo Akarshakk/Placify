@@ -1063,6 +1063,84 @@ async function main() {
         && !!stored?.data && Buffer.from(await stored.data.arrayBuffer()).subarray(0, 4).toString() === "%PDF", applied);
     }
 
+    // ── Phase 16A: bulk invites, public invite link, scheduler (slot_allocation) → draft drive + .ics mail, parse-reply (1 LLM call), calendar.
+    // A "[TEST] Invite Co" company on a reserved demo domain (mail is recorded, never delivered); test:cleanup removes it and everything it made.
+    {
+      const { data: co } = await admin.from("companies").insert({ college_id: sieId, name: `[TEST] Invite Co ${tag}`, sector: "product", contact_email: qmail("company") }).select("id").single();
+      const coId = co!.id as string;
+      check("16: send invites — student → 403, other college's officer → 404, bad body → 400",
+        (await api(TESTER, "POST", "/api/officer/invites/send", { company_ids: [coId] })).status === 403
+        && (await api("officer@wit.demo", "POST", "/api/officer/invites/send", { company_ids: [coId] })).status === 404
+        && (await api("officer@sie.demo", "POST", "/api/officer/invites/send", { company_ids: [coId], allPrevious: true })).status === 400);
+      const sent = await api("officer@sie.demo", "POST", "/api/officer/invites/send", { company_ids: [coId] });
+      const inv1 = sent.body.data?.invites?.[0];
+      const ob1 = (await admin.from("outbox").select("template, status, html, to_email").eq("to_email", qmail("company"))).data ?? [];
+      const mailAudit = inv1?.mail ? ((await admin.from("audit_log").select("payload").eq("action", "mail_sent").eq("entity_id", inv1.mail.id)).data ?? []) : [];
+      check("POST /api/officer/invites/send → invite (24-char token link) + outbox mail (demo domain: recorded, skipped) + audited", sent.status === 201 && sent.body.data.sent === 1
+        && /\/invite\/[A-Za-z0-9_-]{24}$/.test(inv1.link) && ob1.length === 1 && ob1[0].template === "invite" && ob1[0].status === "skipped" && ob1[0].html.includes(inv1.link)
+        && mailAudit.length === 1 && !JSON.stringify(mailAudit[0].payload).includes("@"), { sent: sent.body, ob1, mailAudit });
+      const token = inv1.link.split("/").pop() as string;
+      const pub = await api(null, "GET", `/api/public/invites/${token}`);
+      const row1 = (await admin.from("invites").select("status, clicked_at").eq("id", inv1.invite_id).single()).data!;
+      const pub2 = await api(null, "GET", `/api/public/invites/${token}`);
+      const row1b = (await admin.from("invites").select("clicked_at").eq("id", inv1.invite_id).single()).data!;
+      const slots: string[] = pub.body.data?.availableSlots ?? [];
+      check("GET /api/public/invites/:token (no auth) → clicked once, clash-free weekdays", pub.status === 200 && pub.body.data.status === "clicked" && row1.status === "clicked"
+        && pub2.status === 200 && row1b.clicked_at === row1.clicked_at && slots.length > 20 && slots.every((d) => ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()))
+        && pub.body.data.college.includes("Sanghvi"), pub.body);
+      check("16: bad token → 400, unknown token → 404", (await api(null, "GET", "/api/public/invites/bad!")).status === 400
+        && (await api(null, "GET", `/api/public/invites/${"x".repeat(24)}`)).status === 404);
+      // Clash: a day that already has a drive at SIE inside the 10-week window, else a campus holiday.
+      const { istDay } = await import("@/lib/engines/calendar");
+      const future = ((await admin.from("drives").select("drive_date").eq("college_id", sieId).gt("drive_date", new Date().toISOString())).data ?? [])
+        .map((d) => istDay(d.drive_date as string)).filter((d) => d <= slots[slots.length - 1] && ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()));
+      const clashDay = future.sort()[0] ?? "2027-01-26";
+      check("16: the clash day is not offered", !slots.includes(clashDay), { clashDay });
+      const wanted = slots[3];
+      check("16: respond accept without preferredSlots → 400; unknown key → 400",
+        (await api(null, "POST", `/api/public/invites/${token}/respond`, { accept: true })).status === 400
+        && (await api(null, "POST", `/api/public/invites/${token}/respond`, { accept: true, preferredSlots: [wanted], gender: "F" })).status === 400);
+      const resp = await api(null, "POST", `/api/public/invites/${token}/respond`, { accept: true, preferredSlots: [clashDay, wanted], roles: ["SDE Intern"], headcount: 4, ctcRange: "6-8 LPA",
+        contact: { name: "Campus Team", email: qmail("company") } });
+      const prop = resp.body.data?.proposal;
+      const appr = prop ? (await admin.from("approvals").select("type, status, payload").eq("id", prop.approval_id).single()).data : null;
+      check("POST /api/public/invites/:token/respond accept → pending slot_allocation on the earliest clash-free preferred day", resp.status === 200 && resp.body.data.status === "accepted"
+        && prop?.slot === wanted && appr?.type === "slot_allocation" && appr.status === "pending"
+        && (appr.payload as { clashes: string[] }).clashes.includes(clashDay), { resp: resp.body, appr });
+      check("16: answering twice → 409", (await api(null, "POST", `/api/public/invites/${token}/respond`, { accept: false })).status === 409);
+      const cal = await api("officer@sie.demo", "GET", `/api/calendar?from=${slots[0]}&to=${slots[slots.length - 1]}`);
+      check("GET /api/calendar (officer) shows the held slot and other drives", cal.status === 200 && cal.body.data.events.some((e: { kind: string; date: string; ref: string }) => e.kind === "invite_hold" && e.date === wanted && e.ref === inv1.invite_id)
+        && cal.body.data.events.some((e: { kind: string; date: string }) => ["drive", "holiday"].includes(e.kind) && e.date === clashDay), cal.body.data?.events?.length);
+      const dec = await api("officer@sie.demo", "POST", `/api/approvals/${prop?.approval_id}/decide`, { decision: "approved", note: "api-test" });
+      const driveId = dec.body.data?.result?.drive_id as string | undefined;
+      const drv = driveId ? (await admin.from("drives").select("status, drive_date, title, company_id").eq("id", driveId).single()).data : null;
+      const ob2 = (await admin.from("outbox").select("template, attachments").eq("to_email", qmail("company")).eq("template", "slot_confirmed")).data ?? [];
+      const ics = (ob2[0]?.attachments as { content: string }[] | null)?.[0]?.content ?? "";
+      check("approve slot_allocation → draft drive on that day + confirmation mail with .ics", dec.status === 200 && dec.body.data.executed && drv?.status === "draft"
+        && istDay(drv.drive_date as string) === wanted && drv.company_id === coId && ob2.length === 1 && ics.includes("BEGIN:VCALENDAR") && ics.includes(`DTSTART;VALUE=DATE:${wanted.replace(/-/g, "")}`),
+        { dec: dec.body, drv, ics: ics.slice(0, 200) });
+      const inv1c = (await admin.from("invites").select("drive_id").eq("id", inv1.invite_id).single()).data!;
+      check("16: invite links the drive; the day is no longer offered", inv1c.drive_id === driveId
+        && !((await api(null, "GET", `/api/public/invites/${token}`)).body.data?.availableSlots ?? []).includes(wanted));
+      const stCal = await api(TESTER, "GET", `/api/calendar?from=${slots[0]}&to=${slots[slots.length - 1]}`);
+      check("GET /api/calendar (student) → only drives they applied to (not the new draft)", stCal.status === 200 && !stCal.body.data.events.some((e: { ref?: string }) => e.ref === driveId)
+        && (await api(TESTER, "GET", "/api/calendar?from=2027-01-02&to=2027-01-01")).status === 400);
+      // parse-reply (1 live LLM call) → draft only; apply-reply on a second invite → declined.
+      const pr = await api("officer@sie.demo", "POST", "/api/officer/invites/parse-reply", { company_id: coId,
+        text: `Thanks for the invite! We would like to come on ${slots[5]} or ${slots[6]}. We are hiring 5 SDE interns. Contact: Campus Team, ${qmail("company")}` });
+      check("POST /api/officer/invites/parse-reply → editable draft (nothing saved)", pr.status === 200 && pr.body.data.draft.decision === "accept"
+        && pr.body.data.draft.dates.length >= 1 && pr.body.data.draft.roles.length >= 1, pr.body);
+      const sent2 = await api("officer@sie.demo", "POST", "/api/officer/invites/send", { company_ids: [coId] });
+      const inv2 = sent2.body.data?.invites?.[0]?.invite_id;
+      const ap = await api("officer@sie.demo", "POST", `/api/officer/invites/${inv2}/apply-reply`, { accept: false, roles: [] });
+      const row2 = inv2 ? (await admin.from("invites").select("status").eq("id", inv2).single()).data : null;
+      check("POST /api/officer/invites/:id/apply-reply decline → declined; other college → 404", ap.status === 200 && row2?.status === "declined"
+        && (await api("officer@wit.demo", "POST", `/api/officer/invites/${inv2}/apply-reply`, { accept: false })).status === 404, ap.body);
+      const list = await api("officer@sie.demo", "GET", "/api/officer/invites");
+      check("GET /api/officer/invites → tracking list with counts", list.status === 200 && list.body.data.invites.some((i: { id: string; drive_id: string }) => i.id === inv1.invite_id && i.drive_id === driveId)
+        && typeof list.body.data.counts.accepted === "number");
+    }
+
     // ── Phase 10: Mock Drive, skill quizzes, officer question bank (≤ 4 live LLM calls)
     const p10Start = new Date().toISOString();
     cleanup.push(async () => {

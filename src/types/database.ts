@@ -567,6 +567,49 @@ export type Database = {
           },
         ]
       }
+      email_templates: {
+        Row: {
+          college_id: string | null
+          created_at: string
+          html: string
+          id: string
+          name: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          college_id?: string | null
+          created_at?: string
+          html: string
+          id?: string
+          name: string
+          subject: string
+        }
+        Update: {
+          college_id?: string | null
+          created_at?: string
+          html?: string
+          id?: string
+          name?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_templates_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "v_university_rollup"
+            referencedColumns: ["college_id"]
+          },
+        ]
+      }
       evidence: {
         Row: {
           attested_at: string | null
@@ -680,10 +723,13 @@ export type Database = {
           college_id: string
           company_id: string
           created_at: string
+          drive_id: string | null
           id: string
+          jd_id: string | null
           picked_slot: string | null
           proposed_slots: Json | null
           responded_at: string | null
+          response: Json | null
           sent_at: string | null
           status: string
           token: string
@@ -694,10 +740,13 @@ export type Database = {
           college_id: string
           company_id: string
           created_at?: string
+          drive_id?: string | null
           id?: string
+          jd_id?: string | null
           picked_slot?: string | null
           proposed_slots?: Json | null
           responded_at?: string | null
+          response?: Json | null
           sent_at?: string | null
           status?: string
           token: string
@@ -707,10 +756,13 @@ export type Database = {
           college_id?: string
           company_id?: string
           created_at?: string
+          drive_id?: string | null
           id?: string
+          jd_id?: string | null
           picked_slot?: string | null
           proposed_slots?: Json | null
           responded_at?: string | null
+          response?: Json | null
           sent_at?: string | null
           status?: string
           token?: string
@@ -735,6 +787,20 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invites_drive_id_fkey"
+            columns: ["drive_id"]
+            isOneToOne: false
+            referencedRelation: "drives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invites_jd_id_fkey"
+            columns: ["jd_id"]
+            isOneToOne: false
+            referencedRelation: "jds"
             referencedColumns: ["id"]
           },
         ]
@@ -1091,6 +1157,7 @@ export type Database = {
       }
       outbox: {
         Row: {
+          attachments: Json | null
           college_id: string | null
           created_at: string
           error: string | null
@@ -1101,10 +1168,12 @@ export type Database = {
           sent_at: string | null
           status: string
           subject: string
+          template: string | null
           to_email: string
         }
         ComputedFields: never
         Insert: {
+          attachments?: Json | null
           college_id?: string | null
           created_at?: string
           error?: string | null
@@ -1115,9 +1184,11 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject: string
+          template?: string | null
           to_email: string
         }
         Update: {
+          attachments?: Json | null
           college_id?: string | null
           created_at?: string
           error?: string | null
@@ -1128,6 +1199,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject?: string
+          template?: string | null
           to_email?: string
         }
         Relationships: [

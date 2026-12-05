@@ -97,7 +97,20 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
   const log: string[] = [];
   const { env } = await import("@/lib/env");
 
+  // Phase 16: "[TEST]" companies → their invites, slot approvals (+ their notifications), then (after the drives) JDs and the companies.
+  const testCos = (await must(db.from("companies").select("id").like("name", "[TEST]%"), "companies")).map((c) => c.id as string);
+  if (testCos.length) {
+    const appr = (await must(db.from("approvals").select("id").in("payload->>company_id", testCos), "approvals")).map((a) => a.id as string);
+    if (appr.length) await must(db.from("notifications").delete().in("link", appr.map((id) => `/approvals/${id}`)), "notifications");
+    await must(db.from("approvals").delete().in("payload->>company_id", testCos), "approvals");
+    await must(db.from("invites").delete().in("company_id", testCos), "invites");
+  }
   log.push(`[TEST]/api-test drives: ${await dropTestDrives(db)}`);
+  if (testCos.length) {
+    await must(db.from("jds").delete().in("company_id", testCos), "jds");
+    await must(db.from("companies").delete().in("id", testCos), "companies");
+  }
+  log.push(`[TEST] companies: ${testCos.length}`);
   // Uploads titled "api-test…" (+ storage files, + mentor evidence attesting them) and their notifications.
   const uploads = await must(db.from("evidence").select("id, meta, student_id").like("title", "api-test upload%"), "evidence");
   const paths = uploads.map((e) => (e.meta as { storagePath?: string } | null)?.storagePath).filter((p): p is string => !!p);
@@ -127,7 +140,7 @@ export async function cleanupTestArtefacts(db: SupabaseClient, snapshot?: Snapsh
   }
   log.push(`qtest accounts: ${qtest.length}`);
   await must(db.from("outbox").delete().like("to_email", "qtest.%"), "outbox");
-  await must(db.from("rate_limits").delete().like("key", "signup:%"), "rate_limits");
+  await must(db.from("rate_limits").delete().or("key.like.signup:%,key.like.invite%"), "rate_limits");
 
   // Demo accounts back to their known state.
   for (const [email, dept] of [["coord.cse@sie.demo", "CSE"], ["coord.test@sie.demo", "TEST"]] as const) {
